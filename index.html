@@ -299,8 +299,8 @@ button,select{font:inherit;color:inherit}
 .reloj svg{width:100%;height:100%;display:block;touch-action:none;cursor:pointer}
 .reloj .seg-h{transition:opacity .2s}
 .reloj-cen{position:absolute;inset:22%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none}
-.reloj-cen .hora{font-size:15px;font-weight:700;color:var(--suave);background:var(--panel-2);border-radius:8px;padding:2px 10px}
-.reloj-cen .temp{font-size:40px;font-weight:800;font-stretch:80%;line-height:1.05;margin-top:4px}
+.reloj-cen .hora{font-size:26px;font-weight:800;font-stretch:85%;color:var(--texto);background:var(--panel-2);border-radius:10px;padding:2px 12px;line-height:1.2}
+.reloj-cen .temp{font-size:34px;font-weight:800;font-stretch:80%;line-height:1.05;margin-top:4px}
 .reloj-cen .sens{font-size:12.5px;color:var(--suave)}
 .peces{display:flex;gap:3px;margin-top:6px}
 .peces svg{width:24px;height:14px}
@@ -383,6 +383,22 @@ button,select{font:inherit;color:inherit}
 .aviso-lic.vencida{background:rgba(229,83,61,.14);border-color:rgba(229,83,61,.5);color:#FFB3A6}
 .aviso-lic svg{flex:0 0 16px;height:16px}
 
+/* Normativa y señuelos */
+.norma{display:flex;gap:8px;align-items:flex-start;border-radius:10px;padding:8px 10px;font-size:13.5px;margin-top:6px;border:1px solid}
+.norma svg{flex:0 0 16px;height:16px;margin-top:1px}
+.norma.rojo{background:rgba(229,83,61,.14);border-color:rgba(229,83,61,.5);color:#FFB3A6}
+.norma.ambar{background:rgba(242,179,61,.12);border-color:rgba(242,179,61,.45);color:#FFD27A}
+.norma.ok{background:rgba(47,211,166,.1);border-color:rgba(47,211,166,.35);color:var(--acento)}
+.norma-tit{font-size:12.5px;color:var(--suave);margin:0}
+.senuelos{display:grid;gap:8px}
+@media (min-width:760px){.senuelos{grid-template-columns:repeat(3,1fr)}}
+.sen{background:var(--panel-2);border-radius:12px;padding:10px 12px}
+.sen b{display:block;font-size:16px;margin-bottom:4px}
+.sen p{margin:0 0 6px;font-size:13.5px;color:var(--suave)}
+.sen-tipo{color:var(--texto);font-weight:600}
+.sen-tu{color:var(--acento)!important;font-weight:600}
+.sen-norma{color:var(--tenue)!important;font-size:12px!important}
+
 /* Barra inferior */
 .tabs{position:fixed;left:0;right:0;bottom:0;background:rgba(12,24,34,.96);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--linea);
   display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:var(--safe-b);z-index:30}
@@ -423,6 +439,7 @@ button,select{font:inherit;color:inherit}
       <div class="panel" id="p-puntaje"></div>
       <div class="panel" id="p-reloj"></div>
       <div class="panel marea ancho" id="p-marea"></div>
+      <div class="panel ancho" id="p-senuelos" hidden></div>
       <div class="panel ancho" id="p-tabla"></div>
       <div class="panel ancho" id="p-kpis"></div>
       <div class="panel ancho" id="p-especies"></div>
@@ -459,7 +476,7 @@ button,select{font:inherit;color:inherit}
   <section class="vista" id="v-especies" aria-label="Especies">
     <p class="esp-intro" id="esp-intro"></p>
     <div class="fichas" id="fichas"></div>
-    <p class="aviso-legal">Antes de salir, revisa vedas y tallas mínimas en Sernapesca, y el estado del puerto con la Capitanía de Puerto. Si el puerto está cerrado, no se pesca desde roca ni en bote. Las temporadas son orientativas y corresponden a la zona central. Fotos de Wikimedia Commons e iNaturalist bajo licencias Creative Commons, con su autor en cada imagen.</p>
+    <p class="aviso-legal">Antes de salir, revisa vedas y tallas mínimas en Sernapesca, y el estado del puerto con la Capitanía de Puerto. Si el puerto está cerrado, no se pesca desde roca ni en bote. Las temporadas son orientativas. Normativa según Subpesca, Res. Ex. N° 443 (17-02-2025) y resumen de Sernapesca 2024-2025: tope de 10 ejemplares por jornada sumando las especies reguladas; una vez alcanzado el límite, todo lo demás se devuelve al mar. Esta información no reemplaza la norma oficial. Fotos de Wikimedia Commons e iNaturalist bajo licencias Creative Commons, con su autor en cada imagen.</p>
   </section>
 </main>
 
@@ -548,7 +565,7 @@ const MODOS = {
   bote:   { nombre: 'bote',   viento: [8, 20],  ola: { plano: 0,  lo: 0,  hi: .7,  malo: 1.5 }, peligro: { ola: 1.8, viento: 28 } }
 };
 const ESPECIES = [
-  { nombre: 'Corvina', cient: 'Cilus gilberti', modos: ['orilla', 'roca'], meses: [10,11,12,1,2,3,4], mar: 'mov',
+  { nombre: 'Corvina', cient: 'Cilus gilberti', modos: ['orilla', 'roca'], meses: [12,1,2,3,4], mar: 'mov',
     carnada: 'Camarón, pulga de mar, jibia o gusano de mar.', tecnica: 'Lanzado desde la playa con plomada pirámide y bajo de dos anzuelos, buscando canaletas y la rompiente.', cuando: 'Agua algo turbia y mar con movimiento. Atardecer y noche.' },
   { nombre: 'Lenguado', cient: 'Paralichthys adspersus', modos: ['orilla', 'bote'], meses: [10,11,12,1,2,3], mar: 'calma',
     carnada: 'Pejerrey vivo o camarón. Vinilos tipo shad.', tecnica: 'Recogida lenta pegada al fondo en playas de arena, bahías y desembocaduras.', cuando: 'Mar calmo y agua clara.' },
@@ -559,7 +576,7 @@ const ESPECIES = [
   { nombre: 'Rollizo', cient: 'Pinguipes chilensis', modos: ['roca', 'bote'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
     carnada: 'Jaiba, choro, lapa o camarón.', tecnica: 'Fondo entre rocas con plomo corredizo y anzuelo firme.', cuando: 'Mar moderado, con algo de espuma en la roca.' },
   { nombre: 'Vieja', cient: 'Graus nigra', modos: ['roca'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
-    carnada: 'Jaiba, cangrejo o choro.', tecnica: 'Fondo pegado a la roca, en cuevas y grietas. Hay que sacarla rápido de la piedra.', cuando: 'Mar con movimiento suave. Revisa la normativa vigente para esta especie.' },
+    carnada: 'Jaiba, cangrejo o choro.', tecnica: 'Fondo pegado a la roca, en cuevas y grietas. Hay que sacarla rápido de la piedra.', cuando: 'Mar con movimiento suave.' },
   { nombre: 'Cabrilla', cient: 'Paralabrax humeralis', modos: ['roca', 'bote'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
     carnada: 'Jibia o camarón. Jigs y vinilos.', tecnica: 'Fondos rocosos. Desde bote, jig vertical sobre las piedras.', cuando: 'Cambios de marea.' },
   { nombre: 'Jerguilla', cient: 'Aplodactylus punctatus', modos: ['roca'], meses: [10,11,12,1,2,3], mar: 'calma',
@@ -1191,7 +1208,8 @@ function renderEspecies() {
   const mesAct = new Date().getMonth() + 1, lista = ESPECIES.filter(e => e.modos.includes(S.modo) && (!e.zonas || e.zonas.includes(zona)));
   $('#esp-intro').textContent = `${lista.length} especies que se pescan desde ${MODOS[S.modo].nombre} en la zona ${nomZona} (${lugarActual().nombre}). Cambia la modalidad o el lugar arriba para ver otras.`;
   $('#fichas').innerHTML = lista.map(e => { const f = FOTOS[e.nombre]; return `<article class="ficha">${f ? `<figure><img src="${f.src}" alt="${e.nombre} (${e.cient})" loading="lazy" decoding="async"><figcaption>Foto: ${f.autor}, ${f.lic}, ${f.url ? `<a href="${f.url}" target="_blank" rel="noopener">${f.fuente}</a>` : f.fuente}</figcaption></figure>` : ''}<h3>${e.nombre}</h3><p class="cient">${e.cient}</p>
-    <dl><dt>Cuándo</dt><dd>${e.cuando}</dd><dt>Carnada</dt><dd>${e.carnada}</dd><dt>Cómo</dt><dd>${e.tecnica}</dd></dl>
+    <dl><dt>Cuándo</dt><dd>${e.cuando}</dd><dt>Carnada</dt><dd>${e.carnada}</dd><dt>Cómo</dt><dd>${e.tecnica}</dd><dt>Norma</dt><dd>${textoNorma(e.nombre)}</dd></dl>
+    ${enVeda(NORMAS[e.nombre], new Date(), zona) ? `<div class="norma rojo" style="margin-top:10px">${ICONO_ALERTA}<span>En veda hoy. Si la pescas, devuélvela al agua.</span></div>` : ''}
     <div class="meses" aria-label="Mejor época">${MESES.map((m, i) => `<span class="${e.meses.includes(i + 1) ? 'si' : ''}${i + 1 === mesAct ? ' ahora' : ''}">${m}</span>`).join('')}</div></article>`; }).join('');
 }
 
@@ -1240,7 +1258,7 @@ function renderReloj(d) {
   });
   [[0, '0'], [6, '6'], [12, '12'], [18, '18']].forEach(([h, t]) => {
     const a = (h * 15 - 90) * Math.PI / 180;
-    etiq += `<text x="${150 + 98 * Math.cos(a)}" y="${150 + 98 * Math.sin(a) + 4}" text-anchor="middle" font-size="12" fill="#5D7686" font-family="Archivo, sans-serif">${t}h</text>`;
+    etiq += `<text x="${150 + 98 * Math.cos(a)}" y="${150 + 98 * Math.sin(a) + 4}" text-anchor="middle" font-size="14" font-weight="600" fill="#8DA3B3" font-family="Archivo, sans-serif">${t}h</text>`;
   });
   let ahora = '';
   if (claveDia(d.fecha) === hoyClave) {
@@ -1526,7 +1544,7 @@ function pito() {
 }
 
 /* ---------- Diario del pescador ---------- */
-const VERSION = '10.1, diciembre 2026';
+const VERSION = '11, diciembre 2026';
 const DB = { p: null };
 function abrirDB() {
   if (DB.p) return DB.p;
@@ -1583,7 +1601,7 @@ const CARNADAS = {
   artificial: ['Vinilo', 'Jig metálico', 'Cuchara', 'Pluma', 'Minnow / rapala', 'Popper', 'Paseante', 'Mosca']
 };
 const TECNICAS = ['Fondo', 'Lanzado con señuelo', 'Boya', 'Spinning', 'Jig vertical', 'Curricán', 'Mosca', 'Otra'];
-const ESP_NOMBRES = () => [...new Set(ESPECIES.map(e => e.nombre))].sort((a, b) => a.localeCompare(b, 'es'));
+const ESP_NOMBRES = () => [...new Set([...ESPECIES.map(e => e.nombre), ...ESP_REGULADAS_EXTRA])].sort((a, b) => a.localeCompare(b, 'es'));
 const fmtFH = new Intl.DateTimeFormat('es-CL', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 const fmtCorto = new Intl.DateTimeFormat('es-CL', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 const aLocal = t => { const d = new Date(t); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`; };
@@ -1612,6 +1630,7 @@ function abrirFormulario() {
       <label>Cantidad<input type="number" name="cant" min="1" value="1" inputmode="numeric"></label>
     </div>
     <label class="con-captura" id="f-otra-l" hidden>¿Qué especie?<input name="espOtra" maxlength="40" autocomplete="off"></label>
+    <div class="con-captura" id="f-norma" aria-live="polite"></div>
     <label>Fecha y hora<input type="datetime-local" name="fecha" value="${aLocal(Date.now())}" max="${aLocal(Date.now() + 60e3)}"></label>
     <label>Lugar<select name="lugar" id="f-lugar">${opcLugar}</select></label>
     <small class="ayuda" id="f-gps">Buscando tu posición…</small>
@@ -1642,6 +1661,7 @@ function abrirFormulario() {
     <button type="submit" class="btn prim grande" id="f-guardar">Guardar en el diario</button>
   </form>`);
   buscarPosForm();
+  renderAvisoNormaForm();
 }
 function buscarPosForm() {
   const out = () => { const el = $('#f-gps'); if (!el) return; el.textContent = F.gps === 'ok' ? `GPS: ${dms(F.pos.lat, 'N', 'S')} ${dms(F.pos.lng, 'E', 'O')} (±${Math.round(F.pos.acc)} m), cerca de ${masCercano(F.pos).l.nombre}` : F.gps === 'buscando' ? 'Buscando tu posición…' : 'No se pudo usar el GPS. Elige el lugar en la lista.'; };
@@ -1678,11 +1698,13 @@ async function guardarCaptura(form) {
     tecnica: v.tecnica || '', equipo: (v.equipo || '').trim(), prof: num(v.prof), nota: (v.nota || '').trim(),
     fotos: sin ? [] : F.fotos.slice(0, 3), cond: null
   };
+  rec.avisos = sin ? [] : revisarNorma({ especie, cantidad: rec.cantidad, cm: rec.cm, devuelto: rec.devuelto, t, zona: lugar.zona }).filter(a => a.nivel !== 'ok');
   F.guardando = true; $('#f-guardar').textContent = 'Guardando…';
   try { await dbGuardar(rec); }
   catch (e) { F.guardando = false; $('#f-guardar').textContent = 'Guardar en el diario'; err.textContent = 'No se pudo guardar. Revisa que el teléfono tenga espacio y que no estés en modo privado.'; return; }
   cerrarHoja();
   await cargarDiario();
+  D.ultimosAvisos = rec.avisos && rec.avisos.length ? { esp: rec.especie, avisos: rec.avisos } : null;
   location.hash = '#diario'; renderDiario();
   completarCondiciones(rec);
 }
@@ -1758,6 +1780,7 @@ function renderDiario() {
     <div class="diario-cab"><div><h2>Diario del pescador</h2><p>${todas.length ? `${nPeces} ${nPeces === 1 ? 'pez' : 'peces'}, ${nEsp} ${nEsp === 1 ? 'especie' : 'especies'}${nDev ? `, ${nDev} ${nDev === 1 ? 'devuelto' : 'devueltos'} al agua` : ''}` : 'Tus capturas, con foto, lugar y condiciones.'}</p></div>
       <button type="button" class="btn prim" data-d="nueva">+ Registrar captura</button></div>
     ${D.error ? `<p class="peligro">${ICONO_ALERTA}<span>${D.error}</span></p>` : ''}
+    ${D.ultimosAvisos ? `<div class="panel"><h3>Ojo con la normativa: ${D.ultimosAvisos.esp}</h3>${htmlAvisos(D.ultimosAvisos.avisos)}<p class="nota">Según ${NORMA_FUENTE}.</p></div>` : ''}
     ${!todas.length && !D.error ? `<div class="panel vacio"><p><b>Todavía no hay capturas.</b></p><p>Cuando saques un pez, tócale una foto y regístralo aquí. Pique guarda la hora, el lugar en el mapa, la carnada y las condiciones del mar en ese momento.</p></div>` : ''}
     ${estadisticas(todas)}
     ${todas.length > 1 ? `<div class="filtros"><label>Especie<select data-filtro="esp"><option value="">Todas</option>${especies.map(e => `<option ${e === D.filtroEsp ? 'selected' : ''}>${e}</option>`).join('')}</select></label>
@@ -1796,6 +1819,7 @@ function abrirDetalle(id) {
   ].filter(Boolean);
   abrirHoja(`<div class="sos-cab"><h2 id="hoja-tit" style="color:var(--texto)">${r.sin ? 'Salida sin captura' : r.especie}${r.cantidad > 1 ? ` ×${r.cantidad}` : ''}</h2><button type="button" class="sos-cerrar" data-h="cerrar">Cerrar</button></div>
     ${r.fotos && r.fotos.length ? `<div class="galeria">${r.fotos.map((_, i) => `<img src="${urlFoto(r, i)}" alt="${r.especie}, foto ${i + 1}">`).join('')}</div>` : ''}
+    ${r.avisos && r.avisos.length ? htmlAvisos(r.avisos) : ''}
     <dl class="filas det-filas">${datos.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
     <h3>Condiciones en ese momento</h3>
     ${conds ? `<div class="rdatos">${conds}</div><p class="nota">Datos de Open-Meteo para ese lugar y hora. La marea es aproximada.</p>` : `<p class="nota">${c && c.sinDatos ? 'No hay datos para fechas de hace más de 90 días.' : 'Se agregan solas cuando el teléfono tenga señal.'}</p>`}
@@ -1926,13 +1950,133 @@ function icsLicencia() {
   abrirICS(ics, 'licencia-pesca.ics', $('#lic-msg'));
 }
 
+/* ---------- Normativa de pesca recreativa marina ----------
+   Fuente: Subpesca, Resolución Exenta N° 443 (17-02-2025), y resumen de Sernapesca
+   "Medidas de administración de pesca recreativa en Chile 2024-2025" (26-02-2025).
+   Revisar si cambia la norma. */
+const NORMA_FUENTE = 'Subpesca, Res. Ex. N° 443 (17-02-2025) y resumen de Sernapesca 2024-2025';
+const TOPE_JORNADA = 10;
+const NORMAS = {
+  'Corvina': { max: 3, veda: [[10, 1], [11, 30]], vedaTxt: 'veda biológica del 1 de octubre al 30 de noviembre, de Arica a Magallanes' },
+  'Lenguado': { max: 3, talla: 40, tallaTxt: '40 cm de longitud total' },
+  'Bonito': { max: 6 },
+  'Sierra': { max: 6 },
+  'Rollizo': { max: 5 },
+  'Vieja': { max: 1, nota: 'vieja negra o mulata' },
+  'Jurel': { talla: 26, tallaTxt: '26 cm de longitud de horquilla', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'sur'] },
+  'Acha': { max: 1 }, 'Pejeperro': { max: 1 }, 'Baunco': { max: 5 }, 'Pintacha': { max: 5 }, 'Roncacho': { max: 5 }, 'Sargo': { max: 5 }, 'Toremo': { max: 4 },
+  'Lenguado de ojo chico': { talla: 30, tallaTxt: '30 cm' },
+  'Cojinoba del norte': { veda: [[8, 1], [8, 31]], vedaTxt: 'veda del 1 al 31 de agosto, de Arica a Coquimbo', zonasVeda: ['norte', 'nortechico'], talla: 30, tallaTxt: '30 cm entre Atacama y Coquimbo' },
+  'Merluza común': { veda: [[9, 1], [9, 30]], vedaTxt: 'veda del 1 al 30 de septiembre' },
+  'Pejegallo': { devolver: true }, 'Tollo común': { devolver: true }
+};
+const ESP_REGULADAS_EXTRA = ['Acha', 'Baunco', 'Cojinoba del norte', 'Lenguado de ojo chico', 'Merluza común', 'Pejegallo', 'Pejeperro', 'Pintacha', 'Roncacho', 'Sargo', 'Tollo común', 'Toremo'];
+function enVeda(n, fecha, zona) {
+  if (!n || !n.veda) return false;
+  if (n.zonasVeda && zona && !n.zonasVeda.includes(zona)) return false;
+  const md = (fecha.getMonth() + 1) * 100 + fecha.getDate(), [[m1, d1], [m2, d2]] = n.veda;
+  return md >= m1 * 100 + d1 && md <= m2 * 100 + d2;
+}
+function textoNorma(nombre) {
+  const n = NORMAS[nombre];
+  if (!n) return `Sin límite propio en la Res. 443. Se recomienda devolver lo que no vayas a consumir.`;
+  const p = [];
+  if (n.devolver) p.push('Solo captura y devolución: hay que devolverlo siempre');
+  if (n.max) p.push(`Máximo ${n.max} por jornada`);
+  if (n.talla) p.push(`talla mínima ${n.tallaTxt}`);
+  if (n.vedaTxt) p.push(n.vedaTxt);
+  return p.join('; ') + '.';
+}
+/* Revisa una captura contra la norma y contra lo que ya llevas en la jornada */
+function revisarNorma({ especie, cantidad = 1, cm = null, devuelto = false, t = Date.now(), zona = null, excluirId = null }) {
+  const avisos = [];
+  if (!especie) return avisos;
+  const n = NORMAS[especie], f = new Date(t);
+  if (n && n.devolver) avisos.push({ nivel: 'rojo', txt: `${especie}: especie de solo captura y devolución. Hay que devolverla al agua.` });
+  if (n && enVeda(n, f, zona)) avisos.push({ nivel: 'rojo', txt: `${especie} está en veda (${n.vedaTxt}). Devuélvela al agua.` });
+  if (n && n.talla && cm != null && cm > 0 && cm < n.talla && (!n.zonas || !zona || n.zonas.includes(zona))) avisos.push({ nivel: 'rojo', txt: `Mide ${dec1(cm)} cm y la talla mínima es ${n.tallaTxt}. Devuélvelo al agua.` });
+  const debeDevolver = avisos.some(a => a.nivel === 'rojo');
+  if (!devuelto && !debeDevolver) {
+    const k = claveDia(f), delDia = D.lista.filter(r => !r.sin && !r.devuelto && r.id !== excluirId && claveDia(new Date(r.t)) === k);
+    const mismos = delDia.filter(r => r.especie === especie).reduce((s, r) => s + (r.cantidad || 1), 0) + cantidad;
+    const regulados = delDia.filter(r => NORMAS[r.especie]).reduce((s, r) => s + (r.cantidad || 1), 0) + (n ? cantidad : 0);
+    if (n && n.max) {
+      if (mismos > n.max) avisos.push({ nivel: 'rojo', txt: `Con esta llevarías ${mismos} de ${especie.toLowerCase()} hoy y el máximo es ${n.max} por jornada. Devuelve las que excedan.` });
+      else avisos.push({ nivel: mismos === n.max ? 'ambar' : 'ok', txt: `Llevas ${mismos} de ${n.max} permitidos hoy (${especie.toLowerCase()}).` });
+    }
+    if (n && regulados > TOPE_JORNADA) avisos.push({ nivel: 'rojo', txt: `Con esta llevarías ${regulados} ejemplares de especies reguladas hoy. El tope es ${TOPE_JORNADA} por jornada.` });
+  }
+  return avisos;
+}
+function htmlAvisos(avisos) {
+  return avisos.map(a => `<div class="norma ${a.nivel}">${a.nivel === 'ok' ? '✓' : ICONO_ALERTA}<span>${a.txt}</span></div>`).join('');
+}
+function renderAvisoNormaForm() {
+  const form = $('#f-cap'), box = $('#f-norma'); if (!form || !box) return;
+  const v = Object.fromEntries(new FormData(form).entries());
+  if (v.sin) { box.innerHTML = ''; return; }
+  const especie = v.esp === '__otra' ? (v.espOtra || '').trim() : v.esp;
+  const t = v.fecha ? new Date(v.fecha).getTime() : Date.now();
+  const lugar = v.lugar === 'gps' && F.pos ? masCercano(F.pos).l : (todosLugares().find(x => x.id === v.lugar) || lugarActual());
+  const zona = lugar.zona || masCercano(lugar).l.zona;
+  const num = x => x === '' || x == null ? null : +String(x).replace(',', '.');
+  const av = revisarNorma({ especie, cantidad: Math.max(1, num(v.cant) || 1), cm: num(v.cm), devuelto: !!v.devuelto, t, zona });
+  box.innerHTML = especie ? `<p class="norma-tit">Normativa: ${textoNorma(especie)}</p>${htmlAvisos(av.filter(a => a.nivel !== 'ok' || !v.devuelto))}` : '';
+}
+
+/* ---------- Qué tirar hoy: señuelos sugeridos ---------- */
+const SENUELOS = {
+  'Bonito': [
+    { s: 'Jig metálico o cuchara', peso: [20, 60], rec: 'Lanza lejos y recoge rápido y a tirones irregulares, a media agua. Si ves pájaros trabajando, tira al borde del cardumen.' },
+    { s: 'Paseante o popper', peso: [15, 30], rec: 'Con el cardumen en superficie: recogida rápida con golpes de puntera para que salpique.' }],
+  'Jurel': [
+    { s: 'Plumas o jig metálico chico', peso: [15, 40], rec: 'Recogida rápida con tirones cortos. Desde bote, jig vertical: suelta al fondo y sube a tirones.' }],
+  'Sierra': [
+    { s: 'Cuchara o minnow', peso: [20, 50], rec: 'Desde bote, curricán a 3 a 5 nudos. Desde la orilla, jig metálico con recogida rápida y continua.' }],
+  'Lenguado': [
+    { s: 'Vinilo shad de 3 a 5 pulgadas con cabeza plomada', peso: [10, 30], rec: 'Deja tocar fondo y recoge lento con saltitos cortos y pausas. La mayoría pica en la caída.' }],
+  'Corvina': [
+    { s: 'Vinilo paddle de 4 a 5 pulgadas con cabeza plomada', peso: [20, 40], rec: 'Recogida lenta arrastrando cerca del fondo por canaletas y bordes de la rompiente.' },
+    { s: 'Cuchara ondulante', peso: [25, 50], rec: 'Al atardecer: recogida lenta y constante, dejándola nadar en la espuma.' }],
+  'Cabrilla': [
+    { s: 'Jig vertical o vinilo en fondo rocoso', peso: [30, 80], rec: 'Levanta la caña y deja caer el señuelo sobre las piedras. Recoge el sobrante para no enredarte.' }],
+  'Rollizo': [
+    { s: 'Vinilo chico tipo gusano o camarón', peso: [10, 25], rec: 'Recogida muy lenta arrastrada por el fondo entre rocas. Con carnada natural suele rendir más.' }]
+};
+function aguaTurbia(x) { const r = x.r || {}; return (r.ola != null && r.ola >= 1.8) || (r.lluvia != null && r.lluvia >= .5); }
+function lunaYLuz(d, h) { const sm = d.a.solAlt[Math.min(d.a.solAlt.length - 1, Math.round((h + .5) * 6))]; return sm < -6 ? 'noche' : sm < 15 ? 'penumbra' : 'sol'; }
+function loQueFunciono(especie) {
+  const m = {}; D.lista.filter(r => !r.sin && r.especie === especie && r.carnada && r.carnada.cual).forEach(r => { const k = r.carnada.cual.toLowerCase(); m[k] = (m[k] || 0) + 1; });
+  const top = Object.entries(m).sort((a, b) => b[1] - a[1])[0];
+  return top ? `${mayus(top[0])} (${top[1]} ${top[1] === 1 ? 'captura' : 'capturas'} en tu diario)` : '';
+}
+function renderSenuelos(d) {
+  const el = $('#p-senuelos'); if (!el) return;
+  const w = d.ventanas[0] && [...d.ventanas].sort((a, b) => b.v - a.v)[0];
+  if (!w || w.v < .6 || d.peligro) { el.hidden = true; el.innerHTML = ''; return; }
+  const h = w.h, x = d.horas[h], r = x.r || {};
+  const mes = d.fecha.getMonth() + 1, zona = lugarActual().zona || masCercano(lugarActual()).l.zona;
+  const especies = ESPECIES.filter(e => SENUELOS[e.nombre] && e.modos.includes(S.modo) && e.meses.includes(mes) && (!e.zonas || e.zonas.includes(zona)) && !enVeda(NORMAS[e.nombre], d.fecha, zona)).slice(0, 3);
+  if (!especies.length) { el.hidden = true; el.innerHTML = ''; return; }
+  const turbia = aguaTurbia(x), luz = lunaYLuz(d, h), pesado = (r.viento != null && r.viento >= 20) || (r.ola != null && r.ola >= 1.5);
+  const color = turbia || luz !== 'sol' ? (luz === 'noche' ? 'oscuros que marquen silueta (negro, morado) o con brillo' : 'fuertes o con brillo (chartreuse, rosado, dorado)') : 'naturales y plateados (sardina, blanco perla)';
+  el.hidden = false;
+  el.innerHTML = `<h3>Qué tirar hoy<small>mejor ventana ${textoVentana(w)}, actividad ${TXT_ACT[actividad(w.v)].toLowerCase()}</small></h3>
+    <p class="nota" style="margin:0 0 10px">Para esa hora: ${luz === 'noche' ? 'de noche' : luz === 'penumbra' ? 'con poca luz' : 'con sol'}, ${turbia ? 'agua probablemente turbia por el oleaje o la lluvia' : 'agua probablemente clara'}${r.viento != null ? `, viento ${Math.round(r.viento)} km/h` : ''}. Colores ${color}${pesado ? '; usa el peso alto del rango para lanzar lejos y mantenerlo abajo' : ''}.</p>
+    <div class="senuelos">${especies.map(e => { const tu = loQueFunciono(e.nombre); return `<div class="sen"><b>${e.nombre}</b>
+      ${SENUELOS[e.nombre].map(s => `<p><span class="sen-tipo">${s.s}</span> de ${s.peso[0]} a ${s.peso[1]} g${pesado ? ' (hoy, del lado pesado)' : ''}. ${s.rec}</p>`).join('')}
+      ${tu ? `<p class="sen-tu">Lo que te funcionó: ${tu}</p>` : ''}
+      ${NORMAS[e.nombre] && NORMAS[e.nombre].max ? `<p class="sen-norma">Máximo ${NORMAS[e.nombre].max} por jornada${NORMAS[e.nombre].talla ? `, talla mínima ${NORMAS[e.nombre].talla} cm` : ''}.</p>` : ''}</div>`; }).join('')}</div>
+    <p class="nota">Sugerencias orientativas. Ajusta según lo que veas en el agua y anota en tu diario lo que funcione.</p>`;
+}
+
 /* ---------- General ---------- */
 function render() {
   const est = $('#estado'); est.textContent = S.estado; est.classList.toggle('aviso', !!S.aviso);
   document.querySelectorAll('#modos button').forEach(b => b.setAttribute('aria-pressed', b.dataset.modo === S.modo));
   renderTira(); renderAvisoLicencia();
   const d = analizarDia(deClave(S.sel));
-  renderDias(); renderPuntaje(d); renderReloj(d); renderMarea(d); renderTabla(d); renderKpis(d); renderEspDia(d);
+  renderDias(); renderPuntaje(d); renderReloj(d); renderSenuelos(d); renderMarea(d); renderTabla(d); renderKpis(d); renderEspDia(d);
   renderMes(); renderEspecies();
   if (S.vista === 'mapa') renderMapa();
 }
@@ -2025,6 +2169,8 @@ function init() {
     }
   });
   hoja.addEventListener('submit', e => { if (e.target.id === 'f-cap') { e.preventDefault(); guardarCaptura(e.target); } });
+  hoja.addEventListener('input', e => { if (e.target.closest('#f-cap')) renderAvisoNormaForm(); });
+  hoja.addEventListener('change', e => { if (e.target.closest('#f-cap')) setTimeout(renderAvisoNormaForm, 0); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#hoja').hidden) cerrarHoja(); });
   window.addEventListener('online', completarPendientes);
   cargarDiario().then(() => { if (S.vista === 'diario') renderDiario(); if (S.vista === 'hoy') renderEspDia(analizarDia(deClave(S.sel))); if (mapa) dibujarCapturas(); completarPendientes(); });
