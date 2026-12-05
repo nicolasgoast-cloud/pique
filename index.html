@@ -318,10 +318,72 @@ button,select{font:inherit;color:inherit}
 .barras i{flex:1;height:6px;border-radius:2px;background:#22394A}
 .cal-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 
+/* Diario del pescador */
+.diario-cab{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin:4px 0 12px;flex-wrap:wrap}
+.diario-cab h2{margin:0;font-size:24px;font-weight:800;font-stretch:85%}
+.diario-cab p{margin:2px 0 0;color:var(--suave);font-size:13.5px}
+.vacio p{margin:0 0 6px;max-width:60ch}
+.filtros{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.filtros label,.form-cap label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--suave);flex:1;min-width:130px}
+.filtros select,.form-cap input:not([type=checkbox]):not([type=radio]):not([type=file]),.form-cap select,.form-cap textarea{background:var(--panel-2);border:1px solid var(--linea);border-radius:10px;padding:9px 10px;color:var(--texto);font:inherit;font-size:16px;width:100%}
+.form-cap{display:grid;gap:12px}
+.form-cap fieldset{border:1px solid var(--linea);border-radius:12px;padding:10px 12px 12px;margin:0;display:grid;gap:10px}
+.form-cap legend{font-size:12.5px;color:var(--suave);padding:0 4px}
+.fila2{display:flex;gap:10px}
+.interruptor{flex-direction:row!important;align-items:center;gap:10px!important;font-size:15px!important;color:var(--texto)!important}
+.interruptor input{width:22px;height:22px;accent-color:var(--acento)}
+.ayuda{font-size:12px;color:var(--tenue)}
+.f-modo label,.f-carnada label{display:block!important;text-align:center;border-radius:8px;padding:7px 0;font-weight:600;font-size:13.5px;color:var(--suave)!important;cursor:pointer}
+.f-modo label:has(input:checked),.f-carnada label:has(input:checked){background:var(--panel-2);color:var(--texto)!important;box-shadow:inset 0 0 0 1px var(--linea)}
+.f-carnada{grid-template-columns:1fr 1fr!important;margin:0!important}
+.fotos-prev{display:flex;gap:8px;flex-wrap:wrap}
+.fp{position:relative}
+.fp img{width:88px;height:88px;object-fit:cover;border-radius:10px;display:block}
+.fp button{position:absolute;top:-6px;right:-6px;width:24px;height:24px;border-radius:50%;border:0;background:var(--alerta);color:#fff;font-size:12px;cursor:pointer}
+.error-form{color:#FF8A76;font-size:14px;margin:0;min-height:1em}
+.btn.grande{padding:13px 16px;font-size:16px}
+.capturas{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px}
+@media (min-width:760px){.capturas{grid-template-columns:1fr 1fr}}
+.capturas button{width:100%;display:flex;gap:12px;align-items:flex-start;background:var(--panel);border:1px solid var(--linea);border-radius:14px;padding:10px;text-align:left;cursor:pointer;color:var(--texto)}
+.capturas img,.capturas .sin-foto{flex:0 0 84px;width:84px;height:84px;border-radius:10px;object-fit:cover;background:var(--panel-2);display:grid;place-items:center;color:var(--suave)}
+.sin-foto svg{width:36px;height:22px}
+.cap-txt{display:grid;gap:2px;min-width:0}
+.cap-txt b{font-size:16px}
+.cap-txt small{color:var(--suave);font-size:12.5px}
+.dev{font-style:normal;font-size:12px;color:var(--acento);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.chip{font-size:11px;font-weight:600;border:1px solid var(--linea);border-radius:999px;padding:2px 7px;color:var(--suave)}
+.chip.tenue{color:var(--tenue);border-style:dashed}
+.stats{display:grid;gap:14px}
+@media (min-width:760px){.stats{grid-template-columns:repeat(3,1fr)}}
+.st-tit{font-size:12px;color:var(--suave);margin:0 0 6px;font-weight:600}
+.st-fila{display:grid;grid-template-columns:minmax(80px,auto) 1fr auto;align-items:center;gap:8px;font-size:13px;margin-bottom:4px}
+.st-fila i{height:7px;border-radius:4px;background:var(--acento);display:block}
+.st-horas{display:flex;align-items:flex-end;gap:2px;height:60px}
+.st-horas i{flex:1;background:var(--acento);border-radius:2px 2px 0 0;min-height:2px}
+.st-ejes{display:flex;justify-content:space-between;font-size:10px;color:var(--tenue);margin-top:3px}
+.respaldo .btn{font-size:13.5px}
+.enlace{color:var(--acento);text-decoration:underline;cursor:pointer}
+.version{text-align:center;margin-top:18px}
+.galeria{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin-bottom:12px}
+.galeria img{flex:0 0 100%;max-height:60vh;object-fit:contain;border-radius:12px;background:#000;scroll-snap-align:center}
+.det-filas{margin:0 0 6px;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:15px}
+.det-filas dt{color:var(--suave)}
+.det-filas dd{margin:0}
+.marca-cap{width:26px;height:26px;border-radius:50%;background:#0C1822;border:2px solid #2FD3A6;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+.marca-cap svg{width:16px;height:10px}
+.mini-caps{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.mini-caps button{flex:0 0 76px;border:0;background:none;padding:0;color:var(--suave);cursor:pointer;text-align:center}
+.mini-caps img,.mini-caps .sin-foto{width:76px;height:76px;border-radius:10px;object-fit:cover;display:grid;place-items:center;background:var(--panel-2)}
+.mini-caps small{display:block;font-size:11px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.aviso-lic{display:flex;gap:8px;align-items:center;text-decoration:none;background:rgba(242,179,61,.14);border:1px solid rgba(242,179,61,.5);color:#FFD27A;border-radius:12px;padding:9px 12px;font-size:13.5px;margin:8px 0 0}
+.aviso-lic.vencida{background:rgba(229,83,61,.14);border-color:rgba(229,83,61,.5);color:#FFB3A6}
+.aviso-lic svg{flex:0 0 16px;height:16px}
+
 /* Barra inferior */
 .tabs{position:fixed;left:0;right:0;bottom:0;background:rgba(12,24,34,.96);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--linea);
-  display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:var(--safe-b);z-index:30}
-.tabs a{color:var(--tenue);text-decoration:none;text-align:center;padding:8px 0 9px;font-weight:600;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:3px}
+  display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:var(--safe-b);z-index:30}
+.tabs a{color:var(--tenue);text-decoration:none;text-align:center;padding:8px 0 9px;font-weight:600;font-size:10.5px;display:flex;flex-direction:column;align-items:center;gap:3px}
 .tabs a svg{width:22px;height:22px}
 .tabs a[aria-current="page"]{color:var(--acento)}
 
@@ -350,6 +412,7 @@ button,select{font:inherit;color:inherit}
 
 <main class="wrap">
   <p class="estado" id="estado" role="status"></p>
+  <div id="aviso-lic"></div>
 
   <section class="vista activa" id="v-hoy" aria-label="Pronóstico del día">
     <div class="dias" id="dias" role="group" aria-label="Elegir día"></div>
@@ -385,6 +448,11 @@ button,select{font:inherit;color:inherit}
     <div id="senderos"></div>
   </section>
 
+  <section class="vista" id="v-diario" aria-label="Diario del pescador">
+    <div id="diario"></div>
+    <div id="licencia"></div>
+  </section>
+
   <section class="vista" id="v-especies" aria-label="Especies">
     <p class="esp-intro" id="esp-intro"></p>
     <div class="fichas" id="fichas"></div>
@@ -393,12 +461,14 @@ button,select{font:inherit;color:inherit}
 </main>
 
 <div class="sos" id="sos" hidden role="dialog" aria-modal="true" aria-labelledby="sos-tit"></div>
+<div class="sos hoja" id="hoja" hidden role="dialog" aria-modal="true" aria-labelledby="hoja-tit"></div>
 <div class="estrobo" id="estrobo" hidden><p>Luz SOS encendida. Toca la pantalla para detener.</p></div>
 
 <nav class="tabs" aria-label="Secciones">
   <a href="#mapa" id="t-mapa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 4L3.5 6v14L9 18l6 2 5.5-2V4L15 6 9 4z"/><path d="M9 4v14M15 6v14"/></svg>Mapa</a>
   <a href="#hoy" id="t-hoy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></svg>Pronóstico</a>
   <a href="#calendario" id="t-calendario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><rect x="7" y="13" width="3" height="3" rx=".6" fill="currentColor" stroke="none"/></svg>Calendario</a>
+  <a href="#diario" id="t-diario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 3.5h11.5A2.5 2.5 0 0 1 19 6v14.5H7.5A2.5 2.5 0 0 1 5 18V3.5z"/><path d="M5 18a2.5 2.5 0 0 1 2.5-2.5H19"/><path d="M9 8.5c1.5-1.6 3.6-1.8 5.2-.5l1.6-1.2v3.4l-1.6-1.2c-1.6 1.3-3.7 1.1-5.2-.5z" fill="currentColor" stroke="none"/></svg>Diario</a>
   <a href="#especies" id="t-especies"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2.5 12c3-5 9-6 14-2l5-4v12l-5-4c-5 4-11 3-14-2z"/><circle cx="7.5" cy="11" r="1" fill="currentColor"/></svg>Especies</a>
 </nav>
 
@@ -497,12 +567,14 @@ const ESPECIES = [
     carnada: 'Plumas, jigs metálicos o jibia.', tecnica: 'Buscar cardúmenes y aves trabajando sobre el agua.', cuando: 'Verano, con agua más templada.' },
   { nombre: 'Sierra', cient: 'Thyrsites atun', modos: ['bote'], meses: [1,2,3,4,5], mar: 'any',
     carnada: 'Cucharas, rapalas o pescado en tira.', tecnica: 'Curricán a 3 a 5 nudos.', cuando: 'Temprano en la mañana.' },
+  { nombre: 'Bonito', cient: 'Sarda chiliensis', modos: ['orilla', 'roca', 'bote'], meses: [11,12,1,2,3,4], mar: 'any', zonas: ['norte', 'nortechico', 'centro'],
+    carnada: 'Señuelos metálicos, jigs, plumas o pez vivo.', tecnica: 'Lanzado rápido con señuelo metálico desde playa o roca cuando el cardumen está cerca; curricán desde bote.', cuando: 'Verano, con agua templada y cardúmenes de sardina o anchoveta cerca de la orilla.' },
   { nombre: 'Congrio', cient: 'Genypterus spp.', modos: ['roca', 'bote'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
     carnada: 'Jibia, sardina o pescado.', tecnica: 'Fondo en zonas de roca.', cuando: 'De noche.' }
 ];
 
 /* Fotos con licencia libre (Wikimedia Commons e iNaturalist), con su crédito */
-const FOTOS = {"Corvina": {"src": "https://upload.wikimedia.org/wikipedia/commons/d/df/Corvina.jpg", "autor": "ProzaCL", "lic": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Corvina.jpg", "fuente": "Wikimedia Commons"}, "Lenguado": {"src": "https://upload.wikimedia.org/wikipedia/commons/d/d5/Fine_flounder.jpg", "autor": "Daniel Ore Villalba", "lic": "CC BY 3.0", "url": "https://commons.wikimedia.org/wiki/File:Fine_flounder.jpg", "fuente": "Wikimedia Commons"}, "Pejerrey de mar": {"src": "https://inaturalist-open-data.s3.amazonaws.com/photos/6038312/medium.jpg", "autor": "gaston-fernandez", "lic": "CC BY-NC", "url": "https://www.inaturalist.org/taxa/107358", "fuente": "iNaturalist"}, "Róbalo": {"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4c/Eleginops_maclovinus_6830057.jpg/960px-Eleginops_maclovinus_6830057.jpg", "autor": "Leonel Roget", "lic": "CC BY 4.0", "url": "https://commons.wikimedia.org/wiki/File:Eleginops_maclovinus_6830057.jpg", "fuente": "Wikimedia Commons"}, "Rollizo": {"src": "https://inaturalist-open-data.s3.amazonaws.com/photos/9909464/medium.jpg", "autor": "Paula González Valderrama", "lic": "CC BY-NC", "url": "https://www.inaturalist.org/taxa/559300", "fuente": "iNaturalist"}, "Vieja": {"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e0/Vieja_o_Mulata_%28Graus_Nigra%29.JPG/960px-Vieja_o_Mulata_%28Graus_Nigra%29.JPG", "autor": "Lawenai", "lic": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Vieja_o_Mulata_(Graus_Nigra).JPG", "fuente": "Wikimedia Commons"}, "Cabrilla": {"src": "https://inaturalist-open-data.s3.amazonaws.com/photos/92507838/medium.jpeg", "autor": "Daniel", "lic": "CC BY-NC", "url": "https://www.inaturalist.org/taxa/108549", "fuente": "iNaturalist"}, "Jerguilla": {"src": "https://upload.wikimedia.org/wikipedia/commons/b/bf/Aplodactylus_punctatus.jpg", "autor": "Kyle Michael McDaniel", "lic": "CC BY 3.0", "url": "https://commons.wikimedia.org/wiki/File:Aplodactylus_punctatus.jpg", "fuente": "Wikimedia Commons"}, "Blanquillo": {"src": "https://inaturalist-open-data.s3.amazonaws.com/photos/56675247/medium.jpg", "autor": "Leonardo Mondaca Lara", "lic": "CC BY-NC", "url": "https://www.inaturalist.org/taxa/619293", "fuente": "iNaturalist"}, "Jurel": {"src": "https://inaturalist-open-data.s3.amazonaws.com/photos/96852807/medium.jpeg", "autor": "ulrich zanabria", "lic": "CC BY-NC", "url": "https://www.inaturalist.org/taxa/114273", "fuente": "iNaturalist"}, "Sierra": {"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/22/Thyrsites_atun%2C_Barracouta_or_snake_Mackerel.jpg/960px-Thyrsites_atun%2C_Barracouta_or_snake_Mackerel.jpg", "autor": "Brian Gratwicke", "lic": "CC BY 2.0", "url": "https://commons.wikimedia.org/wiki/File:Thyrsites_atun,_Barracouta_or_snake_Mackerel.jpg", "fuente": "Wikimedia Commons"}, "Congrio": {"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0d/Genypterus_chilensis.jpg/960px-Genypterus_chilensis.jpg", "autor": "Javier Rubilar", "lic": "CC BY-SA 2.0", "url": "https://commons.wikimedia.org/wiki/File:Genypterus_chilensis.jpg", "fuente": "Wikimedia Commons"}};
+const FOTOS = {"Bonito":{"src":"img/bonito-pichidangui.jpg","autor":"Nicolás","lic":"foto propia","url":"","fuente":"capturado en Pichidangui, diciembre 2026"},"Corvina": {"src": "https://upload.wikimedia.org/wikipedia/commons/d/df/Corvina.jpg", "autor": "ProzaCL", "lic": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Corvina.jpg", "fuente": "Wikimedia Commons"}, "Lenguado": {"src": "https://upload.wikimedia.org/wikipedia/commons/d/d5/Fine_flounder.jpg", "autor": "Daniel Ore Villalba", "lic": "CC BY 3.0", "url": "https://commons.wikimedia.org/wiki/File:Fine_flounder.jpg", "fuente": "Wikimedia Commons"}, "Pejerrey de mar": {"src": "https://inaturalist-open-data.s3.amazonaws.com/photos/6038312/medium.jpg", "autor": "gaston-fernandez", "lic": "CC BY-NC", "url": "https://www.inaturalist.org/taxa/107358", "fuente": "iNaturalist"}, "Róbalo": {"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4c/Eleginops_maclovinus_6830057.jpg/960px-Eleginops_maclovinus_6830057.jpg", "autor": "Leonel Roget", "lic": "CC BY 4.0", "url": "https://commons.wikimedia.org/wiki/File:Eleginops_maclovinus_6830057.jpg", "fuente": "Wikimedia Commons"}, "Rollizo": {"src": "https://inaturalist-open-data.s3.amazonaws.com/photos/9909464/medium.jpg", "autor": "Paula González Valderrama", "lic": "CC BY-NC", "url": "https://www.inaturalist.org/taxa/559300", "fuente": "iNaturalist"}, "Vieja": {"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e0/Vieja_o_Mulata_%28Graus_Nigra%29.JPG/960px-Vieja_o_Mulata_%28Graus_Nigra%29.JPG", "autor": "Lawenai", "lic": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Vieja_o_Mulata_(Graus_Nigra).JPG", "fuente": "Wikimedia Commons"}, "Cabrilla": {"src": "https://inaturalist-open-data.s3.amazonaws.com/photos/92507838/medium.jpeg", "autor": "Daniel", "lic": "CC BY-NC", "url": "https://www.inaturalist.org/taxa/108549", "fuente": "iNaturalist"}, "Jerguilla": {"src": "https://upload.wikimedia.org/wikipedia/commons/b/bf/Aplodactylus_punctatus.jpg", "autor": "Kyle Michael McDaniel", "lic": "CC BY 3.0", "url": "https://commons.wikimedia.org/wiki/File:Aplodactylus_punctatus.jpg", "fuente": "Wikimedia Commons"}, "Blanquillo": {"src": "https://inaturalist-open-data.s3.amazonaws.com/photos/56675247/medium.jpg", "autor": "Leonardo Mondaca Lara", "lic": "CC BY-NC", "url": "https://www.inaturalist.org/taxa/619293", "fuente": "iNaturalist"}, "Jurel": {"src": "https://inaturalist-open-data.s3.amazonaws.com/photos/96852807/medium.jpeg", "autor": "ulrich zanabria", "lic": "CC BY-NC", "url": "https://www.inaturalist.org/taxa/114273", "fuente": "iNaturalist"}, "Sierra": {"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/22/Thyrsites_atun%2C_Barracouta_or_snake_Mackerel.jpg/960px-Thyrsites_atun%2C_Barracouta_or_snake_Mackerel.jpg", "autor": "Brian Gratwicke", "lic": "CC BY 2.0", "url": "https://commons.wikimedia.org/wiki/File:Thyrsites_atun,_Barracouta_or_snake_Mackerel.jpg", "fuente": "Wikimedia Commons"}, "Congrio": {"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0d/Genypterus_chilensis.jpg/960px-Genypterus_chilensis.jpg", "autor": "Javier Rubilar", "lic": "CC BY-SA 2.0", "url": "https://commons.wikimedia.org/wiki/File:Genypterus_chilensis.jpg", "fuente": "Wikimedia Commons"}};
 
 /* ---------- Escalas de color ---------- */
 const ESC_VIENTO = [[0,'#3D6DB5'],[8,'#2C9AB7'],[15,'#2FB77A'],[22,'#8CC63F'],[30,'#E2C33B'],[40,'#E8892F'],[50,'#D9442E'],[65,'#A42A73']];
@@ -799,10 +871,12 @@ function renderMarea(d) {
   const W = 400, Hh = 190, base = Hh - 22, a = d.a, ctx = ctxActual(), x = t => (t - a.t0) / (24 * H) * W;
   const banda = (t0, t1, fill, op) => `<rect x="${x(t0)}" y="0" width="${Math.max(0, x(t1) - x(t0))}" height="${base}" fill="${fill}" opacity="${op}"/>`;
   let fondo = '';
-  if (a.salidaSol) fondo += banda(a.t0, a.salidaSol, '#000', .28);
-  if (a.puestaSol) fondo += banda(a.puestaSol, a.t0 + 24 * H, '#000', .28);
-  a.menores.forEach(([s, e]) => fondo += banda(s, e, '#F2B33D', .12));
-  a.mayores.forEach(([s, e]) => fondo += banda(s, e, '#F2B33D', .26));
+  fondo += `<defs><pattern id="rayas" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#F2B33D" opacity=".08"/><rect width="3" height="7" fill="#F2B33D" opacity=".55"/></pattern></defs>`;
+  if (a.salidaSol) fondo += banda(a.t0, a.salidaSol, '#1B2E6B', .45);
+  if (a.puestaSol) fondo += banda(a.puestaSol, a.t0 + 24 * H, '#1B2E6B', .45);
+  const etiq = (s, e, t) => { const cx = (x(s) + x(e)) / 2; return cx > 8 && cx < W - 8 ? `<text x="${cx}" y="11" text-anchor="middle" font-size="9.5" font-weight="700" fill="#F2B33D">${t}</text>` : ''; };
+  a.menores.forEach(([s, e]) => { fondo += `<rect x="${x(s)}" y="0" width="${Math.max(0, x(e) - x(s))}" height="${base}" fill="url(#rayas)"/>` + etiq(s, e, 'Menor'); });
+  a.mayores.forEach(([s, e]) => { fondo += banda(s, e, '#F2B33D', .42) + etiq(s, e, 'Mayor'); });
   let ejes = '';
   for (let h = 0; h <= 24; h += 3) ejes += `<text x="${Math.min(W - 14, Math.max(1, x(a.t0 + h * H) - 7))}" y="${Hh - 6}" font-size="11.5" fill="#5D7686">${pad(h)}</text>`;
   for (let h = 3; h < 24; h += 3) ejes += `<line x1="${x(a.t0 + h * H)}" x2="${x(a.t0 + h * H)}" y1="0" y2="${base}" stroke="#243B4B" stroke-dasharray="2 4"/>`;
@@ -810,7 +884,7 @@ function renderMarea(d) {
   for (let h = -1; h <= 24; h++) { const r = regEn(ctx, a.t0 + h * H); if (r && r.nivel != null) pts.push([a.t0 + h * H, r.nivel]); }
   let curva = '', marcas = '', ahora = '';
   const nAhora = Date.now();
-  if (nAhora > a.t0 && nAhora < a.t0 + 24 * H) ahora = `<line x1="${x(nAhora)}" x2="${x(nAhora)}" y1="0" y2="${base}" stroke="#E7EFF4" stroke-width="1.2"/><text x="${Math.min(W - 30, x(nAhora) + 4)}" y="12" font-size="11" fill="#E7EFF4">ahora</text>`;
+  if (nAhora > a.t0 && nAhora < a.t0 + 24 * H) ahora = `<line x1="${x(nAhora)}" x2="${x(nAhora)}" y1="0" y2="${base}" stroke="#E7EFF4" stroke-width="1.2"/><text x="${Math.min(W - 30, x(nAhora) + 4)}" y="${base - 5}" font-size="11" fill="#E7EFF4">ahora</text>`;
   if (pts.length >= 20) {
     const min = Math.min(...pts.map(p => p[1])) - .2, max = Math.max(...pts.map(p => p[1])) + .3;
     const y = v => 22 + (max - v) / (max - min) * (base - 30);
@@ -832,7 +906,7 @@ function renderMarea(d) {
   const lista = ctx.mareas.filter(m => m.t >= a.t0 && m.t < a.t0 + 24 * H);
   $('#p-marea').innerHTML = `<h3>Marea y actividad<small>${lista.map(m => `${m.tipo === 'Pleamar' ? '▲' : '▼'} ${hhmm(m.t)}`).join('  ')}</small></h3>
     <svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Curva de marea con períodos solunares" font-family="Archivo, sans-serif">${fondo}${ejes}${curva}${ahora}${marcas}<line x1="0" x2="${W}" y1="${base}" y2="${base}" stroke="#243B4B"/></svg>
-    <div class="ley"><span><i style="background:rgba(242,179,61,.6)"></i>Período mayor</span><span><i style="background:rgba(242,179,61,.28)"></i>Período menor</span><span><i style="background:#06101A"></i>Noche</span><span><i style="background:#2FD3A6"></i>Nivel del mar</span></div>`;
+    <div class="ley"><span><i style="background:rgba(242,179,61,.75)"></i>Período mayor</span><span><i style="background:repeating-linear-gradient(45deg,rgba(242,179,61,.9) 0 2px,transparent 2px 5px)"></i>Período menor</span><span><i style="background:#24356A"></i>Noche</span><span><i style="background:#2FD3A6"></i>Nivel del mar</span></div>`;
 }
 
 /* ---------- Render: tabla horaria ---------- */
@@ -888,12 +962,14 @@ function renderKpis(d) {
 /* ---------- Render: especies del día ---------- */
 function renderEspDia(d) {
   const mes = d.fecha.getMonth() + 1, calma = d.olaMedia != null ? d.olaMedia < 1.0 : null;
-  const lista = ESPECIES.filter(e => e.modos.includes(S.modo) && e.meses.includes(mes))
+  const zona = lugarActual().zona || masCercano(lugarActual()).l.zona;
+  const lista = ESPECIES.filter(e => e.modos.includes(S.modo) && e.meses.includes(mes) && (!e.zonas || e.zonas.includes(zona)))
     .map(e => ({ e, ok: e.mar === 'any' || calma == null ? 1 : (e.mar === 'calma') === calma ? 2 : 0 }))
     .sort((p, q) => q.ok - p.ok).slice(0, 4);
   const col = ok => ok === 2 ? '#2FD3A6' : ok === 1 ? '#8CC63F' : '#E2C33B';
   $('#p-especies').innerHTML = `<h3>Qué buscar desde ${MODOS[S.modo].nombre}<small>temporada de ${new Intl.DateTimeFormat('es-CL', { month: 'long' }).format(d.fecha)}</small></h3>
-    ${lista.length ? `<ul class="esp-lista">${lista.map(({ e, ok }) => `<li>${FOTOS[e.nombre] ? `<img src="${FOTOS[e.nombre].src}" alt="" loading="lazy">` : ''}<span class="ok" style="background:${col(ok)}"></span><div><b>${e.nombre}</b><span>${e.cuando} ${e.carnada}</span></div></li>`).join('')}</ul>` : '<p class="nota">No hay especies en temporada para esta modalidad.</p>'}`;
+    ${lista.length ? `<ul class="esp-lista">${lista.map(({ e, ok }) => `<li>${FOTOS[e.nombre] ? `<img src="${FOTOS[e.nombre].src}" alt="" loading="lazy">` : ''}<span class="ok" style="background:${col(ok)}"></span><div><b>${e.nombre}</b><span>${e.cuando} ${e.carnada}</span></div></li>`).join('')}</ul>` : '<p class="nota">No hay especies en temporada para esta modalidad.</p>'}
+    ${(() => { const cerca = capturasCerca(lugarActual()); return cerca.length ? `<p class="st-tit" style="margin-top:14px">Tus capturas cerca de aquí</p><div class="mini-caps">${cerca.slice(0, 8).map(r => `<button type="button" data-ver-cap="${r.id}" aria-label="${r.especie}">${r.fotos && r.fotos.length ? `<img src="${urlFoto(r)}" alt="">` : `<span class="sin-foto">${PEZ(true)}</span>`}<small>${r.especie}</small></button>`).join('')}</div>` : ''; })()}`;
 }
 
 /* ---------- Render: calendario ---------- */
@@ -970,7 +1046,7 @@ async function renderMapa() {
   }
   S.resMapa = res;
   dibujarEtiquetas();
-  dibujarSenderos(); renderMapAcc(); renderBrujula();
+  dibujarSenderos(); dibujarCapturas(); renderMapAcc(); renderBrujula();
 }
 /* Fondos del mapa (Esri) */
 let capaFondo = null;
@@ -1108,9 +1184,10 @@ function dibujarEtiquetas() {
 /* ---------- Render: especies ---------- */
 const MESES = ['E', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
 function renderEspecies() {
-  const mesAct = new Date().getMonth() + 1, lista = ESPECIES.filter(e => e.modos.includes(S.modo));
-  $('#esp-intro').textContent = `${lista.length} especies que se pescan desde ${MODOS[S.modo].nombre}. Cambia la modalidad arriba para ver las demás.`;
-  $('#fichas').innerHTML = lista.map(e => { const f = FOTOS[e.nombre]; return `<article class="ficha">${f ? `<figure><img src="${f.src}" alt="${e.nombre} (${e.cient})" loading="lazy" decoding="async"><figcaption>Foto: ${f.autor}, ${f.lic}, <a href="${f.url}" target="_blank" rel="noopener">${f.fuente}</a></figcaption></figure>` : ''}<h3>${e.nombre}</h3><p class="cient">${e.cient}</p>
+  const zona = lugarActual().zona || masCercano(lugarActual()).l.zona, nomZona = (ZONAS.find(z => z.id === zona) || {}).nombre || '';
+  const mesAct = new Date().getMonth() + 1, lista = ESPECIES.filter(e => e.modos.includes(S.modo) && (!e.zonas || e.zonas.includes(zona)));
+  $('#esp-intro').textContent = `${lista.length} especies que se pescan desde ${MODOS[S.modo].nombre} en la zona ${nomZona} (${lugarActual().nombre}). Cambia la modalidad o el lugar arriba para ver otras.`;
+  $('#fichas').innerHTML = lista.map(e => { const f = FOTOS[e.nombre]; return `<article class="ficha">${f ? `<figure><img src="${f.src}" alt="${e.nombre} (${e.cient})" loading="lazy" decoding="async"><figcaption>Foto: ${f.autor}, ${f.lic}, ${f.url ? `<a href="${f.url}" target="_blank" rel="noopener">${f.fuente}</a>` : f.fuente}</figcaption></figure>` : ''}<h3>${e.nombre}</h3><p class="cient">${e.cient}</p>
     <dl><dt>Cuándo</dt><dd>${e.cuando}</dd><dt>Carnada</dt><dd>${e.carnada}</dd><dt>Cómo</dt><dd>${e.tecnica}</dd></dl>
     <div class="meses" aria-label="Mejor época">${MESES.map((m, i) => `<span class="${e.meses.includes(i + 1) ? 'si' : ''}${i + 1 === mesAct ? ' ahora' : ''}">${m}</span>`).join('')}</div></article>`; }).join('');
 }
@@ -1230,18 +1307,7 @@ function descargarICS() {
   const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Pique//ES', 'BEGIN:VEVENT', `UID:${Date.now()}@pique`, `DTSTAMP:${f(new Date())}`, `DTSTART:${f(ini)}`, `DTEND:${f(fin)}`,
     `SUMMARY:Pesca en ${l.nombre} (índice ${Math.round(x.puntaje * 100)})`, `GEO:${l.lat};${l.lng}`, `LOCATION:${l.nombre.replace(/,/g, '\\,')}`, `DESCRIPTION:Creado con Pique. Ubicación ${l.lat}\\, ${l.lng}`,
     'BEGIN:VALARM', 'TRIGGER:-PT60M', 'ACTION:DISPLAY', 'DESCRIPTION:Hora buena para pescar', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
-  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  const nota = $('#reloj-cal-nota');
-  if (ios) {
-    // En iPhone, abrir el evento directamente: Safari muestra "Agregar al calendario"
-    if (nota) nota.textContent = 'Si no se abrió el Calendario con el botón "Agregar", usa el botón Google Calendar o agrégalo a mano. En algunos iPhone esto solo funciona abriendo Pique desde Safari.';
-    window.location.href = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(ics);
-    return;
-  }
-  const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
-  const a = document.createElement('a'); a.href = url; a.download = 'pique-pesca.ics'; document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 5000);
-  if (nota) nota.textContent = 'Se descargó el evento "pique-pesca.ics". Ábrelo desde las descargas para agregarlo a tu calendario.';
+  abrirICS(ics, 'pique-pesca.ics', $('#reloj-cal-nota'));
 }
 function horaDesdePunto(ev) {
   const svg = $('#reloj-svg'), b = svg.getBoundingClientRect();
@@ -1456,11 +1522,401 @@ function pito() {
   renderSOS();
 }
 
+/* ---------- Diario del pescador ---------- */
+const VERSION = '10, diciembre 2026';
+const DB = { p: null };
+function abrirDB() {
+  if (DB.p) return DB.p;
+  DB.p = new Promise((ok, mal) => {
+    if (!('indexedDB' in window)) { mal(new Error('sin IndexedDB')); return; }
+    const r = indexedDB.open('pique', 1);
+    r.onupgradeneeded = () => { const db = r.result; if (!db.objectStoreNames.contains('capturas')) db.createObjectStore('capturas', { keyPath: 'id' }); };
+    r.onsuccess = () => ok(r.result);
+    r.onerror = () => mal(r.error);
+  });
+  DB.p.catch(() => { DB.p = null; });
+  return DB.p;
+}
+async function dbOp(modo, fn) {
+  const db = await abrirDB();
+  return new Promise((ok, mal) => {
+    const tx = db.transaction('capturas', modo), st = tx.objectStore('capturas'), req = fn(st);
+    tx.oncomplete = () => ok(req && req.result);
+    tx.onerror = () => mal(tx.error);
+    tx.onabort = () => mal(tx.error);
+  });
+}
+const dbTodas = () => dbOp('readonly', st => st.getAll());
+const dbGuardar = rec => dbOp('readwrite', st => st.put(rec));
+const dbBorrar = id => dbOp('readwrite', st => st.delete(id));
+
+const D = { lista: [], urls: new Map(), filtroEsp: '', filtroLugar: '', error: '', borrar: null };
+function urlFoto(rec, i = 0) {
+  const k = rec.id + ':' + i;
+  if (!D.urls.has(k) && rec.fotos && rec.fotos[i]) D.urls.set(k, URL.createObjectURL(rec.fotos[i]));
+  return D.urls.get(k) || '';
+}
+function soltarFotos(id) { for (const [k, u] of D.urls) if (k.startsWith(id + ':')) { URL.revokeObjectURL(u); D.urls.delete(k); } }
+async function cargarDiario() {
+  try { D.lista = (await dbTodas()).sort((a, b) => b.t - a.t); D.error = ''; }
+  catch (e) { D.lista = []; D.error = 'Este navegador no permite guardar el diario. Prueba abriendo Pique en Safari o Chrome, sin modo privado.'; }
+}
+function comprimir(file, max = 1400, q = .82) {
+  return new Promise((ok, mal) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      c.toBlob(b => b ? ok(b) : mal(new Error('foto')), 'image/jpeg', q);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); mal(new Error('foto')); };
+    img.src = url;
+  });
+}
+const CARNADAS = {
+  natural: ['Camarón', 'Jibia', 'Pulga de mar', 'Gusano de mar', 'Choro', 'Jaiba', 'Lapa', 'Sardina', 'Pejerrey vivo', 'Pescado en tira'],
+  artificial: ['Vinilo', 'Jig metálico', 'Cuchara', 'Pluma', 'Minnow / rapala', 'Popper', 'Paseante', 'Mosca']
+};
+const TECNICAS = ['Fondo', 'Lanzado con señuelo', 'Boya', 'Spinning', 'Jig vertical', 'Curricán', 'Mosca', 'Otra'];
+const ESP_NOMBRES = () => [...new Set(ESPECIES.map(e => e.nombre))].sort((a, b) => a.localeCompare(b, 'es'));
+const fmtFH = new Intl.DateTimeFormat('es-CL', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+const fmtCorto = new Intl.DateTimeFormat('es-CL', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+const aLocal = t => { const d = new Date(t); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+
+/* Formulario */
+const F = { fotos: [], pos: null, gps: 'buscando', guardando: false, carnadaTipo: 'natural' };
+function abrirHoja(html) { const h = $('#hoja'); h.innerHTML = `<div class="sos-in">${html}</div>`; h.hidden = false; document.body.style.overflow = 'hidden'; h.scrollTop = 0; }
+function cerrarHoja() { const h = $('#hoja'); h.hidden = true; h.innerHTML = ''; document.body.style.overflow = ''; }
+function abrirFormulario() {
+  F.fotos = []; F.pos = null; F.gps = 'buscando'; F.guardando = false; F.carnadaTipo = 'natural';
+  const l = lugarActual(), mios = misPuntos();
+  const opcLugar = `<option value="gps">Mi ubicación (GPS)</option><option value="${l.id}">${l.nombre} (lugar elegido)</option>
+    ${mios.filter(m => m.id !== l.id).map(m => `<option value="${m.id}">★ ${m.nombre}</option>`).join('')}
+    ${ZONAS.map(z => `<optgroup label="${z.nombre}">${LUGARES.filter(x => x.zona === z.id && x.id !== l.id).map(x => `<option value="${x.id}">${x.nombre}</option>`).join('')}</optgroup>`).join('')}`;
+  abrirHoja(`<div class="sos-cab"><h2 id="hoja-tit" style="color:var(--texto)">Registrar captura</h2><button type="button" class="sos-cerrar" data-h="cerrar">Cancelar</button></div>
+  <form id="f-cap" class="form-cap" novalidate>
+    <label class="interruptor"><input type="checkbox" name="sin" id="f-sin"> Salida sin captura</label>
+    <fieldset class="con-captura">
+      <legend>Fotos</legend>
+      <div class="fotos-prev" id="f-prev"></div>
+      <label class="btn"><input type="file" accept="image/*" multiple id="f-fotos" class="sr">Agregar fotos</label>
+      <small class="ayuda">Hasta 3. Se guardan comprimidas, solo en este teléfono.</small>
+    </fieldset>
+    <div class="fila2 con-captura">
+      <label>Especie<select name="esp" id="f-esp">${ESP_NOMBRES().map(n => `<option>${n}</option>`).join('')}<option value="__otra">Otra…</option></select></label>
+      <label>Cantidad<input type="number" name="cant" min="1" value="1" inputmode="numeric"></label>
+    </div>
+    <label class="con-captura" id="f-otra-l" hidden>¿Qué especie?<input name="espOtra" maxlength="40" autocomplete="off"></label>
+    <label>Fecha y hora<input type="datetime-local" name="fecha" value="${aLocal(Date.now())}" max="${aLocal(Date.now() + 60e3)}"></label>
+    <label>Lugar<select name="lugar" id="f-lugar">${opcLugar}</select></label>
+    <small class="ayuda" id="f-gps">Buscando tu posición…</small>
+    <div class="seg f-modo" role="radiogroup" aria-label="Modalidad">${['orilla', 'roca', 'bote'].map(m => `<label><input type="radio" name="modo" value="${m}" ${m === S.modo ? 'checked' : ''} class="sr">${mayus(m)}</label>`).join('')}</div>
+    <div class="fila2 con-captura">
+      <label>Medida (cm)<input type="number" name="cm" min="0" step="0.5" inputmode="decimal"></label>
+      <label>Peso (kg)<input type="number" name="kg" min="0" step="0.05" inputmode="decimal"></label>
+    </div>
+    <label class="interruptor con-captura"><input type="checkbox" name="devuelto"> Lo devolví al agua</label>
+    <fieldset>
+      <legend>Carnada o señuelo</legend>
+      <div class="seg f-carnada" role="radiogroup" aria-label="Tipo"><label><input type="radio" name="ctipo" value="natural" checked class="sr">Carnada natural</label><label><input type="radio" name="ctipo" value="artificial" class="sr">Señuelo</label></div>
+      <label>¿Cuál?<input name="ccual" list="f-carnadas" maxlength="40" autocomplete="off" placeholder="Ej. camarón, jig 40 g"></label>
+      <datalist id="f-carnadas">${CARNADAS.natural.map(c => `<option value="${c}">`).join('')}</datalist>
+      <div class="fila2 solo-senuelo" hidden>
+        <label>Color<input name="ccolor" maxlength="25" autocomplete="off"></label>
+        <label>Peso (g)<input type="number" name="cpeso" min="0" step="1" inputmode="numeric"></label>
+      </div>
+    </fieldset>
+    <div class="fila2">
+      <label>Técnica<select name="tecnica"><option value="">Elegir…</option>${TECNICAS.map(t => `<option>${t}</option>`).join('')}</select></label>
+      <label>Profundidad (m)<input type="number" name="prof" min="0" step="0.5" inputmode="decimal"></label>
+    </div>
+    <label>Equipo<input name="equipo" maxlength="80" autocomplete="off" placeholder="Caña, carrete, línea"></label>
+    <label>Nota<textarea name="nota" rows="3" maxlength="500" placeholder="Agua turbia, cardumen cerca, picó al cambio de marea…"></textarea></label>
+    <p class="nota">Al guardar, Pique agrega sola las condiciones de esa hora: puntaje, marea, viento, olas, presión, temperatura y luna.</p>
+    <p class="error-form" id="f-error" role="alert"></p>
+    <button type="submit" class="btn prim grande" id="f-guardar">Guardar en el diario</button>
+  </form>`);
+  buscarPosForm();
+}
+function buscarPosForm() {
+  const out = () => { const el = $('#f-gps'); if (!el) return; el.textContent = F.gps === 'ok' ? `GPS: ${dms(F.pos.lat, 'N', 'S')} ${dms(F.pos.lng, 'E', 'O')} (±${Math.round(F.pos.acc)} m), cerca de ${masCercano(F.pos).l.nombre}` : F.gps === 'buscando' ? 'Buscando tu posición…' : 'No se pudo usar el GPS. Elige el lugar en la lista.'; };
+  if (!('geolocation' in navigator)) { F.gps = 'error'; out(); return; }
+  navigator.geolocation.getCurrentPosition(p => { F.pos = { lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy }; F.gps = 'ok'; out(); },
+    () => { F.gps = 'error'; const s = $('#f-lugar'); if (s && s.value === 'gps') s.value = lugarActual().id; out(); }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 120000 });
+}
+function renderPrevFotos() {
+  const el = $('#f-prev'); if (!el) return;
+  el.innerHTML = F.fotos.map((b, i) => `<div class="fp"><img src="${URL.createObjectURL(b)}" alt="Foto ${i + 1}"><button type="button" data-quitar-foto="${i}" aria-label="Quitar foto ${i + 1}">✕</button></div>`).join('');
+}
+async function guardarCaptura(form) {
+  if (F.guardando) return;
+  const v = Object.fromEntries(new FormData(form).entries()), err = $('#f-error');
+  const sin = !!v.sin;
+  const especie = sin ? null : (v.esp === '__otra' ? (v.espOtra || '').trim() : v.esp);
+  if (!sin && !especie) { err.textContent = 'Escribe qué especie capturaste.'; return; }
+  const t = v.fecha ? new Date(v.fecha).getTime() : Date.now();
+  if (!isFinite(t)) { err.textContent = 'Revisa la fecha y hora.'; return; }
+  let lugar;
+  if (v.lugar === 'gps') {
+    if (!F.pos) { err.textContent = 'Todavía no hay posición GPS. Espera unos segundos o elige el lugar en la lista.'; return; }
+    const c = masCercano(F.pos);
+    lugar = { nombre: `Cerca de ${c.l.corto || c.l.nombre}`, lat: +F.pos.lat.toFixed(5), lng: +F.pos.lng.toFixed(5), zona: c.l.zona, gps: true };
+  } else {
+    const l = todosLugares().find(x => x.id === v.lugar) || lugarActual();
+    lugar = { id: l.id, nombre: l.nombre, lat: l.lat, lng: l.lng, zona: l.zona || masCercano(l).l.zona, mar: l.mar };
+  }
+  const num = x => x === '' || x == null ? null : +String(x).replace(',', '.');
+  const rec = {
+    id: 'c' + Date.now().toString(36), t, creado: Date.now(), sin, especie, cantidad: sin ? 0 : Math.max(1, num(v.cant) || 1),
+    lugar, modo: v.modo || S.modo, cm: sin ? null : num(v.cm), kg: sin ? null : num(v.kg), devuelto: !sin && !!v.devuelto,
+    carnada: { tipo: v.ctipo, cual: (v.ccual || '').trim(), color: (v.ccolor || '').trim(), peso: num(v.cpeso) },
+    tecnica: v.tecnica || '', equipo: (v.equipo || '').trim(), prof: num(v.prof), nota: (v.nota || '').trim(),
+    fotos: sin ? [] : F.fotos.slice(0, 3), cond: null
+  };
+  F.guardando = true; $('#f-guardar').textContent = 'Guardando…';
+  try { await dbGuardar(rec); }
+  catch (e) { F.guardando = false; $('#f-guardar').textContent = 'Guardar en el diario'; err.textContent = 'No se pudo guardar. Revisa que el teléfono tenga espacio y que no estés en modo privado.'; return; }
+  cerrarHoja();
+  await cargarDiario();
+  location.hash = '#diario'; renderDiario();
+  completarCondiciones(rec);
+}
+
+/* Condiciones automáticas al momento de la captura */
+async function condicionesPara(rec) {
+  const l = { id: 'd' + rec.id, nombre: rec.lugar.nombre, lat: rec.lugar.lat, lng: rec.lugar.lng, zona: rec.lugar.zona, mar: rec.lugar.mar };
+  const f = new Date(rec.t), d0 = new Date(f.getFullYear(), f.getMonth(), f.getDate());
+  const atras = Math.round((deClave(hoyClave) - d0) / dayMs);
+  if (atras > 90) return { sinDatos: true };
+  const extra = `&past_days=${Math.max(1, atras + 1)}`;
+  const sinOlas = m => !m || !m.hourly || !(m.hourly.wave_height || []).some(x => x != null);
+  let u = urls([l]);
+  let [clima, mar] = await Promise.all([pedir(u.clima + extra), pedir(u.mar + extra).catch(() => null)]);
+  if (sinOlas(mar)) { for (const dx of [0.04, 0.1]) { l.mar = [l.lat, +(l.lng - dx).toFixed(4)]; u = urls([l]); mar = await pedir(u.mar + extra).catch(() => null); if (!sinOlas(mar)) break; } }
+  const datos = combinar(clima, mar), ctx = { lugar: l, datos, mareas: mareas(datos) };
+  const modo = S.modo; S.modo = rec.modo || modo;
+  let d; try { d = analizarDia(d0, ctx); } finally { S.modo = modo; }
+  const h = f.getHours(), x = d.horas[h], r = x.r || {};
+  const ant = regEn(ctx, x.t - 3 * H);
+  const solu = d.a.mayores.some(([s, e]) => rec.t >= s && rec.t <= e) ? 'mayor' : d.a.menores.some(([s, e]) => rec.t >= s && rec.t <= e) ? 'menor' : null;
+  const prox = ctx.mareas.find(m => m.t > rec.t);
+  return {
+    pts: Math.round(x.puntaje * 100), act: actividad(x.puntaje), viento: r.viento, dir: r.dir, racha: r.racha, ola: r.ola, periodo: r.periodo, dirOla: r.dirOla,
+    fondo: r.mar_fondo, temp: r.temp, agua: r.agua, presion: r.presion, tendP: r.presion != null && ant && ant.presion != null ? Math.round((r.presion - ant.presion) * 10) / 10 : null,
+    nubes: r.nubes, lluvia: r.lluvia, nivel: r.nivel, sube: x.marea ? x.marea.sube : null, prox: prox ? { tipo: prox.tipo, t: prox.t } : null,
+    coef: coefMarea(ctx, d.a.t0), fase: d.a.fase, ilum: d.a.fraccion, solunar: solu, obtenido: Date.now()
+  };
+}
+async function completarCondiciones(rec) {
+  try { rec.cond = await condicionesPara(rec); await dbGuardar(rec); await cargarDiario(); if (S.vista === 'diario') renderDiario(); }
+  catch (e) { /* sin conexión: se completa la próxima vez que haya señal */ }
+}
+async function completarPendientes() { for (const r of D.lista.filter(r => !r.cond)) await completarCondiciones(r); }
+
+/* Vista del diario */
+function textoCarnada(c) { if (!c || !c.cual) return ''; return [c.cual, c.color, c.peso ? c.peso + ' g' : ''].filter(Boolean).join(', '); }
+function chipsCond(c) {
+  if (!c) return '<span class="chip tenue">Condiciones pendientes: se agregan cuando haya señal</span>';
+  if (c.sinDatos) return '<span class="chip tenue">Sin datos de condiciones para esa fecha</span>';
+  return [
+    `<span class="chip" style="border-color:${color(ESC_PTS, c.pts)};color:${color(ESC_PTS, c.pts)}">Índice ${c.pts}</span>`,
+    c.nivel != null ? `<span class="chip">Marea ${c.sube ? '↑ subiendo' : '↓ bajando'}</span>` : '',
+    c.viento != null ? `<span class="chip">Viento ${Math.round(c.viento)} km/h ${rumbo(c.dir)}</span>` : '',
+    c.ola != null ? `<span class="chip">Olas ${dec1(c.ola)} m</span>` : '',
+    c.solunar ? `<span class="chip">Solunar ${c.solunar}</span>` : ''
+  ].join('');
+}
+function estadisticas(lista) {
+  const caps = lista.filter(r => !r.sin);
+  if (caps.length < 3) return '';
+  const cuenta = (arr) => { const m = {}; arr.forEach(k => { if (k) m[k] = (m[k] || 0) + 1; }); return Object.entries(m).sort((a, b) => b[1] - a[1]); };
+  const esp = cuenta(caps.flatMap(r => Array(r.cantidad || 1).fill(r.especie))).slice(0, 5);
+  const carn = cuenta(caps.map(r => r.carnada && r.carnada.cual ? r.carnada.cual.toLowerCase() : null)).slice(0, 3);
+  const horas = Array(24).fill(0); caps.forEach(r => horas[new Date(r.t).getHours()]++);
+  const maxH = Math.max(...horas), maxE = esp.length ? esp[0][1] : 1;
+  const mareaSube = caps.filter(r => r.cond && r.cond.sube === true).length, mareaBaja = caps.filter(r => r.cond && r.cond.sube === false).length;
+  return `<div class="panel"><h3>Lo que te ha funcionado</h3>
+    <div class="stats">
+      <div><p class="st-tit">Especies</p>${esp.map(([n, c]) => `<div class="st-fila"><span>${n}</span><i style="width:${Math.max(8, c / maxE * 100)}%"></i><b>${c}</b></div>`).join('')}</div>
+      <div><p class="st-tit">Horas de captura</p><div class="st-horas" aria-label="Capturas por hora">${horas.map((c, h) => `<i title="${pad(h)}:00, ${c}" style="height:${maxH ? Math.max(c ? 12 : 3, c / maxH * 100) : 3}%;${c ? '' : 'opacity:.35'}"></i>`).join('')}</div><div class="st-ejes"><span>0</span><span>6</span><span>12</span><span>18</span><span>23</span></div></div>
+      <div><p class="st-tit">Carnadas y señuelos</p>${carn.length ? carn.map(([n, c]) => `<div class="st-fila"><span>${mayus(n)}</span><b>${c}</b></div>`).join('') : '<p class="nota">Anota la carnada para ver cuál rinde más.</p>'}
+        ${mareaSube + mareaBaja ? `<p class="st-tit" style="margin-top:10px">Marea</p><div class="st-fila"><span>Subiendo</span><b>${mareaSube}</b></div><div class="st-fila"><span>Bajando</span><b>${mareaBaja}</b></div>` : ''}</div>
+    </div></div>`;
+}
+function renderDiario() {
+  const el = $('#diario'); if (!el) return;
+  const todas = D.lista, caps = todas.filter(r => !r.sin);
+  const nPeces = caps.reduce((s, r) => s + (r.cantidad || 1), 0), nEsp = new Set(caps.map(r => r.especie)).size, nDev = caps.filter(r => r.devuelto).reduce((s, r) => s + (r.cantidad || 1), 0);
+  const especies = [...new Set(caps.map(r => r.especie))].sort(), lugares = [...new Set(todas.map(r => r.lugar.nombre))].sort();
+  const lista = todas.filter(r => (!D.filtroEsp || r.especie === D.filtroEsp) && (!D.filtroLugar || r.lugar.nombre === D.filtroLugar));
+  el.innerHTML = `
+    <div class="diario-cab"><div><h2>Diario del pescador</h2><p>${todas.length ? `${nPeces} ${nPeces === 1 ? 'pez' : 'peces'}, ${nEsp} ${nEsp === 1 ? 'especie' : 'especies'}${nDev ? `, ${nDev} ${nDev === 1 ? 'devuelto' : 'devueltos'} al agua` : ''}` : 'Tus capturas, con foto, lugar y condiciones.'}</p></div>
+      <button type="button" class="btn prim" data-d="nueva">+ Registrar captura</button></div>
+    ${D.error ? `<p class="peligro">${ICONO_ALERTA}<span>${D.error}</span></p>` : ''}
+    ${!todas.length && !D.error ? `<div class="panel vacio"><p><b>Todavía no hay capturas.</b></p><p>Cuando saques un pez, tócale una foto y regístralo aquí. Pique guarda la hora, el lugar en el mapa, la carnada y las condiciones del mar en ese momento.</p></div>` : ''}
+    ${estadisticas(todas)}
+    ${todas.length > 1 ? `<div class="filtros"><label>Especie<select data-filtro="esp"><option value="">Todas</option>${especies.map(e => `<option ${e === D.filtroEsp ? 'selected' : ''}>${e}</option>`).join('')}</select></label>
+      <label>Lugar<select data-filtro="lugar"><option value="">Todos</option>${lugares.map(e => `<option ${e === D.filtroLugar ? 'selected' : ''}>${e}</option>`).join('')}</select></label></div>` : ''}
+    <ul class="capturas">${lista.map(r => `<li><button type="button" data-ver-cap="${r.id}">
+      ${r.fotos && r.fotos.length ? `<img src="${urlFoto(r)}" alt="">` : `<span class="sin-foto">${r.sin ? '—' : PEZ(true)}</span>`}
+      <span class="cap-txt"><b>${r.sin ? 'Salida sin captura' : `${r.especie}${r.cantidad > 1 ? ` ×${r.cantidad}` : ''}`}${r.devuelto ? ' <em class="dev">↩ devuelto</em>' : ''}</b>
+        <small>${mayus(fmtFH.format(new Date(r.t)))}</small>
+        <small>${r.lugar.nombre}, ${r.modo}${textoCarnada(r.carnada) ? `, ${textoCarnada(r.carnada)}` : ''}</small>
+        <span class="chips">${chipsCond(r.cond)}</span></span></button></li>`).join('')}</ul>
+    ${todas.length ? `<div class="panel respaldo"><h3>Respaldo</h3><p class="nota" style="margin:0 0 10px">Tu diario se guarda solo en este teléfono. Si borras la app o los datos del navegador, se pierde. Haz un respaldo de vez en cuando y guárdalo en Archivos, Drive o tu correo.</p>
+      <div class="cal-btns" style="margin:0"><button type="button" class="btn" data-d="exportar">Exportar respaldo</button><label class="btn"><input type="file" accept="application/json,.json" class="sr" id="d-importar">Importar respaldo</label></div><p class="nota" id="d-msg"></p></div>`
+      : `<p class="nota">¿Tienes un respaldo? <label class="enlace"><input type="file" accept="application/json,.json" class="sr" id="d-importar">Importarlo</label></p><p class="nota" id="d-msg"></p>`}`;
+}
+function abrirDetalle(id) {
+  const r = D.lista.find(x => x.id === id); if (!r) return;
+  const c = r.cond, f = new Date(r.t);
+  const cel = (t, v, s = '') => v == null || v === '' ? '' : `<div class="rd"><span>${t}</span><b>${v}</b>${s ? `<small>${s}</small>` : ''}</div>`;
+  const conds = c && !c.sinDatos ? [
+    cel('Índice Pique', c.pts, `actividad ${TXT_ACT[c.act].toLowerCase()}`),
+    cel('Marea', c.nivel != null ? `${c.nivel >= 0 ? '+' : ''}${dec1(c.nivel)} m ${c.sube ? '↑' : '↓'}` : null, c.prox ? `${c.prox.tipo.toLowerCase()} ${hhmm(c.prox.t)}` : ''),
+    cel('Coef. de marea', c.coef, 'aproximado'),
+    cel('Viento', c.viento != null ? `${Math.round(c.viento)} km/h` : null, c.dir != null ? `del ${rumbo(c.dir)}${c.racha != null ? `, rachas ${Math.round(c.racha)}` : ''}` : ''),
+    cel('Olas', c.ola != null ? `${dec1(c.ola)} m` : null, `${c.dirOla != null ? 'del ' + rumbo(c.dirOla) + ', ' : ''}${c.periodo != null ? 'período ' + Math.round(c.periodo) + ' s' : ''}`),
+    cel('Presión', c.presion != null ? `${Math.round(c.presion)} hPa` : null, c.tendP == null ? '' : c.tendP > .6 ? '↑ subiendo' : c.tendP < -.6 ? '↓ bajando' : '→ estable'),
+    cel('Aire', c.temp != null ? `${Math.round(c.temp)} °C` : null, c.nubes != null ? `nubes ${Math.round(c.nubes)} %` : ''),
+    cel('Agua', c.agua != null ? `${dec1(c.agua)} °C` : null),
+    cel('Luna', nombreFase(c.fase), `${Math.round(c.ilum * 100)} %${c.solunar ? `, período ${c.solunar}` : ''}`)
+  ].join('') : '';
+  const datos = [
+    ['Fecha y hora', mayus(fmtFH.format(f))], ['Lugar', `${r.lugar.nombre} (${dms(r.lugar.lat, 'N', 'S')} ${dms(r.lugar.lng, 'E', 'O')})`], ['Modalidad', mayus(r.modo)],
+    !r.sin ? ['Cantidad', r.cantidad] : null, r.cm ? ['Medida', `${dec1(r.cm)} cm`] : null, r.kg ? ['Peso', `${String(r.kg).replace('.', ',')} kg`] : null,
+    !r.sin ? ['Devolución', r.devuelto ? 'Sí, devuelto al agua' : 'No'] : null,
+    r.carnada && r.carnada.cual ? [r.carnada.tipo === 'artificial' ? 'Señuelo' : 'Carnada', textoCarnada(r.carnada)] : null,
+    r.tecnica ? ['Técnica', r.tecnica] : null, r.equipo ? ['Equipo', r.equipo] : null, r.prof ? ['Profundidad', `${dec1(r.prof)} m`] : null, r.nota ? ['Nota', r.nota] : null
+  ].filter(Boolean);
+  abrirHoja(`<div class="sos-cab"><h2 id="hoja-tit" style="color:var(--texto)">${r.sin ? 'Salida sin captura' : r.especie}${r.cantidad > 1 ? ` ×${r.cantidad}` : ''}</h2><button type="button" class="sos-cerrar" data-h="cerrar">Cerrar</button></div>
+    ${r.fotos && r.fotos.length ? `<div class="galeria">${r.fotos.map((_, i) => `<img src="${urlFoto(r, i)}" alt="${r.especie}, foto ${i + 1}">`).join('')}</div>` : ''}
+    <dl class="filas det-filas">${datos.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
+    <h3>Condiciones en ese momento</h3>
+    ${conds ? `<div class="rdatos">${conds}</div><p class="nota">Datos de Open-Meteo para ese lugar y hora. La marea es aproximada.</p>` : `<p class="nota">${c && c.sinDatos ? 'No hay datos para fechas de hace más de 90 días.' : 'Se agregan solas cuando el teléfono tenga señal.'}</p>`}
+    <div class="cal-btns">
+      ${!r.sin ? `<button type="button" class="btn prim" data-h="compartir" data-id="${r.id}">Compartir</button>` : ''}
+      <button type="button" class="btn" data-h="mapa" data-id="${r.id}">Ver en el mapa</button>
+      <a class="btn" href="https://www.google.com/maps/dir/?api=1&destination=${r.lugar.lat},${r.lugar.lng}" target="_blank" rel="noopener">Cómo llegar</a>
+      <button type="button" class="btn" data-h="borrar" data-id="${r.id}">Eliminar</button>
+    </div>
+    <div id="h-confirmar"></div>`);
+}
+async function compartirCaptura(id) {
+  const r = D.lista.find(x => x.id === id); if (!r) return;
+  const W = 1080, Hc = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = Hc;
+  const g = cv.getContext('2d');
+  g.fillStyle = '#0C1822'; g.fillRect(0, 0, W, Hc);
+  if (r.fotos && r.fotos[0]) {
+    const img = await new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = urlFoto(r); });
+    if (img) { const k = Math.max(W / img.width, 1000 / img.height), w = img.width * k, h = img.height * k; g.save(); g.beginPath(); g.rect(0, 0, W, 1000); g.clip(); g.drawImage(img, (W - w) / 2, (1000 - h) / 2, w, h); g.restore(); }
+  }
+  g.fillStyle = '#2FD3A6'; g.font = '800 64px Archivo, sans-serif'; g.fillText(`${r.especie}${r.cantidad > 1 ? ' ×' + r.cantidad : ''}`, 56, 1095);
+  g.fillStyle = '#E7EFF4'; g.font = '500 36px Archivo, sans-serif';
+  g.fillText(`${r.lugar.nombre}, ${fmtCorto.format(new Date(r.t))}`, 56, 1155);
+  const linea2 = [r.cm ? dec1(r.cm) + ' cm' : '', r.kg ? String(r.kg).replace('.', ',') + ' kg' : '', textoCarnada(r.carnada), r.devuelto ? 'devuelto al agua' : ''].filter(Boolean).join('  ·  ');
+  g.fillStyle = '#8DA3B3'; g.font = '400 32px Archivo, sans-serif'; if (linea2) g.fillText(linea2.slice(0, 60), 56, 1210);
+  g.fillStyle = '#5D7686'; g.font = '600 28px Archivo, sans-serif'; g.fillText('Registrado con Pique', 56, 1290);
+  const blob = await new Promise(ok => cv.toBlob(ok, 'image/jpeg', .9));
+  const file = new File([blob], `captura-${r.especie || 'pique'}.jpg`.replace(/\s+/g, '-'), { type: 'image/jpeg' });
+  try {
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: `${r.especie} en ${r.lugar.nombre}` }); return; }
+  } catch (e) { if (e && e.name === 'AbortError') return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; document.body.appendChild(a); a.click(); a.remove();
+}
+const blobA64 = b => new Promise(ok => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.readAsDataURL(b); });
+async function exportarDiario() {
+  const msg = $('#d-msg'); if (msg) msg.textContent = 'Preparando respaldo…';
+  const recs = await Promise.all(D.lista.map(async r => ({ ...r, fotos: await Promise.all((r.fotos || []).map(blobA64)) })));
+  const json = JSON.stringify({ app: 'Pique', tipo: 'diario', version: 1, exportado: new Date().toISOString(), puntos: misPuntos(), capturas: recs });
+  const blob = new Blob([json], { type: 'application/json' }), nombre = `pique-diario-${hoyClave}.json`;
+  const file = new File([blob], nombre, { type: 'application/json' });
+  try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'Respaldo del diario de Pique' }); if (msg) msg.textContent = 'Respaldo listo.'; return; } } catch (e) { if (e && e.name === 'AbortError') { if (msg) msg.textContent = ''; return; } }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nombre; document.body.appendChild(a); a.click(); a.remove();
+  if (msg) msg.textContent = `Se descargó "${nombre}". Guárdalo en un lugar seguro.`;
+}
+async function importarDiario(file) {
+  const msg = $('#d-msg');
+  try {
+    const data = JSON.parse(await file.text());
+    if (!data || data.tipo !== 'diario' || !Array.isArray(data.capturas)) throw new Error('formato');
+    const aBlob = async u => (await fetch(u)).blob();
+    let n = 0;
+    for (const r of data.capturas) { if (!r.id || !r.t || !r.lugar) continue; r.fotos = await Promise.all((r.fotos || []).map(aBlob)); await dbGuardar(r); n++; }
+    if (Array.isArray(data.puntos)) { const ya = new Set(misPuntos().map(p => p.id)); store.set('misPuntos', [...misPuntos(), ...data.puntos.filter(p => p.id && !ya.has(p.id))]); llenarSelector(); }
+    await cargarDiario(); renderDiario();
+    const m2 = $('#d-msg'); if (m2) m2.textContent = `Se importaron ${n} registros.`;
+  } catch (e) { if (msg) msg.textContent = 'Ese archivo no es un respaldo del diario de Pique.'; }
+}
+let capaCapt = null;
+function dibujarCapturas() {
+  if (!mapa) return;
+  if (capaCapt) capaCapt.remove();
+  capaCapt = L.layerGroup().addTo(mapa);
+  D.lista.filter(r => !r.sin).forEach(r => {
+    L.marker([r.lugar.lat, r.lugar.lng], { icon: L.divIcon({ className: '', iconSize: [26, 26], iconAnchor: [13, 13], html: `<div class="marca-cap">${PEZ(true)}</div>` }), title: r.especie, keyboard: false })
+      .addTo(capaCapt).bindTooltip(`${r.especie}, ${fmtCorto.format(new Date(r.t))}`, { direction: 'top', offset: [0, -12] })
+      .on('click', e => { L.DomEvent.stopPropagation(e); abrirDetalle(r.id); });
+  });
+}
+function capturasCerca(l, km = 6) { return D.lista.filter(r => !r.sin && distKm(l, r.lugar) <= km); }
+
+/* ---------- Licencia de pesca ---------- */
+const licencia = () => store.get('licencia', null);
+function diasLicencia() {
+  const l = licencia(); if (!l || !l.vence) return null;
+  return Math.round((deClave(l.vence) - deClave(hoyClave)) / dayMs);
+}
+function avisoLicencia() {
+  const d = diasLicencia(); if (d == null || d > 15) return '';
+  const txt = d < 0 ? `Tu licencia de pesca venció hace ${-d} ${-d === 1 ? 'día' : 'días'}.` : d === 0 ? 'Tu licencia de pesca vence hoy.' : `Tu licencia de pesca vence en ${d} ${d === 1 ? 'día' : 'días'}.`;
+  return `<a class="aviso-lic${d < 0 ? ' vencida' : ''}" href="#diario">${ICONO_ALERTA}<span>${txt} Renuévala en Sernapesca.</span></a>`;
+}
+function renderAvisoLicencia() { const el = $('#aviso-lic'); if (el) el.innerHTML = avisoLicencia(); }
+function panelLicencia() {
+  const l = licencia() || {}, d = diasLicencia();
+  const estado = d == null ? 'Anota la fecha de vencimiento y Pique te avisará 15 días antes.' : d < 0 ? `Vencida hace ${-d} ${-d === 1 ? 'día' : 'días'}.` : d <= 15 ? `Vence en ${d} ${d === 1 ? 'día' : 'días'}: es momento de renovarla.` : `Vigente. Vence en ${d} días (${deClave(l.vence).toLocaleDateString('es-CL', { day: 'numeric', month: 'long', year: 'numeric' })}).`;
+  return `<div class="panel licencia"><h3>Licencia de pesca<small>${d != null && d <= 15 ? '<span style="color:var(--ambar)">renovar</span>' : ''}</small></h3>
+    <form id="f-lic" class="form-cap">
+      <div class="fila2"><label>Número o folio<input name="num" maxlength="30" value="${(l.num || '').replace(/"/g, '&quot;')}" autocomplete="off" placeholder="Opcional"></label>
+      <label>Vence el<input type="date" name="vence" value="${l.vence || ''}" required></label></div>
+      <p class="nota" style="margin:0">${estado}</p>
+      <div class="cal-btns" style="margin-top:8px"><button type="submit" class="btn prim">Guardar</button>${l.vence ? '<button type="button" class="btn" data-d="lic-cal">Recordatorio en el calendario</button>' : ''}</div>
+      <p class="nota" id="lic-msg">El aviso aparece dentro de Pique al abrirla. Para que te llegue aunque no abras la app, agrega el recordatorio al calendario del teléfono.</p>
+    </form></div>
+    <p class="nota version">Pique versión ${VERSION}.</p>`;
+}
+function abrirICS(ics, nombre, msgEl, msgDescarga) {
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (ios) {
+    if (msgEl) msgEl.textContent = 'Si no se abrió el Calendario con el botón "Agregar", agrégalo a mano. En algunos iPhone solo funciona abriendo Pique desde Safari.';
+    window.location.href = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(ics);
+    return;
+  }
+  const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
+  const a = document.createElement('a'); a.href = url; a.download = nombre; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+  if (msgEl) msgEl.textContent = msgDescarga || `Se descargó "${nombre}". Ábrelo para agregarlo a tu calendario.`;
+}
+function icsLicencia() {
+  const l = licencia(); if (!l || !l.vence) return;
+  const d = deClave(l.vence), f = x => `${x.getFullYear()}${pad(x.getMonth() + 1)}${pad(x.getDate())}`, fin = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1);
+  const st = new Date(), stamp = `${st.getUTCFullYear()}${pad(st.getUTCMonth() + 1)}${pad(st.getUTCDate())}T${pad(st.getUTCHours())}${pad(st.getUTCMinutes())}00Z`;
+  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Pique//ES', 'BEGIN:VEVENT', `UID:licencia-${l.vence}@pique`, `DTSTAMP:${stamp}`,
+    `DTSTART;VALUE=DATE:${f(d)}`, `DTEND;VALUE=DATE:${f(fin)}`, 'SUMMARY:Vence la licencia de pesca', `DESCRIPTION:Renueva tu licencia de pesca recreativa en Sernapesca.${l.num ? ' Folio ' + l.num + '.' : ''}`,
+    'BEGIN:VALARM', 'TRIGGER:-P15D', 'ACTION:DISPLAY', 'DESCRIPTION:Tu licencia de pesca vence en 15 días', 'END:VALARM',
+    'BEGIN:VALARM', 'TRIGGER:-P1D', 'ACTION:DISPLAY', 'DESCRIPTION:Tu licencia de pesca vence mañana', 'END:VALARM',
+    'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+  abrirICS(ics, 'licencia-pesca.ics', $('#lic-msg'));
+}
+
 /* ---------- General ---------- */
 function render() {
   const est = $('#estado'); est.textContent = S.estado; est.classList.toggle('aviso', !!S.aviso);
   document.querySelectorAll('#modos button').forEach(b => b.setAttribute('aria-pressed', b.dataset.modo === S.modo));
-  renderTira();
+  renderTira(); renderAvisoLicencia();
   const d = analizarDia(deClave(S.sel));
   renderDias(); renderPuntaje(d); renderReloj(d); renderMarea(d); renderTabla(d); renderKpis(d); renderEspDia(d);
   renderMes(); renderEspecies();
@@ -1482,13 +1938,14 @@ function elegirLugar(id, irHoy) {
   cargar();
 }
 function ruta() {
-  const v = ['hoy', 'calendario', 'mapa', 'especies'].find(n => location.hash === '#' + n) || 'mapa';
+  const v = ['hoy', 'calendario', 'mapa', 'diario', 'especies'].find(n => location.hash === '#' + n) || 'mapa';
   S.vista = v;
   document.querySelectorAll('.vista').forEach(s => s.classList.toggle('activa', s.id === 'v-' + v));
   document.querySelectorAll('.tabs a').forEach(a => a.removeAttribute('aria-current'));
   $('#t-' + v).setAttribute('aria-current', 'page');
   window.scrollTo(0, 0);
   if (v === 'mapa') { renderMapa(); cargarMulti(S.zonaMapa).then(() => { if (S.vista === 'mapa') renderMapa(); }); }
+  if (v === 'diario') { renderDiario(); $('#licencia').innerHTML = panelLicencia(); }
 }
 function init() {
   S.zonaMapa = store.get('zonaMapa', null) || lugarActual().zona;
@@ -1505,6 +1962,58 @@ function init() {
   $('#punto').addEventListener('click', e => { const b = e.target.closest('[data-pt]'); if (!b) return; if (b.dataset.pt === 'cerrar') { puntoVista = null; if (marcaTemp) { marcaTemp.remove(); marcaTemp = null; } renderPunto(); } if (b.dataset.pt === 'ver') verPunto(); if (b.dataset.pt === 'guardar') { puntoVista.guardando = true; renderPunto(); } });
   $('#punto').addEventListener('submit', e => { e.preventDefault(); guardarPunto($('#pt-nombre').value.trim()); });
   window.addEventListener('hashchange', ruta);
+  // Diario del pescador
+  const vd = $('#v-diario');
+  vd.addEventListener('click', e => {
+    const b = e.target.closest('[data-d]'); const k = b && b.dataset.d;
+    if (k === 'nueva') abrirFormulario();
+    if (k === 'exportar') exportarDiario();
+    if (k === 'lic-cal') icsLicencia();
+  });
+  document.addEventListener('click', e => { const v = e.target.closest('[data-ver-cap]'); if (v) abrirDetalle(v.dataset.verCap); });
+  vd.addEventListener('change', e => {
+    if (e.target.dataset.filtro === 'esp') { D.filtroEsp = e.target.value; renderDiario(); }
+    if (e.target.dataset.filtro === 'lugar') { D.filtroLugar = e.target.value; renderDiario(); }
+    if (e.target.id === 'd-importar' && e.target.files[0]) importarDiario(e.target.files[0]);
+  });
+  vd.addEventListener('submit', e => {
+    if (e.target.id !== 'f-lic') return; e.preventDefault();
+    const v = Object.fromEntries(new FormData(e.target).entries());
+    if (!v.vence) { $('#lic-msg').textContent = 'Indica la fecha de vencimiento.'; return; }
+    store.set('licencia', { num: (v.num || '').trim(), vence: v.vence });
+    $('#licencia').innerHTML = panelLicencia(); renderAvisoLicencia();
+    $('#lic-msg').textContent = diasLicencia() <= 15 ? 'Guardado. Ojo: vence pronto.' : 'Guardado. Te avisaremos 15 días antes.';
+  });
+  const hoja = $('#hoja');
+  hoja.addEventListener('click', async e => {
+    const b = e.target.closest('[data-h]'); const q = e.target.closest('[data-quitar-foto]');
+    if (q) { F.fotos.splice(+q.dataset.quitarFoto, 1); renderPrevFotos(); return; }
+    if (!b) return; const k = b.dataset.h, id = b.dataset.id;
+    if (k === 'cerrar') cerrarHoja();
+    if (k === 'compartir') compartirCaptura(id);
+    if (k === 'mapa') { const r = D.lista.find(x => x.id === id); cerrarHoja(); if (r) { S.zonaMapa = r.lugar.zona || S.zonaMapa; location.hash = '#mapa'; setTimeout(() => { if (mapa) { mapa.setView([r.lugar.lat, r.lugar.lng], 14); } }, 400); } }
+    if (k === 'borrar') $('#h-confirmar').innerHTML = `<div class="peligro" style="align-items:center">${ICONO_ALERTA}<span style="flex:1">¿Eliminar este registro y sus fotos? No se puede deshacer.</span><button type="button" class="btn rojo" data-h="borrar-si" data-id="${id}">Eliminar</button><button type="button" class="btn" data-h="borrar-no">No</button></div>`;
+    if (k === 'borrar-no') $('#h-confirmar').innerHTML = '';
+    if (k === 'borrar-si') { try { await dbBorrar(id); soltarFotos(id); } catch (err) {} cerrarHoja(); await cargarDiario(); renderDiario(); if (mapa) dibujarCapturas(); }
+  });
+  hoja.addEventListener('change', async e => {
+    if (e.target.id === 'f-fotos') {
+      const files = [...e.target.files].slice(0, 3 - F.fotos.length);
+      for (const f of files) { try { F.fotos.push(await comprimir(f)); } catch (err) { $('#f-error').textContent = 'No se pudo leer una de las fotos.'; } }
+      e.target.value = ''; renderPrevFotos();
+    }
+    if (e.target.id === 'f-esp') $('#f-otra-l').hidden = e.target.value !== '__otra';
+    if (e.target.id === 'f-sin') hoja.querySelectorAll('.con-captura').forEach(x => { x.hidden = e.target.checked; });
+    if (e.target.name === 'ctipo') {
+      const art = e.target.value === 'artificial';
+      $('#f-carnadas').innerHTML = CARNADAS[art ? 'artificial' : 'natural'].map(c => `<option value="${c}">`).join('');
+      hoja.querySelector('.solo-senuelo').hidden = !art;
+    }
+  });
+  hoja.addEventListener('submit', e => { if (e.target.id === 'f-cap') { e.preventDefault(); guardarCaptura(e.target); } });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#hoja').hidden) cerrarHoja(); });
+  window.addEventListener('online', completarPendientes);
+  cargarDiario().then(() => { if (S.vista === 'diario') renderDiario(); if (S.vista === 'hoy') renderEspDia(analizarDia(deClave(S.sel))); if (mapa) dibujarCapturas(); completarPendientes(); });
   // SOS
   $('#sos-abrir').addEventListener('click', abrirSOS);
   $('#sos').addEventListener('click', e => {
