@@ -367,6 +367,9 @@ button,select{font:inherit;color:inherit}
 .version{text-align:center;margin-top:18px}
 .galeria{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin-bottom:12px}
 .galeria img{flex:0 0 100%;max-height:60vh;object-fit:contain;border-radius:12px;background:#000;scroll-snap-align:center}
+.compartir-op{margin-top:12px;background:var(--panel);border:1px solid var(--linea);border-radius:12px;padding:10px 12px}
+.compartir-op label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--suave)}
+.compartir-op input{background:var(--panel-2);border:1px solid var(--linea);border-radius:10px;padding:9px 10px;color:var(--texto);font:inherit;font-size:16px}
 .det-filas{margin:0 0 6px;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:15px}
 .det-filas dt{color:var(--suave)}
 .det-filas dd{margin:0}
@@ -1523,7 +1526,7 @@ function pito() {
 }
 
 /* ---------- Diario del pescador ---------- */
-const VERSION = '10, diciembre 2026';
+const VERSION = '10.1, diciembre 2026';
 const DB = { p: null };
 function abrirDB() {
   if (DB.p) return DB.p;
@@ -1633,7 +1636,7 @@ function abrirFormulario() {
       <label>Profundidad (m)<input type="number" name="prof" min="0" step="0.5" inputmode="decimal"></label>
     </div>
     <label>Equipo<input name="equipo" maxlength="80" autocomplete="off" placeholder="Caña, carrete, línea"></label>
-    <label>Nota<textarea name="nota" rows="3" maxlength="500" placeholder="Agua turbia, cardumen cerca, picó al cambio de marea…"></textarea></label>
+    <label>Tu comentario<textarea name="nota" rows="3" maxlength="300" placeholder="Cuenta cómo fue: picó al cambio de marea, cardumen cerca…"></textarea><small class="ayuda">Es lo único que se muestra, junto a tu nombre, cuando compartes la foto.</small></label>
     <p class="nota">Al guardar, Pique agrega sola las condiciones de esa hora: puntaje, marea, viento, olas, presión, temperatura y luna.</p>
     <p class="error-form" id="f-error" role="alert"></p>
     <button type="submit" class="btn prim grande" id="f-guardar">Guardar en el diario</button>
@@ -1789,7 +1792,7 @@ function abrirDetalle(id) {
     !r.sin ? ['Cantidad', r.cantidad] : null, r.cm ? ['Medida', `${dec1(r.cm)} cm`] : null, r.kg ? ['Peso', `${String(r.kg).replace('.', ',')} kg`] : null,
     !r.sin ? ['Devolución', r.devuelto ? 'Sí, devuelto al agua' : 'No'] : null,
     r.carnada && r.carnada.cual ? [r.carnada.tipo === 'artificial' ? 'Señuelo' : 'Carnada', textoCarnada(r.carnada)] : null,
-    r.tecnica ? ['Técnica', r.tecnica] : null, r.equipo ? ['Equipo', r.equipo] : null, r.prof ? ['Profundidad', `${dec1(r.prof)} m`] : null, r.nota ? ['Nota', r.nota] : null
+    r.tecnica ? ['Técnica', r.tecnica] : null, r.equipo ? ['Equipo', r.equipo] : null, r.prof ? ['Profundidad', `${dec1(r.prof)} m`] : null, r.nota ? ['Comentario', r.nota] : null
   ].filter(Boolean);
   abrirHoja(`<div class="sos-cab"><h2 id="hoja-tit" style="color:var(--texto)">${r.sin ? 'Salida sin captura' : r.especie}${r.cantidad > 1 ? ` ×${r.cantidad}` : ''}</h2><button type="button" class="sos-cerrar" data-h="cerrar">Cerrar</button></div>
     ${r.fotos && r.fotos.length ? `<div class="galeria">${r.fotos.map((_, i) => `<img src="${urlFoto(r, i)}" alt="${r.especie}, foto ${i + 1}">`).join('')}</div>` : ''}
@@ -1797,32 +1800,43 @@ function abrirDetalle(id) {
     <h3>Condiciones en ese momento</h3>
     ${conds ? `<div class="rdatos">${conds}</div><p class="nota">Datos de Open-Meteo para ese lugar y hora. La marea es aproximada.</p>` : `<p class="nota">${c && c.sinDatos ? 'No hay datos para fechas de hace más de 90 días.' : 'Se agregan solas cuando el teléfono tenga señal.'}</p>`}
     <div class="cal-btns">
-      ${!r.sin ? `<button type="button" class="btn prim" data-h="compartir" data-id="${r.id}">Compartir</button>` : ''}
+      ${!r.sin ? `<button type="button" class="btn prim" data-h="compartir" data-id="${r.id}">Compartir foto</button>` : ''}
       <button type="button" class="btn" data-h="mapa" data-id="${r.id}">Ver en el mapa</button>
       <a class="btn" href="https://www.google.com/maps/dir/?api=1&destination=${r.lugar.lat},${r.lugar.lng}" target="_blank" rel="noopener">Cómo llegar</a>
       <button type="button" class="btn" data-h="borrar" data-id="${r.id}">Eliminar</button>
     </div>
+    ${!r.sin ? `<div class="compartir-op"><label>Tu nombre al compartir<input id="h-nombre" maxlength="30" autocomplete="name" value="${(store.get('pescador', '') || '').replace(/"/g, '&quot;')}" placeholder="Ej. Nicolás"></label>
+      <p class="nota" style="margin:4px 0 0">La imagen compartida muestra solo la foto, la especie, tu nombre y tu comentario${r.nota ? '' : ' (esta captura no tiene comentario)'}. No incluye el lugar, la carnada ni las condiciones.</p></div>` : ''}
     <div id="h-confirmar"></div>`);
 }
 async function compartirCaptura(id) {
   const r = D.lista.find(x => x.id === id); if (!r) return;
-  const W = 1080, Hc = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = Hc;
+  const nombre = (store.get('pescador', '') || '').trim();
+  const W = 1080, Hc = 1350, FH = 1020, cv = document.createElement('canvas'); cv.width = W; cv.height = Hc;
   const g = cv.getContext('2d');
   g.fillStyle = '#0C1822'; g.fillRect(0, 0, W, Hc);
   if (r.fotos && r.fotos[0]) {
     const img = await new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = urlFoto(r); });
-    if (img) { const k = Math.max(W / img.width, 1000 / img.height), w = img.width * k, h = img.height * k; g.save(); g.beginPath(); g.rect(0, 0, W, 1000); g.clip(); g.drawImage(img, (W - w) / 2, (1000 - h) / 2, w, h); g.restore(); }
+    if (img) { const k = Math.max(W / img.width, FH / img.height), w = img.width * k, h = img.height * k; g.save(); g.beginPath(); g.rect(0, 0, W, FH); g.clip(); g.drawImage(img, (W - w) / 2, (FH - h) / 2, w, h); g.restore(); }
   }
-  g.fillStyle = '#2FD3A6'; g.font = '800 64px Archivo, sans-serif'; g.fillText(`${r.especie}${r.cantidad > 1 ? ' ×' + r.cantidad : ''}`, 56, 1095);
-  g.fillStyle = '#E7EFF4'; g.font = '500 36px Archivo, sans-serif';
-  g.fillText(`${r.lugar.nombre}, ${fmtCorto.format(new Date(r.t))}`, 56, 1155);
-  const linea2 = [r.cm ? dec1(r.cm) + ' cm' : '', r.kg ? String(r.kg).replace('.', ',') + ' kg' : '', textoCarnada(r.carnada), r.devuelto ? 'devuelto al agua' : ''].filter(Boolean).join('  ·  ');
-  g.fillStyle = '#8DA3B3'; g.font = '400 32px Archivo, sans-serif'; if (linea2) g.fillText(linea2.slice(0, 60), 56, 1210);
-  g.fillStyle = '#5D7686'; g.font = '600 28px Archivo, sans-serif'; g.fillText('Registrado con Pique', 56, 1290);
+  // Solo lo que el pescador quiere contar: especie, su nombre y su comentario
+  let y = FH + 78;
+  g.fillStyle = '#2FD3A6'; g.font = '800 62px Archivo, sans-serif';
+  g.fillText(`${r.especie}${r.cantidad > 1 ? ' ×' + r.cantidad : ''}`, 56, y);
+  if (nombre) { y += 50; g.fillStyle = '#E7EFF4'; g.font = '600 36px Archivo, sans-serif'; g.fillText(`Pescado por ${nombre}`, 56, y); }
+  if (r.nota) {
+    g.fillStyle = '#C9D6DE'; g.font = 'italic 400 32px Archivo, sans-serif';
+    const palabras = `“${r.nota}”`.split(/\s+/), lineas = []; let ln = '';
+    for (const p of palabras) { const prueba = ln ? ln + ' ' + p : p; if (g.measureText(prueba).width > W - 112 && ln) { lineas.push(ln); ln = p; } else ln = prueba; }
+    if (ln) lineas.push(ln);
+    const max = nombre ? 3 : 4;
+    lineas.slice(0, max).forEach((t, k) => { y += 44; g.fillText(k === max - 1 && lineas.length > max ? t.replace(/\s*\S*$/, '…”') : t, 56, y); });
+  }
+  g.fillStyle = '#5D7686'; g.font = '600 26px Archivo, sans-serif'; g.textAlign = 'right'; g.fillText('Pique', W - 56, Hc - 36); g.textAlign = 'left';
   const blob = await new Promise(ok => cv.toBlob(ok, 'image/jpeg', .9));
   const file = new File([blob], `captura-${r.especie || 'pique'}.jpg`.replace(/\s+/g, '-'), { type: 'image/jpeg' });
   try {
-    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: `${r.especie} en ${r.lugar.nombre}` }); return; }
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); return; }
   } catch (e) { if (e && e.name === 'AbortError') return; }
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; document.body.appendChild(a); a.click(); a.remove();
 }
@@ -1990,7 +2004,7 @@ function init() {
     if (q) { F.fotos.splice(+q.dataset.quitarFoto, 1); renderPrevFotos(); return; }
     if (!b) return; const k = b.dataset.h, id = b.dataset.id;
     if (k === 'cerrar') cerrarHoja();
-    if (k === 'compartir') compartirCaptura(id);
+    if (k === 'compartir') { const n = $('#h-nombre'); if (n) store.set('pescador', n.value.trim()); compartirCaptura(id); }
     if (k === 'mapa') { const r = D.lista.find(x => x.id === id); cerrarHoja(); if (r) { S.zonaMapa = r.lugar.zona || S.zonaMapa; location.hash = '#mapa'; setTimeout(() => { if (mapa) { mapa.setView([r.lugar.lat, r.lugar.lng], 14); } }, 400); } }
     if (k === 'borrar') $('#h-confirmar').innerHTML = `<div class="peligro" style="align-items:center">${ICONO_ALERTA}<span style="flex:1">¿Eliminar este registro y sus fotos? No se puede deshacer.</span><button type="button" class="btn rojo" data-h="borrar-si" data-id="${id}">Eliminar</button><button type="button" class="btn" data-h="borrar-no">No</button></div>`;
     if (k === 'borrar-no') $('#h-confirmar').innerHTML = '';
