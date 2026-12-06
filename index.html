@@ -452,6 +452,9 @@ button,select{font:inherit;color:inherit}
 .nudo-pasos p b{color:var(--acento)}
 .nudo-nav{display:flex;justify-content:space-between;gap:8px;margin-top:16px}
 .enlace-nudo{border:0;background:none;padding:0;color:var(--acento);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.pasar{border-color:rgba(242,179,61,.5)}
+.pasar p{font-size:14.5px;margin:0 0 8px}
+.pasar ol{margin:0 0 12px;padding-left:20px;display:grid;gap:5px;font-size:14.5px}
 .sen-nudo{font-size:13px!important;color:var(--suave)!important}
 
 .arco{transition:stroke-dashoffset 1s cubic-bezier(.2,.7,.2,1)}
@@ -1597,7 +1600,7 @@ function pito() {
 }
 
 /* ---------- Diario del pescador ---------- */
-const VERSION = '12, diciembre 2026';
+const VERSION = '12.1, diciembre 2026';
 const DB = { p: null };
 function abrirDB() {
   if (DB.p) return DB.p;
@@ -1802,7 +1805,7 @@ function renderAvisoInstalar() {
 const cabInst = () => `<div class="sos-cab"><h2 id="inst-tit" style="color:var(--texto)">Instalar Pique</h2><button type="button" class="sos-cerrar" data-h="cerrar">Cerrar</button></div>`;
 function abrirInstalar() {
   const P = plataforma();
-  const avisoDatos = P.ios && !P.standalone ? `<div class="inst-alerta"><b>Si ya registraste capturas en Safari:</b> en iPhone la app instalada guarda sus datos aparte. Antes de instalar, ve a Diario y toca "Exportar respaldo" (incluye capturas y Mis puntos). Después, en la app instalada, usa "Importar respaldo".</div>` : '';
+  const avisoDatos = P.ios && !P.standalone ? `<div class="inst-alerta"><b>Si ya registraste capturas en Safari:</b> en iPhone la app instalada guarda sus datos aparte y empieza vacía. Antes de instalar, ve a Diario, toca "Guardar mis datos" y elige "Guardar en Archivos". Después, en la app instalada, toca "Traer mis datos" en Diario.</div>` : '';
   const compartir = `<h3>Pásala al grupo</h3><div class="inst-enlace"><code>${ENLACE}</code><button type="button" class="btn" data-inst="copiar">Copiar enlace</button>${navigator.share ? '<button type="button" class="btn" data-inst="compartir">Compartir</button>' : ''}</div><p class="nota" id="inst-msg"></p>`;
   let cuerpo;
   if (P.standalone) {
@@ -2016,6 +2019,18 @@ function estadisticas(lista) {
         ${mareaSube + mareaBaja ? `<p class="st-tit" style="margin-top:10px">Marea</p><div class="st-fila"><span>Subiendo</span><b>${mareaSube}</b></div><div class="st-fila"><span>Bajando</span><b>${mareaBaja}</b></div>` : ''}</div>
     </div></div>`;
 }
+function tarjetaPasarDatos(todas) {
+  const P = plataforma();
+  if (!P.ios) return '';
+  if (!P.standalone && (todas.length || misPuntos().length || misSenderos().length)) return `<div class="panel pasar"><h3>¿Vas a usar Pique instalada?</h3>
+    <p>En iPhone, la app instalada no ve lo que guardaste aquí en Safari: empieza vacía. Para llevarte tus capturas, puntos y senderos:</p>
+    <ol><li>Toca <b>"Guardar mis datos"</b> y elige <b>"Guardar en Archivos"</b>.</li><li>Instala Pique (<button type="button" class="enlace-nudo" data-inst="abrir">cómo instalarla</button>).</li><li>Abre la app instalada, ve a Diario y toca <b>"Traer mis datos"</b>. Elige el archivo que guardaste.</li></ol>
+    <button type="button" class="btn prim" data-d="exportar">Guardar mis datos</button><p class="nota" id="d-msg"></p></div>`;
+  if (P.standalone && !todas.length) return `<div class="panel pasar"><h3>¿Ya usabas Pique en Safari?</h3>
+    <p>La app instalada guarda sus datos aparte. Si antes registraste capturas en Safari, ábrelo, entra a Pique, ve a Diario y toca <b>"Guardar mis datos"</b>. Luego vuelve aquí:</p>
+    <label class="btn prim"><input type="file" accept="application/json,.json" class="sr" id="d-importar">Traer mis datos</label><p class="nota" id="d-msg"></p></div>`;
+  return '';
+}
 function renderDiario() {
   const el = $('#diario'); if (!el) return;
   const todas = D.lista, caps = todas.filter(r => !r.sin);
@@ -2026,6 +2041,7 @@ function renderDiario() {
     <div class="diario-cab"><div><h2>Diario del pescador</h2><p>${todas.length ? `${nPeces} ${nPeces === 1 ? 'pez' : 'peces'}, ${nEsp} ${nEsp === 1 ? 'especie' : 'especies'}${nDev ? `, ${nDev} ${nDev === 1 ? 'devuelto' : 'devueltos'} al agua` : ''}` : 'Tus capturas, con foto, lugar y condiciones.'}</p></div>
       <button type="button" class="btn prim" data-d="nueva">+ Registrar captura</button></div>
     ${D.error ? `<p class="peligro">${ICONO_ALERTA}<span>${D.error}</span></p>` : ''}
+    ${tarjetaPasarDatos(todas)}
     ${D.ultimosAvisos ? `<div class="panel"><h3>Ojo con la normativa: ${D.ultimosAvisos.esp}</h3>${htmlAvisos(D.ultimosAvisos.avisos)}<p class="nota">Según ${NORMA_FUENTE}.</p></div>` : ''}
     ${!todas.length && !D.error ? `<div class="panel vacio"><p><b>Todavía no hay capturas.</b></p><p>Cuando saques un pez, tócale una foto y regístralo aquí. Pique guarda la hora, el lugar en el mapa, la carnada y las condiciones del mar en ese momento.</p></div>` : ''}
     ${estadisticas(todas)}
@@ -2037,9 +2053,10 @@ function renderDiario() {
         <small>${mayus(fmtFH.format(new Date(r.t)))}</small>
         <small>${r.lugar.nombre}, ${r.modo}${textoCarnada(r.carnada) ? `, ${textoCarnada(r.carnada)}` : ''}</small>
         <span class="chips">${chipsCond(r.cond)}</span></span></button></li>`).join('')}</ul>
-    ${todas.length ? `<div class="panel respaldo"><h3>Respaldo</h3><p class="nota" style="margin:0 0 10px">Tu diario se guarda solo en este teléfono. Si borras la app o los datos del navegador, se pierde. Haz un respaldo de vez en cuando y guárdalo en Archivos, Drive o tu correo.</p>
-      <div class="cal-btns" style="margin:0"><button type="button" class="btn" data-d="exportar">Exportar respaldo</button><label class="btn"><input type="file" accept="application/json,.json" class="sr" id="d-importar">Importar respaldo</label></div><p class="nota" id="d-msg"></p></div>`
-      : `<p class="nota">¿Tienes un respaldo? <label class="enlace"><input type="file" accept="application/json,.json" class="sr" id="d-importar">Importarlo</label></p><p class="nota" id="d-msg"></p>`}`;
+    ${tarjetaPasarDatos(todas) ? '' : todas.length ? `<div class="panel respaldo"><h3>Respaldo</h3><p class="nota" style="margin:0 0 10px">Tu diario, tus puntos y senderos se guardan solo en este teléfono. Si borras la app o los datos del navegador, se pierden. Haz un respaldo de vez en cuando y guárdalo en Archivos, Drive o tu correo.</p>
+      <div class="cal-btns" style="margin:0"><button type="button" class="btn" data-d="exportar">Guardar mis datos</button><label class="btn"><input type="file" accept="application/json,.json" class="sr" id="d-importar">Traer mis datos</label></div><p class="nota" id="d-msg"></p></div>`
+      : `<p class="nota">¿Tienes un respaldo? <label class="enlace"><input type="file" accept="application/json,.json" class="sr" id="d-importar">Importarlo</label></p><p class="nota" id="d-msg"></p>`}
+    ${tarjetaPasarDatos(todas) && todas.length ? `<p class="nota">¿Ya tienes un respaldo? <label class="enlace"><input type="file" accept="application/json,.json" class="sr" id="d-importar">Importarlo</label></p>` : ''}`;
 }
 function abrirDetalle(id) {
   const r = D.lista.find(x => x.id === id); if (!r) return;
@@ -2114,10 +2131,10 @@ const blobA64 = b => new Promise(ok => { const fr = new FileReader(); fr.onload 
 async function exportarDiario() {
   const msg = $('#d-msg'); if (msg) msg.textContent = 'Preparando respaldo…';
   const recs = await Promise.all(D.lista.map(async r => ({ ...r, fotos: await Promise.all((r.fotos || []).map(blobA64)) })));
-  const json = JSON.stringify({ app: 'Pique', tipo: 'diario', version: 1, exportado: new Date().toISOString(), puntos: misPuntos(), capturas: recs });
-  const blob = new Blob([json], { type: 'application/json' }), nombre = `pique-diario-${hoyClave}.json`;
+  const json = JSON.stringify({ app: 'Pique', tipo: 'diario', version: 2, exportado: new Date().toISOString(), puntos: misPuntos(), senderos: misSenderos(), licencia: licencia(), pescador: store.get('pescador', ''), capturas: recs });
+  const blob = new Blob([json], { type: 'application/json' }), nombre = `pique-respaldo-${hoyClave}.json`;
   const file = new File([blob], nombre, { type: 'application/json' });
-  try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'Respaldo del diario de Pique' }); if (msg) msg.textContent = 'Respaldo listo.'; return; } } catch (e) { if (e && e.name === 'AbortError') { if (msg) msg.textContent = ''; return; } }
+  try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'Respaldo de Pique' }); if (msg) msg.textContent = 'Respaldo listo. Si lo guardaste en Archivos, ya puedes traerlo a la app instalada.'; return; } } catch (e) { if (e && e.name === 'AbortError') { if (msg) msg.textContent = ''; return; } }
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nombre; document.body.appendChild(a); a.click(); a.remove();
   if (msg) msg.textContent = `Se descargó "${nombre}". Guárdalo en un lugar seguro.`;
 }
@@ -2129,9 +2146,15 @@ async function importarDiario(file) {
     const aBlob = async u => (await fetch(u)).blob();
     let n = 0;
     for (const r of data.capturas) { if (!r.id || !r.t || !r.lugar) continue; r.fotos = await Promise.all((r.fotos || []).map(aBlob)); await dbGuardar(r); n++; }
-    if (Array.isArray(data.puntos)) { const ya = new Set(misPuntos().map(p => p.id)); store.set('misPuntos', [...misPuntos(), ...data.puntos.filter(p => p.id && !ya.has(p.id))]); llenarSelector(); }
+    let np = 0, ns = 0;
+    if (Array.isArray(data.puntos)) { const ya = new Set(misPuntos().map(p => p.id)); const nuevos = data.puntos.filter(p => p.id && !ya.has(p.id)); np = nuevos.length; store.set('misPuntos', [...misPuntos(), ...nuevos]); llenarSelector(); }
+    if (Array.isArray(data.senderos)) { const ya = new Set(misSenderos().map(x => x.id)); const nuevos = data.senderos.filter(x => x.id && !ya.has(x.id)); ns = nuevos.length; store.set('senderos', [...misSenderos(), ...nuevos]); if (typeof dibujarSenderos === 'function') try { dibujarSenderos(); } catch (e) {} }
+    const lic = data.licencia && data.licencia.vence && !licencia(); if (lic) store.set('licencia', data.licencia);
+    if (data.pescador && !store.get('pescador', '')) store.set('pescador', data.pescador);
     await cargarDiario(); renderDiario();
-    const m2 = $('#d-msg'); if (m2) m2.textContent = `Se importaron ${n} registros.`;
+    const partes = [`${n} ${n === 1 ? 'registro' : 'registros'} del diario`]; if (np) partes.push(`${np} ${np === 1 ? 'punto' : 'puntos'}`); if (ns) partes.push(`${ns} ${ns === 1 ? 'sendero' : 'senderos'}`); if (lic) partes.push('tu licencia');
+    const m2 = $('#d-msg'); if (m2) m2.textContent = `Listo: se trajeron ${partes.join(', ')}.`;
+    if (lic) { const li = $('#licencia'); if (li) li.innerHTML = panelLicencia(); renderAvisoLicencia(); }
   } catch (e) { if (msg) msg.textContent = 'Ese archivo no es un respaldo del diario de Pique.'; }
 }
 let capaCapt = null;
@@ -2434,6 +2457,7 @@ function init() {
     const n = e.target.closest('[data-nudo]'); if (n) { abrirNudo(n.dataset.nudo); return; }
     const g = e.target.closest('[data-guia]'); if (g) { S.guia = g.dataset.guia; aplicarGuia(); }
   });
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
   // Instalar
   document.addEventListener('click', e => { const b = e.target.closest('[data-inst]'); if (b) accionInstalar(b.dataset.inst, b); });
   renderAvisoInstalar();
