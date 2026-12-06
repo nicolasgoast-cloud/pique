@@ -1600,7 +1600,7 @@ function pito() {
 }
 
 /* ---------- Diario del pescador ---------- */
-const VERSION = '12.1, diciembre 2026';
+const VERSION = '12.2, diciembre 2026';
 const DB = { p: null };
 function abrirDB() {
   if (DB.p) return DB.p;
@@ -1885,8 +1885,8 @@ function abrirFormulario() {
     <small class="ayuda" id="f-gps">Buscando tu posición…</small>
     <div class="seg f-modo" role="radiogroup" aria-label="Modalidad">${['orilla', 'roca', 'bote'].map(m => `<label><input type="radio" name="modo" value="${m}" ${m === S.modo ? 'checked' : ''} class="sr">${mayus(m)}</label>`).join('')}</div>
     <div class="fila2 con-captura">
-      <label>Medida (cm)<input type="number" name="cm" min="0" step="0.5" inputmode="decimal"></label>
-      <label>Peso (kg)<input type="number" name="kg" min="0" step="0.05" inputmode="decimal"></label>
+      <label>Medida (cm)<input type="text" name="cm" inputmode="decimal" autocomplete="off" placeholder="Ej. 42,5"></label>
+      <label>Peso (kg)<input type="text" name="kg" inputmode="decimal" autocomplete="off" placeholder="Ej. 2,5"></label>
     </div>
     <label class="interruptor con-captura"><input type="checkbox" name="devuelto"> Lo devolví al agua</label>
     <fieldset>
@@ -1901,7 +1901,7 @@ function abrirFormulario() {
     </fieldset>
     <div class="fila2">
       <label>Técnica<select name="tecnica"><option value="">Elegir…</option>${TECNICAS.map(t => `<option>${t}</option>`).join('')}</select></label>
-      <label>Profundidad (m)<input type="number" name="prof" min="0" step="0.5" inputmode="decimal"></label>
+      <label>Profundidad (m)<input type="text" name="prof" inputmode="decimal" autocomplete="off" placeholder="Ej. 3,5"></label>
     </div>
     <label>Equipo<input name="equipo" maxlength="80" autocomplete="off" placeholder="Caña, carrete, línea"></label>
     <label>Tu comentario<textarea name="nota" rows="3" maxlength="300" placeholder="Cuenta cómo fue: picó al cambio de marea, cardumen cerca…"></textarea><small class="ayuda">Es lo único que se muestra, junto a tu nombre, cuando compartes la foto.</small></label>
@@ -1939,7 +1939,7 @@ async function guardarCaptura(form) {
     const l = todosLugares().find(x => x.id === v.lugar) || lugarActual();
     lugar = { id: l.id, nombre: l.nombre, lat: l.lat, lng: l.lng, zona: l.zona || masCercano(l).l.zona, mar: l.mar };
   }
-  const num = x => x === '' || x == null ? null : +String(x).replace(',', '.');
+  const num = x => { if (x == null) return null; const t = String(x).trim().replace(/\s/g, '').replace(',', '.'); if (!t) return null; const v = parseFloat(t); return isFinite(v) && v >= 0 ? v : null; };
   const rec = {
     id: 'c' + Date.now().toString(36), t, creado: Date.now(), sin, especie, cantidad: sin ? 0 : Math.max(1, num(v.cant) || 1),
     lugar, modo: v.modo || S.modo, cm: sin ? null : num(v.cm), kg: sin ? null : num(v.kg), devuelto: !sin && !!v.devuelto,
@@ -2289,7 +2289,7 @@ function renderAvisoNormaForm() {
   const t = v.fecha ? new Date(v.fecha).getTime() : Date.now();
   const lugar = v.lugar === 'gps' && F.pos ? masCercano(F.pos).l : (todosLugares().find(x => x.id === v.lugar) || lugarActual());
   const zona = lugar.zona || masCercano(lugar).l.zona;
-  const num = x => x === '' || x == null ? null : +String(x).replace(',', '.');
+  const num = x => { if (x == null) return null; const t = String(x).trim().replace(/\s/g, '').replace(',', '.'); if (!t) return null; const v = parseFloat(t); return isFinite(v) && v >= 0 ? v : null; };
   const av = revisarNorma({ especie, cantidad: Math.max(1, num(v.cant) || 1), cm: num(v.cm), devuelto: !!v.devuelto, t, zona });
   box.innerHTML = especie ? `<p class="norma-tit">Normativa: ${textoNorma(especie)}</p>${htmlAvisos(av.filter(a => a.nivel !== 'ok' || !v.devuelto))}` : '';
 }
