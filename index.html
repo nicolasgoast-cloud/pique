@@ -426,6 +426,34 @@ button,select{font:inherit;color:inherit}
 .inst-grande{width:100%;padding:13px!important;font-size:16px!important;margin:4px 0 12px}
 .inst-fila{display:flex;justify-content:center;margin-top:6px}
 
+/* Guía de nudos */
+.guia-seg{margin:12px 0;grid-template-columns:repeat(2,1fr)!important}
+.nd svg{display:block;width:100%;height:auto;background:#0E1D28;border-radius:10px}
+.nd .me{fill:none;stroke:#8DA3B3;stroke-width:3.5;stroke-linecap:round}
+.nd .cuerpo{fill:#1A2E3C;stroke:#8DA3B3;stroke-width:2}
+.nd .ln,.nd .pt,.nd .ld{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.nd .ln{stroke:#E7EFF4}.nd .pt{stroke:#F2B33D}.nd .ld{stroke:#5AB0FF}
+.nd .gp{fill:none;stroke:#0E1D28;stroke-width:8;stroke-linecap:butt}
+.nd .dbo{fill:none;stroke:#E7EFF4;stroke-width:9;stroke-linecap:round;stroke-linejoin:round}
+.nd .dbi{fill:none;stroke:#0E1D28;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.nd .fl{fill:none;stroke:#2FD3A6;stroke-width:2;stroke-dasharray:5 4;marker-end:url(#nfl)}
+.nd .kn{fill:#1A2E3C;stroke:#E7EFF4;stroke-width:2.5}
+.nd .kn2{fill:#1A2E3C;stroke:#5AB0FF;stroke-width:2.5}
+.nd .knl{fill:none;stroke:#8DA3B3;stroke-width:1.6;stroke-linecap:round}
+.nudos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.nudo-card{display:flex;flex-direction:column;gap:8px;text-align:left;background:var(--panel);border:1px solid var(--linea);border-radius:14px;padding:8px 8px 10px;color:var(--texto);cursor:pointer;font:inherit}
+.nudo-card b{display:block;font-size:15.5px}
+.nudo-card small{display:block;color:var(--suave);font-size:12.5px;line-height:1.3;margin-top:2px}
+.nudo-tips{margin:0;padding-left:18px;display:grid;gap:5px;font-size:14px;color:var(--texto)}
+.nudo-para{font-size:15.5px;margin:0 0 6px}
+.nudo-pasos{list-style:none;padding:0!important;margin:0;display:grid;gap:12px!important}
+.nudo-pasos li{background:var(--panel);border:1px solid var(--linea);border-radius:14px;padding:8px}
+.nudo-pasos p{margin:8px 4px 2px;font-size:15px}
+.nudo-pasos p b{color:var(--acento)}
+.nudo-nav{display:flex;justify-content:space-between;gap:8px;margin-top:16px}
+.enlace-nudo{border:0;background:none;padding:0;color:var(--acento);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.sen-nudo{font-size:13px!important;color:var(--suave)!important}
+
 .arco{transition:stroke-dashoffset 1s cubic-bezier(.2,.7,.2,1)}
 @media (prefers-reduced-motion:reduce){.arco{transition:none}}
 </style>
@@ -494,10 +522,14 @@ button,select{font:inherit;color:inherit}
     <div id="licencia"></div>
   </section>
 
-  <section class="vista" id="v-especies" aria-label="Especies">
+  <section class="vista" id="v-especies" aria-label="Guía: especies y nudos">
+    <div class="seg guia-seg" role="group" aria-label="Guía" id="guia-seg"><button type="button" data-guia="especies" aria-pressed="true">Especies</button><button type="button" data-guia="nudos" aria-pressed="false">Nudos</button></div>
+    <div id="g-especies">
     <p class="esp-intro" id="esp-intro"></p>
     <div class="fichas" id="fichas"></div>
     <p class="aviso-legal">Antes de salir, revisa vedas y tallas mínimas en Sernapesca, y el estado del puerto con la Capitanía de Puerto. Si el puerto está cerrado, no se pesca desde roca ni en bote. Las temporadas son orientativas. Normativa según Subpesca, Res. Ex. N° 443 (17-02-2025) y resumen de Sernapesca 2024-2025: tope de 10 ejemplares por jornada sumando las especies reguladas; una vez alcanzado el límite, todo lo demás se devuelve al mar. Esta información no reemplaza la norma oficial. Fotos de Wikimedia Commons e iNaturalist bajo licencias Creative Commons, con su autor en cada imagen.</p>
+    </div>
+    <div id="g-nudos" hidden></div>
   </section>
 </main>
 
@@ -510,7 +542,7 @@ button,select{font:inherit;color:inherit}
   <a href="#hoy" id="t-hoy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></svg>Pronóstico</a>
   <a href="#calendario" id="t-calendario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><rect x="7" y="13" width="3" height="3" rx=".6" fill="currentColor" stroke="none"/></svg>Calendario</a>
   <a href="#diario" id="t-diario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 3.5h11.5A2.5 2.5 0 0 1 19 6v14.5H7.5A2.5 2.5 0 0 1 5 18V3.5z"/><path d="M5 18a2.5 2.5 0 0 1 2.5-2.5H19"/><path d="M9 8.5c1.5-1.6 3.6-1.8 5.2-.5l1.6-1.2v3.4l-1.6-1.2c-1.6 1.3-3.7 1.1-5.2-.5z" fill="currentColor" stroke="none"/></svg>Diario</a>
-  <a href="#especies" id="t-especies"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2.5 12c3-5 9-6 14-2l5-4v12l-5-4c-5 4-11 3-14-2z"/><circle cx="7.5" cy="11" r="1" fill="currentColor"/></svg>Especies</a>
+  <a href="#especies" id="t-especies"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2.5 12c3-5 9-6 14-2l5-4v12l-5-4c-5 4-11 3-14-2z"/><circle cx="7.5" cy="11" r="1" fill="currentColor"/></svg>Guía</a>
 </nav>
 
 <script>
@@ -1229,7 +1261,7 @@ function renderEspecies() {
   const mesAct = new Date().getMonth() + 1, lista = ESPECIES.filter(e => e.modos.includes(S.modo) && (!e.zonas || e.zonas.includes(zona)));
   $('#esp-intro').textContent = `${lista.length} especies que se pescan desde ${MODOS[S.modo].nombre} en la zona ${nomZona} (${lugarActual().nombre}). Cambia la modalidad o el lugar arriba para ver otras.`;
   $('#fichas').innerHTML = lista.map(e => { const f = FOTOS[e.nombre]; return `<article class="ficha">${f ? `<figure><img src="${f.src}" alt="${e.nombre} (${e.cient})" loading="lazy" decoding="async"><figcaption>Foto: ${f.autor}, ${f.lic}, ${f.url ? `<a href="${f.url}" target="_blank" rel="noopener">${f.fuente}</a>` : f.fuente}</figcaption></figure>` : ''}<h3>${e.nombre}</h3><p class="cient">${e.cient}</p>
-    <dl><dt>Cuándo</dt><dd>${e.cuando}</dd><dt>Carnada</dt><dd>${e.carnada}</dd><dt>Cómo</dt><dd>${e.tecnica}</dd><dt>Norma</dt><dd>${textoNorma(e.nombre)}</dd></dl>
+    <dl><dt>Cuándo</dt><dd>${e.cuando}</dd><dt>Carnada</dt><dd>${e.carnada}</dd><dt>Cómo</dt><dd>${e.tecnica}</dd><dt>Norma</dt><dd>${textoNorma(e.nombre)}</dd>${NUDO_ESP[e.nombre] ? `<dt>Nudo</dt><dd>${NUDO_ESP[e.nombre].map(linkNudo).join(', ')}</dd>` : ''}</dl>
     ${enVeda(NORMAS[e.nombre], new Date(), zona) ? `<div class="norma rojo" style="margin-top:10px">${ICONO_ALERTA}<span>En veda hoy. Si la pescas, devuélvela al agua.</span></div>` : ''}
     <div class="meses" aria-label="Mejor época">${MESES.map((m, i) => `<span class="${e.meses.includes(i + 1) ? 'si' : ''}${i + 1 === mesAct ? ' ahora' : ''}">${m}</span>`).join('')}</div></article>`; }).join('');
 }
@@ -1565,7 +1597,7 @@ function pito() {
 }
 
 /* ---------- Diario del pescador ---------- */
-const VERSION = '11.1, diciembre 2026';
+const VERSION = '12, diciembre 2026';
 const DB = { p: null };
 function abrirDB() {
   if (DB.p) return DB.p;
@@ -1629,6 +1661,114 @@ const aLocal = t => { const d = new Date(t); return `${d.getFullYear()}-${pad(d.
 
 /* Formulario */
 const F = { fotos: [], pos: null, gps: 'buscando', guardando: false, carnadaTipo: 'natural' };
+/* ---------- Guía de nudos ---------- */
+const NSVG = inner => `<svg viewBox="0 0 240 130" aria-hidden="true" focusable="false"><defs><marker id="nfl" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10z" fill="#2FD3A6"/></marker></defs>${inner}</svg>`;
+const NP = (c, d) => `<path class="${c}" d="${d}"/>`;
+const NDBL = d => `<path class="dbo" d="${d}"/><path class="dbi" d="${d}"/>`;
+const NFL = d => `<path class="fl" d="${d}"/>`;
+const ANZ_A = '<circle class="me" cx="60" cy="40" r="8"/><path class="me" d="M60,48 V92 C60,118 30,118 30,96 L35,86"/>';
+const ANZ_F = '<path class="me" d="M60,32 A8,8 0 0 0 60,48"/>';
+const SEN_A = '<path class="cuerpo" d="M54,65 C44,48 14,48 -2,56 V74 C14,82 44,82 54,65Z"/><circle cx="20" cy="62" r="3" fill="#8DA3B3"/><circle class="me" cx="62" cy="65" r="7"/>';
+const SEN_F = '<path class="me" d="M62,58 A7,7 0 0 0 62,72"/>';
+// Vueltas: espiral de n vueltas desde (x0, yc-amp), cada una de ancho w. Las líneas de "bajo" se redibujan encima en la mitad trasera.
+function NVUELTAS(x0, yc, amp, w, n, cls, bajo) {
+  let d = `M${x0},${yc - amp}`, sobre = '';
+  for (let i = 0; i < n; i++) {
+    const x = x0 + i * w;
+    d += ` C${x + w * .15},${yc - amp} ${x + w * .35},${yc + amp} ${x + w * .5},${yc + amp} C${x + w * .65},${yc + amp} ${x + w * .85},${yc - amp} ${x + w},${yc - amp}`;
+    const xc = x + w * .75;
+    bajo.forEach(([y, c]) => { const yy = yc - amp + (y - (yc - amp)); sobre += NP('gp', `M${xc - 3},${yy} H${xc + 3}`) + NP(c, `M${xc - 4},${yy} H${xc + 4}`); });
+  }
+  return NP(cls, d) + sobre;
+}
+const NBLOQUE = (x, y, w, h, c = 'kn') => { let s = `<rect class="${c}" x="${x}" y="${y}" width="${w}" height="${h}" rx="${h / 2}"/>`; for (let i = x + 7; i < x + w - 4; i += 6) s += NP('knl', `M${i},${y + 2} L${i + 4},${y + h - 2}`); return s; };
+const NUDOS = [
+  { id: 'palomar', nombre: 'Palomar', corto: 'Señuelos, anzuelos y destorcedores',
+    para: 'El más firme y fácil para atar la línea a un señuelo, anzuelo, destorcedor o piola. Anda muy bien con trenzado.',
+    linea: 'Trenzado, monofilamento o fluorocarbono.',
+    pasos: [
+      { t: 'Dobla unos 15 cm de línea y pasa ese lazo por el ojo del anzuelo o la argolla del señuelo.', s: ANZ_A + NP('ln', 'M235,37 H42 C28,37 28,43 42,43 H150') + NP('pt', 'M150,43 H205') + ANZ_F + NFL('M150,22 H48') },
+      { t: 'Con la línea doble, haz un nudo simple suelto, sin apretar. El lazo queda colgando.', s: ANZ_A + NP('ln', 'M235,37 H62') + NP('pt', 'M62,43 H205') + ANZ_F + NDBL('M54,40 C30,40 26,14 60,12 C95,10 112,26 108,44 C104,62 84,64 86,50 C88,36 112,36 122,58 C132,80 124,104 104,116') },
+      { t: 'Pasa el anzuelo o el señuelo completo por dentro del lazo.', s: ANZ_A + NP('ln', 'M235,37 H96') + NP('pt', 'M96,43 H205') + ANZ_F + NDBL('M54,40 C40,40 40,22 66,22 C96,22 102,40 92,50 C84,58 76,50 84,44') + NDBL('M92,50 C112,70 106,120 66,122 C34,124 16,104 24,86') + NFL('M128,92 C126,124 70,132 40,116') },
+      { t: 'Moja el nudo y tira a la vez de la línea principal y de la punta para apretar. Corta la punta dejando unos 3 mm.', s: ANZ_A + NP('ln', 'M235,40 H98') + NDBL('M72,40 H60') + ANZ_F + NBLOQUE(70, 31, 28, 18) + NP('pt', 'M96,48 l7,5') + NFL('M170,24 H225') }],
+    ojo: ['Con señuelos grandes, deja un lazo más largo para que pase completo.', 'Cuida que las dos líneas no se crucen dentro del ojo.'] },
+  { id: 'clinch', nombre: 'Clinch mejorado', corto: 'Anzuelos con nylon o fluoro',
+    para: 'El clásico para atar anzuelos y destorcedores con monofilamento o fluorocarbono.',
+    linea: 'Monofilamento o fluorocarbono. Con trenzado resbala: usa Palomar.',
+    pasos: [
+      { t: 'Pasa la punta por el ojo del anzuelo y tira unos 15 cm.', s: ANZ_A + NP('ln', 'M235,44 H62') + NP('pt', 'M62,44 C36,44 36,24 66,24 H175') + ANZ_F },
+      { t: 'Da de 5 a 7 vueltas con la punta alrededor de la línea principal.', s: ANZ_A + NP('ln', 'M235,44 H62') + NP('pt', 'M62,44 C36,44 36,24 66,24 C72,24 76,28 80,32') + NVUELTAS(80, 44, 12, 15, 6, 'pt', [[44, 'ln']]) + NP('pt', 'M170,32 C180,28 190,22 205,18') + ANZ_F },
+      { t: 'Pasa la punta por el primer lazo, el que quedó junto al ojo.', s: ANZ_A + NP('ln', 'M235,44 H62') + NP('pt', 'M62,44 C36,44 36,24 66,24 C72,24 76,28 80,32') + NVUELTAS(80, 44, 12, 15, 6, 'pt', [[44, 'ln']]) + NP('pt', 'M170,32 C180,28 190,22 205,18') + ANZ_F + NFL('M206,12 C170,-4 92,2 72,34') },
+      { t: 'Ahora pasa la punta por el lazo grande que se formó al hacer el paso anterior. Eso es lo que lo hace "mejorado".', s: ANZ_A + NP('ln', 'M235,44 H62') + NP('pt', 'M62,44 C36,44 36,24 66,24 C72,24 76,28 80,32') + NVUELTAS(80, 44, 12, 15, 6, 'pt', [[44, 'ln']]) + NP('pt', 'M170,32 C200,16 200,4 150,4 C110,4 82,14 74,34 C72,40 72,46 76,52') + ANZ_F + NFL('M80,58 C108,72 124,36 110,16') },
+      { t: 'Moja y aprieta tirando de la línea principal: las vueltas bajan hacia el ojo. Corta la punta dejando 3 mm.', s: ANZ_A + NP('ln', 'M235,40 H108') + NP('ln', 'M70,40 H60') + ANZ_F + NBLOQUE(68, 31, 40, 18) + NP('pt', 'M106,48 l7,5') + NFL('M170,24 H225') }],
+    ojo: ['Más vueltas con línea fina (7), menos con línea gruesa (5).', 'Si las vueltas quedan montadas una sobre otra, córtalo y hazlo de nuevo.'] },
+  { id: 'lazo', nombre: 'Nudo de lazo', corto: 'Minnows, vinilos y cucharas',
+    para: 'Deja un lazo fijo en el ojo del señuelo, así el señuelo se mueve libre y nada mejor. Ideal para minnows, vinilos con cabeza plomada y cucharas.',
+    linea: 'Monofilamento o fluorocarbono, sobre todo en el leader.',
+    pasos: [
+      { t: 'A unos 12 cm de la punta, haz un nudo simple suelto, sin apretar.', s: SEN_A + NP('ln', 'M235,65 H150 C132,65 124,42 138,42 C154,42 152,78 134,76 C120,74 118,66 100,66') + NP('pt', 'M100,66 H80') + SEN_F },
+      { t: 'Pasa la punta por el ojo del señuelo y vuelve a pasarla por dentro del nudo simple, por el mismo lado por donde salió la línea.', s: SEN_A + NP('ln', 'M235,65 H150 C132,65 124,42 138,42 C154,42 152,78 134,76 C120,74 118,66 100,66') + NP('pt', 'M100,66 H62 C46,66 46,76 62,76 H104') + SEN_F + NFL('M106,82 C124,90 140,70 136,58') },
+      { t: 'Da de 3 a 5 vueltas con la punta alrededor de la línea principal: 5 con línea fina, 3 con línea gruesa.', s: SEN_A + NP('ln', 'M235,65 H150 C132,65 124,42 138,42 C154,42 152,78 134,76 C120,74 118,66 100,66') + NP('pt', 'M100,66 H62 C46,66 46,76 62,76 H106 C122,78 134,66 136,56 C138,50 150,52 158,55') + NVUELTAS(158, 65, 10, 14, 4, 'pt', [[65, 'ln']]) + NP('pt', 'M214,55 C222,52 228,48 234,44') + SEN_F },
+      { t: 'Vuelve a pasar la punta por el nudo simple, entrando por el mismo lado por donde salió.', s: SEN_A + NP('ln', 'M235,65 H150 C132,65 124,42 138,42 C154,42 152,78 134,76 C120,74 118,66 100,66') + NP('pt', 'M100,66 H62 C46,66 46,76 62,76 H106 C122,78 134,66 136,56 C138,50 150,52 158,55') + NVUELTAS(158, 65, 10, 14, 4, 'pt', [[65, 'ln']]) + NP('pt', 'M214,55 C222,52 228,48 234,44') + SEN_F + NFL('M230,38 C210,18 160,22 142,50') },
+      { t: 'Moja y aprieta: primero tira de la punta y de la línea principal, después del señuelo. Corta la punta dejando 3 mm. El lazo debe quedar libre.', s: SEN_A + NP('ln', 'M110,62 C86,58 66,56 56,65 C66,74 86,72 110,68') + SEN_F + NBLOQUE(108, 56, 32, 18) + NP('ln', 'M140,65 H235') + NP('pt', 'M138,73 l7,5') + NFL('M170,46 H225') }],
+    ojo: ['El lazo chico (del tamaño de una uña) es suficiente; si queda grande, se enreda.', 'En vinilos con cabeza plomada, da más acción y menos enganches.'] },
+  { id: 'uni', nombre: 'Uni a uni', corto: 'Unir dos líneas',
+    para: 'Une dos líneas: la línea madre con un leader, o dos monofilamentos. Simple y parejo.',
+    linea: 'Cualquier combinación. Con trenzado, da más vueltas en ese lado.',
+    pasos: [
+      { t: 'Junta las dos puntas unos 15 cm, cada una apuntando hacia el lado contrario.', s: NP('ln', 'M235,58 H40') + NP('ld', 'M5,72 H200') },
+      { t: 'Con la punta de una línea, forma un lazo sobre las dos y da de 4 a 6 vueltas por dentro del lazo, envolviendo ambas líneas.', s: NP('ld', 'M5,72 H200') + NP('ln', 'M235,58 H70') + NP('pt', 'M70,58 C40,58 30,28 70,26 C88,25 96,34 98,49') + NVUELTAS(98, 65, 16, 12, 5, 'pt', [[58, 'ln'], [72, 'ld']]) + NP('pt', 'M158,49 C166,40 170,30 178,24') },
+      { t: 'Tira de esa punta para cerrar el primer nudo, sin apretar del todo.', s: NP('ld', 'M5,72 H200') + NP('ln', 'M235,58 H60') + NBLOQUE(78, 52, 40, 26) + NP('pt', 'M116,52 l6,-8') + NFL('M150,30 H200') },
+      { t: 'Repite con la otra punta hacia el otro lado. Con trenzado, da de 8 a 10 vueltas.', s: NP('ld', 'M5,72 H220') + NP('ln', 'M235,58 H40') + NBLOQUE(48, 52, 36, 26) + NBLOQUE(150, 52, 40, 26, 'kn2') + NP('pt', 'M82,52 l6,-8') + NP('pt', 'M152,78 l-6,8') },
+      { t: 'Moja y tira de las dos líneas principales: los nudos se deslizan y se juntan. Corta las dos puntas al ras.', s: NP('ld', 'M5,65 H96') + NP('ln', 'M144,65 H235') + NBLOQUE(94, 52, 26, 26) + NBLOQUE(120, 52, 26, 26, 'kn2') + NFL('M70,100 H20') + NFL('M170,100 H220') }],
+    ojo: ['Para un leader de fluorocarbono más grueso, da menos vueltas en ese lado (3 a 4).'] },
+  { id: 'albright', nombre: 'Albright', corto: 'Trenzado con leader',
+    para: 'Une el trenzado con un leader de fluorocarbono o nylon más grueso. Queda delgado y pasa bien por las pasadas de la caña.',
+    linea: 'Trenzado a fluorocarbono o monofilamento grueso.',
+    pasos: [
+      { t: 'Dobla unos 8 cm de la punta del leader formando una U.', s: NP('ld', 'M5,55 H160 C182,55 182,80 160,80 H95') },
+      { t: 'Pasa unos 20 cm del trenzado por dentro de la U, entrando por la curva.', s: NP('ln', 'M235,67 H90') + NP('gp', 'M174,58 C182,62 182,74 174,78') + NP('ld', 'M5,55 H160 C182,55 182,80 160,80 H95') + NFL('M110,100 H66') },
+      { t: 'Sujeta todo con dos dedos y envuelve con el trenzado las dos ramas de la U y a sí mismo, avanzando hacia la curva: 10 a 12 vueltas apretadas, sin montarlas.', s: NP('ln', 'M235,67 H84') + NP('pt', 'M84,67 C70,67 70,48 90,48') + NP('gp', 'M174,58 C182,62 182,74 174,78') + NP('ld', 'M5,55 H160 C182,55 182,80 160,80 H95') + NVUELTAS(90, 67, 19, 7, 9, 'pt', [[55, 'ld'], [67, 'ln'], [80, 'ld']]) + NP('pt', 'M153,48 C160,44 164,38 170,32') },
+      { t: 'Pasa la punta del trenzado de vuelta por la U, saliendo por el mismo lado por donde entró.', s: NP('ln', 'M235,67 H84') + NP('pt', 'M84,67 C70,67 70,48 90,48') + NP('gp', 'M174,58 C182,62 182,74 174,78') + NP('ld', 'M5,55 H160 C182,55 182,80 160,80 H95') + NVUELTAS(90, 67, 19, 7, 9, 'pt', [[55, 'ld'], [67, 'ln'], [80, 'ld']]) + NP('pt', 'M153,48 C160,44 164,38 170,32') + NFL('M174,28 C192,40 186,62 166,68') },
+      { t: 'Moja, empuja las vueltas hacia la curva y aprieta tirando de las cuatro puntas. Corta las dos puntas sobrantes.', s: NP('ld', 'M5,62 H110') + NP('ln', 'M160,62 H235') + NBLOQUE(108, 52, 54, 20, 'kn2') + NFL('M70,96 H20') + NFL('M170,96 H220') }],
+    ojo: ['No dejes que las vueltas se monten: el nudo pierde fuerza.', 'Si lanzas muy lejos con trenzado muy fino, el nudo FG pasa aún mejor por las pasadas, pero es difícil de aprender con dibujos: que alguien del grupo te lo muestre.'] },
+  { id: 'dropper', nombre: 'Lazo de dropper', corto: 'Bajos de fondo con 2 anzuelos',
+    para: 'Hace un lazo que sale de lado en medio de la línea, para armar bajos de fondo con uno o dos anzuelos. Típico para corvina y pejerrey desde la playa.',
+    linea: 'Monofilamento o fluorocarbono.',
+    pasos: [
+      { t: 'Forma un lazo de unos 10 cm en la línea, donde quieras el anzuelo.', s: NP('ln', 'M5,90 H96 C150,90 150,24 120,24 C90,24 90,90 144,90 H235') },
+      { t: 'Toma un lado del lazo y enróllalo sobre el otro de 5 a 7 vueltas. Queda un ojo pequeño al centro de las vueltas.', s: NP('ln', 'M5,90 H40') + NP('ln', 'M200,90 H235') + NP('ln', 'M40,90 C50,78 60,78 70,90 C80,102 90,102 100,90 C104,86 108,84 112,84') + NP('ln', 'M40,90 C50,102 60,102 70,90 C80,78 90,78 100,90 C104,94 108,96 110,96') + NP('ln', 'M200,90 C190,78 180,78 170,90 C160,102 150,102 140,90 C136,86 132,84 128,84') + NP('ln', 'M200,90 C190,102 180,102 170,90 C160,78 150,78 140,90 C136,94 132,96 130,96') + NP('ln', 'M112,84 C96,24 144,24 128,84') + NP('ln', 'M110,96 C116,98 124,98 130,96') },
+      { t: 'Abre el ojo del centro y pasa por ahí el lazo, empujándolo hacia el otro lado.', s: NP('ln', 'M5,90 H40') + NP('ln', 'M200,90 H235') + NP('ln', 'M40,90 C50,78 60,78 70,90 C80,102 90,102 100,90 C104,86 108,84 112,84') + NP('ln', 'M40,90 C50,102 60,102 70,90 C80,78 90,78 100,90 C104,94 108,96 110,96') + NP('ln', 'M200,90 C190,78 180,78 170,90 C160,102 150,102 140,90 C136,86 132,84 128,84') + NP('ln', 'M200,90 C190,102 180,102 170,90 C160,78 150,78 140,90 C136,94 132,96 130,96') + NP('ln', 'M112,84 C96,24 144,24 128,84') + NP('ln', 'M110,96 C116,98 124,98 130,96') + '<circle cx="120" cy="90" r="7" fill="none" stroke="#2FD3A6" stroke-width="1.5" stroke-dasharray="3 3"/>' + NFL('M120,36 C122,60 122,96 120,122') },
+      { t: 'Sujeta el lazo con un dedo, moja y tira de los dos extremos de la línea. Las vueltas se juntan y el lazo queda saliendo de lado.', s: NP('ln', 'M5,52 H100') + NP('ln', 'M140,52 H235') + NBLOQUE(98, 43, 44, 18) + NP('ln', 'M113,61 C96,118 144,118 127,61') + NFL('M70,24 H20') + NFL('M170,24 H220') },
+      { t: 'Para el anzuelo: pasa el lazo por el ojo del anzuelo y luego el anzuelo por dentro del lazo.', s: NP('ln', 'M5,30 H100') + NP('ln', 'M140,30 H235') + NBLOQUE(98, 21, 44, 18) + NP('ln', 'M113,39 C108,60 108,70 116,74 M127,39 C132,60 132,70 124,74') + '<g transform="translate(84,50) scale(.6)">' + ANZ_A + '</g>' + NP('ln', 'M116,74 C110,80 130,80 124,74') }],
+    ojo: ['No hagas el lazo muy largo: se enreda con la línea al lanzar.', 'Para dos anzuelos, haz dos lazos separados unos 40 cm.'] }
+];
+const NUDO_ESP = { 'Corvina': ['dropper', 'lazo'], 'Lenguado': ['lazo'], 'Pejerrey de mar': ['dropper'], 'Róbalo': ['clinch'], 'Rollizo': ['dropper', 'clinch'], 'Vieja': ['clinch'], 'Cabrilla': ['palomar'], 'Jerguilla': ['clinch'], 'Blanquillo': ['dropper'], 'Jurel': ['palomar'], 'Sierra': ['lazo'], 'Bonito': ['palomar'], 'Congrio': ['palomar'] };
+const nudoPorId = id => NUDOS.find(n => n.id === id);
+const linkNudo = id => { const n = nudoPorId(id); return n ? `<button type="button" class="enlace-nudo" data-nudo="${n.id}">${n.nombre}</button>` : ''; };
+function renderNudos() {
+  const el = $('#g-nudos'); if (!el) return;
+  el.innerHTML = `<p class="esp-intro">Cómo atar señuelos, anzuelos y líneas, paso a paso. Funciona sin señal.</p>
+    <div class="nudos">${NUDOS.map(n => `<button type="button" class="nudo-card" data-nudo="${n.id}"><span class="nd nd-mini">${NSVG(n.pasos[n.pasos.length - 1].s)}</span><span><b>${n.nombre}</b><small>${n.corto}</small></span></button>`).join('')}</div>
+    <div class="panel" style="margin-top:12px"><h3>Para todos los nudos</h3><ul class="nudo-tips">
+      <li>Moja el nudo con agua o saliva antes de apretar. En seco, el roce calienta y debilita la línea.</li>
+      <li>Aprieta firme y parejo, sin tirones.</li>
+      <li>Deja unos 3 mm de punta al cortar.</li>
+      <li>Antes de lanzar, pruébalo tirando fuerte con la mano.</li>
+      <li>Si queda feo, con vueltas montadas o la línea rizada, córtalo y hazlo de nuevo.</li></ul></div>
+    <p class="aviso-legal">Dibujos esquemáticos hechos para Pique. Practica en casa antes de salir a pescar.</p>`;
+}
+function abrirNudo(id) {
+  const i = NUDOS.findIndex(n => n.id === id); if (i < 0) return;
+  const n = NUDOS[i], ant = NUDOS[(i + NUDOS.length - 1) % NUDOS.length], sig = NUDOS[(i + 1) % NUDOS.length];
+  abrirHoja(`<div class="sos-cab"><h2 id="hoja-tit" style="color:var(--texto)">${n.nombre}</h2><button type="button" class="sos-cerrar" data-h="cerrar">Cerrar</button></div>
+    <p class="nudo-para">${n.para}</p>
+    <p class="nota" style="margin:0 0 12px"><b style="color:var(--suave)">Línea:</b> ${n.linea}</p>
+    <ol class="nudo-pasos">${n.pasos.map((p, k) => `<li><span class="nd">${NSVG(p.s)}</span><p><b>${k + 1}.</b> ${p.t}</p></li>`).join('')}</ol>
+    <h3>Ojo</h3><ul>${n.ojo.map(t => `<li>${t}</li>`).join('')}</ul>
+    <p class="nota">En los dibujos: <span style="color:#F2B33D">amarillo</span> es la punta que mueves, <span style="color:#2FD3A6">verde punteado</span> es hacia dónde va${n.pasos.some(p => p.s.includes('class="ld"')) ? ', <span style="color:#5AB0FF">azul</span> es la segunda línea' : ''}.</p>
+    <div class="nudo-nav"><button type="button" class="btn" data-nudo="${ant.id}">‹ ${ant.nombre}</button><button type="button" class="btn" data-nudo="${sig.id}">${sig.nombre} ›</button></div>`);
+}
 /* ---------- Instalar Pique ---------- */
 const ENLACE = 'https://nicolasgoast-cloud.github.io/pique/';
 let promptInstalar = null;
@@ -2134,21 +2274,21 @@ function renderAvisoNormaForm() {
 /* ---------- Qué tirar hoy: señuelos sugeridos ---------- */
 const SENUELOS = {
   'Bonito': [
-    { s: 'Jig metálico o cuchara', peso: [20, 60], rec: 'Lanza lejos y recoge rápido y a tirones irregulares, a media agua. Si ves pájaros trabajando, tira al borde del cardumen.' },
-    { s: 'Paseante o popper', peso: [15, 30], rec: 'Con el cardumen en superficie: recogida rápida con golpes de puntera para que salpique.' }],
+    { s: 'Jig metálico o cuchara', peso: [20, 60], rec: 'Lanza lejos y recoge rápido y a tirones irregulares, a media agua. Si ves pájaros trabajando, tira al borde del cardumen.', n: 'palomar' },
+    { s: 'Paseante o popper', peso: [15, 30], rec: 'Con el cardumen en superficie: recogida rápida con golpes de puntera para que salpique.', n: 'lazo' }],
   'Jurel': [
-    { s: 'Plumas o jig metálico chico', peso: [15, 40], rec: 'Recogida rápida con tirones cortos. Desde bote, jig vertical: suelta al fondo y sube a tirones.' }],
+    { s: 'Plumas o jig metálico chico', peso: [15, 40], rec: 'Recogida rápida con tirones cortos. Desde bote, jig vertical: suelta al fondo y sube a tirones.', n: 'palomar' }],
   'Sierra': [
-    { s: 'Cuchara o minnow', peso: [20, 50], rec: 'Desde bote, curricán a 3 a 5 nudos. Desde la orilla, jig metálico con recogida rápida y continua.' }],
+    { s: 'Cuchara o minnow', peso: [20, 50], rec: 'Desde bote, curricán a 3 a 5 nudos. Desde la orilla, jig metálico con recogida rápida y continua.', n: 'lazo' }],
   'Lenguado': [
-    { s: 'Vinilo shad de 3 a 5 pulgadas con cabeza plomada', peso: [10, 30], rec: 'Deja tocar fondo y recoge lento con saltitos cortos y pausas. La mayoría pica en la caída.' }],
+    { s: 'Vinilo shad de 3 a 5 pulgadas con cabeza plomada', peso: [10, 30], rec: 'Deja tocar fondo y recoge lento con saltitos cortos y pausas. La mayoría pica en la caída.', n: 'lazo' }],
   'Corvina': [
-    { s: 'Vinilo paddle de 4 a 5 pulgadas con cabeza plomada', peso: [20, 40], rec: 'Recogida lenta arrastrando cerca del fondo por canaletas y bordes de la rompiente.' },
-    { s: 'Cuchara ondulante', peso: [25, 50], rec: 'Al atardecer: recogida lenta y constante, dejándola nadar en la espuma.' }],
+    { s: 'Vinilo paddle de 4 a 5 pulgadas con cabeza plomada', peso: [20, 40], rec: 'Recogida lenta arrastrando cerca del fondo por canaletas y bordes de la rompiente.', n: 'lazo' },
+    { s: 'Cuchara ondulante', peso: [25, 50], rec: 'Al atardecer: recogida lenta y constante, dejándola nadar en la espuma.', n: 'palomar' }],
   'Cabrilla': [
-    { s: 'Jig vertical o vinilo en fondo rocoso', peso: [30, 80], rec: 'Levanta la caña y deja caer el señuelo sobre las piedras. Recoge el sobrante para no enredarte.' }],
+    { s: 'Jig vertical o vinilo en fondo rocoso', peso: [30, 80], rec: 'Levanta la caña y deja caer el señuelo sobre las piedras. Recoge el sobrante para no enredarte.', n: 'palomar' }],
   'Rollizo': [
-    { s: 'Vinilo chico tipo gusano o camarón', peso: [10, 25], rec: 'Recogida muy lenta arrastrada por el fondo entre rocas. Con carnada natural suele rendir más.' }]
+    { s: 'Vinilo chico tipo gusano o camarón', peso: [10, 25], rec: 'Recogida muy lenta arrastrada por el fondo entre rocas. Con carnada natural suele rendir más.', n: 'clinch' }]
 };
 function aguaTurbia(x) { const r = x.r || {}; return (r.ola != null && r.ola >= 1.8) || (r.lluvia != null && r.lluvia >= .5); }
 function lunaYLuz(d, h) { const sm = d.a.solAlt[Math.min(d.a.solAlt.length - 1, Math.round((h + .5) * 6))]; return sm < -6 ? 'noche' : sm < 15 ? 'penumbra' : 'sol'; }
@@ -2171,7 +2311,7 @@ function renderSenuelos(d) {
   el.innerHTML = `<h3>Qué tirar hoy<small>mejor ventana ${textoVentana(w)}, actividad ${TXT_ACT[actividad(w.v)].toLowerCase()}</small></h3>
     <p class="nota" style="margin:0 0 10px">Para esa hora: ${luz === 'noche' ? 'de noche' : luz === 'penumbra' ? 'con poca luz' : 'con sol'}, ${turbia ? 'agua probablemente turbia por el oleaje o la lluvia' : 'agua probablemente clara'}${r.viento != null ? `, viento ${Math.round(r.viento)} km/h` : ''}. Colores ${color}${pesado ? '; usa el peso alto del rango para lanzar lejos y mantenerlo abajo' : ''}.</p>
     <div class="senuelos">${especies.map(e => { const tu = loQueFunciono(e.nombre); return `<div class="sen"><b>${e.nombre}</b>
-      ${SENUELOS[e.nombre].map(s => `<p><span class="sen-tipo">${s.s}</span> de ${s.peso[0]} a ${s.peso[1]} g${pesado ? ' (hoy, del lado pesado)' : ''}. ${s.rec}</p>`).join('')}
+      ${SENUELOS[e.nombre].map(s => `<p><span class="sen-tipo">${s.s}</span> de ${s.peso[0]} a ${s.peso[1]} g${pesado ? ' (hoy, del lado pesado)' : ''}. ${s.rec}${s.n ? ` <span class="sen-nudo">Nudo: ${linkNudo(s.n)}.</span>` : ''}</p>`).join('')}
       ${tu ? `<p class="sen-tu">Lo que te funcionó: ${tu}</p>` : ''}
       ${NORMAS[e.nombre] && NORMAS[e.nombre].max ? `<p class="sen-norma">Máximo ${NORMAS[e.nombre].max} por jornada${NORMAS[e.nombre].talla ? `, talla mínima ${NORMAS[e.nombre].talla} cm` : ''}.</p>` : ''}</div>`; }).join('')}</div>
     <p class="nota">Sugerencias orientativas. Ajusta según lo que veas en el agua y anota en tu diario lo que funcione.</p>`;
@@ -2203,7 +2343,8 @@ function elegirLugar(id, irHoy) {
   cargar();
 }
 function ruta() {
-  const v = ['hoy', 'calendario', 'mapa', 'diario', 'especies'].find(n => location.hash === '#' + n) || 'mapa';
+  if (location.hash === '#nudos') S.guia = 'nudos';
+  const v = location.hash === '#nudos' ? 'especies' : ['hoy', 'calendario', 'mapa', 'diario', 'especies'].find(n => location.hash === '#' + n) || 'mapa';
   S.vista = v;
   document.querySelectorAll('.vista').forEach(s => s.classList.toggle('activa', s.id === 'v-' + v));
   document.querySelectorAll('.tabs a').forEach(a => a.removeAttribute('aria-current'));
@@ -2211,6 +2352,13 @@ function ruta() {
   window.scrollTo(0, 0);
   if (v === 'mapa') { renderMapa(); cargarMulti(S.zonaMapa).then(() => { if (S.vista === 'mapa') renderMapa(); }); }
   if (v === 'diario') { renderDiario(); $('#licencia').innerHTML = panelLicencia(); }
+  if (v === 'especies') aplicarGuia();
+}
+function aplicarGuia() {
+  const g = S.guia || 'especies';
+  document.querySelectorAll('#guia-seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.guia === g));
+  $('#g-especies').hidden = g !== 'especies'; $('#g-nudos').hidden = g !== 'nudos';
+  if (g === 'nudos') renderNudos();
 }
 function init() {
   S.zonaMapa = store.get('zonaMapa', null) || lugarActual().zona;
@@ -2281,6 +2429,11 @@ function init() {
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#hoja').hidden) cerrarHoja(); });
   window.addEventListener('online', completarPendientes);
   cargarDiario().then(() => { if (S.vista === 'diario') renderDiario(); if (S.vista === 'hoy') renderEspDia(analizarDia(deClave(S.sel))); if (mapa) dibujarCapturas(); completarPendientes(); });
+  // Nudos
+  document.addEventListener('click', e => {
+    const n = e.target.closest('[data-nudo]'); if (n) { abrirNudo(n.dataset.nudo); return; }
+    const g = e.target.closest('[data-guia]'); if (g) { S.guia = g.dataset.guia; aplicarGuia(); }
+  });
   // Instalar
   document.addEventListener('click', e => { const b = e.target.closest('[data-inst]'); if (b) accionInstalar(b.dataset.inst, b); });
   renderAvisoInstalar();
