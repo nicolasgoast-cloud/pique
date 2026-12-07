@@ -1762,7 +1762,7 @@ function pito() {
 }
 
 /* ---------- Diario del pescador ---------- */
-const VERSION = '14, diciembre 2026';
+const VERSION = '14.1, diciembre 2026';
 const DB = { p: null };
 function abrirDB() {
   if (DB.p) return DB.p;
@@ -2341,14 +2341,14 @@ async function accionInstalar(k, b) {
 }
 function abrirHoja(html) { const h = $('#hoja'); h.innerHTML = `<div class="sos-in">${html}</div>`; h.hidden = false; document.body.style.overflow = 'hidden'; h.scrollTop = 0; }
 function cerrarHoja() { const h = $('#hoja'); h.hidden = true; h.innerHTML = ''; document.body.style.overflow = ''; }
-function abrirFormulario() {
-  F.fotos = []; F.pos = null; F.gps = 'buscando'; F.guardando = false; F.carnadaTipo = 'natural';
+function abrirFormulario(ed = null) {
+  F.edit = ed; F.fotos = ed && ed.fotos ? [...ed.fotos] : []; F.pos = null; F.gps = ed ? 'error' : 'buscando'; F.guardando = false; F.carnadaTipo = 'natural';
   const l = lugarActual(), mios = misPuntos();
-  const opcLugar = `<option value="gps">Mi ubicación (GPS)</option><option value="${l.id}">${l.nombre} (lugar elegido)</option>
+  const opcLugar = `${ed ? `<option value="__orig" selected>${escH(ed.lugar.nombre)} (el guardado)</option>` : ''}<option value="gps">Mi ubicación (GPS)</option><option value="${l.id}">${l.nombre} (lugar elegido)</option>
     ${mios.filter(m => m.id !== l.id).map(m => `<option value="${m.id}">★ ${m.nombre}</option>`).join('')}
     ${ZONAS.map(z => `<optgroup label="${z.nombre}">${LUGARES.filter(x => x.zona === z.id && x.id !== l.id).map(x => `<option value="${x.id}">${x.nombre}</option>`).join('')}</optgroup>`).join('')}`;
   const dl = (id, k) => `<datalist id="${id}">${miCaja().filter(x => x.k === k || (k === 'cana' && x.k === 'equipo')).map(x => `<option value="${escH(x.cual)}">`).join('')}</datalist>`;
-  abrirHoja(`<div class="sos-cab"><h2 id="hoja-tit" style="color:var(--texto)">Registrar captura</h2><button type="button" class="sos-cerrar" data-h="cerrar">Cancelar</button></div>
+  abrirHoja(`<div class="sos-cab"><h2 id="hoja-tit" style="color:var(--texto)">${ed ? 'Editar captura' : 'Registrar captura'}</h2><button type="button" class="sos-cerrar" data-h="cerrar">Cancelar</button></div>
   <form id="f-cap" class="form-cap" novalidate>
     <label class="interruptor"><input type="checkbox" name="sin" id="f-sin"> Salida sin captura</label>
     <div class="con-captura rapido-fotos">
@@ -2401,10 +2401,33 @@ function abrirFormulario() {
     </div></details>
     <p class="nota">Pique agrega sola las condiciones de esa hora: índice, marea, viento, olas, presión, temperatura y luna.</p>
     <p class="error-form" id="f-error" role="alert"></p>
-    <button type="submit" class="btn prim grande" id="f-guardar">Guardar en el diario</button>
+    <button type="submit" class="btn prim grande" id="f-guardar">${ed ? 'Guardar cambios' : 'Guardar en el diario'}</button>
   </form>`);
-  buscarPosForm();
+  if (ed) llenarFormulario(ed); else buscarPosForm();
+  renderPrevFotos();
   renderAvisoNormaForm();
+}
+function llenarFormulario(r) {
+  const f = $('#f-cap'); if (!f) return;
+  const dec = x => x == null ? '' : String(x).replace('.', ',');
+  const set = (n, v) => { if (f[n] != null) f[n].value = v == null ? '' : v; };
+  f.sin.checked = !!r.sin; f.sin.dispatchEvent(new Event('change', { bubbles: true }));
+  if (!r.sin) {
+    const opts = [...f.esp.options].map(o => o.value);
+    if (opts.includes(r.especie)) set('esp', r.especie); else { set('esp', '__otra'); set('espOtra', r.especie); }
+    f.esp.dispatchEvent(new Event('change', { bubbles: true }));
+    set('cant', r.cantidad || 1);
+    f.devuelto.checked = !!r.devuelto; f.devuelto.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+  set('nota', r.nota); set('fecha', aLocal(r.t));
+  const m = f.querySelector(`input[name="modo"][value="${r.modo}"]`); if (m) m.checked = true;
+  set('cm', dec(r.cm)); set('kg', dec(r.kg)); set('prof', dec(r.prof)); set('fotoDe', r.fotoDe);
+  const c = r.carnada || {};
+  const ct = f.querySelector(`input[name="ctipo"][value="${c.tipo === 'artificial' ? 'artificial' : 'natural'}"]`); if (ct) { ct.checked = true; ct.dispatchEvent(new Event('change', { bubbles: true })); }
+  set('ccual', c.cual); set('ccolor', c.color); set('cpeso', c.peso || '');
+  set('armado', r.armado || ''); set('cana', r.cana || r.equipo || ''); set('carrete', r.carrete); set('linea', r.linea); set('leader', r.leader);
+  if (r.tecnica) set('tecnica', r.tecnica);
+  const g = $('#f-gps'); if (g) g.textContent = 'Puedes dejar el lugar guardado o elegir otro.';
 }
 function buscarPosForm() {
   const out = () => { const el = $('#f-gps'); if (!el) return; el.textContent = F.gps === 'ok' ? `GPS: ${dms(F.pos.lat, 'N', 'S')} ${dms(F.pos.lng, 'E', 'O')} (±${Math.round(F.pos.acc)} m), cerca de ${masCercano(F.pos).l.nombre}` : F.gps === 'buscando' ? 'Buscando tu posición…' : 'No se pudo usar el GPS. Elige el lugar en la lista.'; };
@@ -2425,7 +2448,8 @@ async function guardarCaptura(form) {
   const t = v.fecha ? new Date(v.fecha).getTime() : Date.now();
   if (!isFinite(t)) { err.textContent = 'Revisa la fecha y hora.'; return; }
   let lugar;
-  if (v.lugar === 'gps') {
+  if (v.lugar === '__orig' && F.edit) lugar = F.edit.lugar;
+  else if (v.lugar === 'gps') {
     if (!F.pos) { err.textContent = 'Todavía no hay posición GPS. Espera unos segundos o elige el lugar en la lista.'; return; }
     const c = masCercano(F.pos);
     lugar = { nombre: `Cerca de ${c.l.corto || c.l.nombre}`, lat: +F.pos.lat.toFixed(5), lng: +F.pos.lng.toFixed(5), zona: c.l.zona, gps: true };
@@ -2435,27 +2459,30 @@ async function guardarCaptura(form) {
   }
   const num = x => { if (x == null) return null; const t = String(x).trim().replace(/\s/g, '').replace(',', '.'); if (!t) return null; const v = parseFloat(t); return isFinite(v) && v >= 0 ? v : null; };
   const rec = {
-    id: 'c' + Date.now().toString(36), t, creado: Date.now(), sin, especie, cantidad: sin ? 0 : Math.max(1, num(v.cant) || 1),
+    id: F.edit ? F.edit.id : 'c' + Date.now().toString(36), t, creado: F.edit ? F.edit.creado || F.edit.t : Date.now(), editado: F.edit ? Date.now() : undefined, sin, especie, cantidad: sin ? 0 : Math.max(1, num(v.cant) || 1),
     lugar, modo: v.modo || S.modo, cm: sin ? null : num(v.cm), kg: sin ? null : num(v.kg), devuelto: !sin && !!v.devuelto,
     carnada: { tipo: v.ctipo, cual: (v.ccual || '').trim(), color: (v.ccolor || '').trim(), peso: num(v.cpeso) },
     tecnica: v.tecnica || '', equipo: '', cana: (v.cana || '').trim(), carrete: (v.carrete || '').trim(), linea: (v.linea || '').trim(), leader: (v.leader || '').trim(), armado: v.armado || '', prof: num(v.prof), nota: (v.nota || '').trim(),
     fotos: sin ? [] : F.fotos.slice(0, 3), fotoDe: sin ? '' : (v.fotoDe || '').trim(), cond: null
   };
+  const editando = !!F.edit;
+  if (editando && F.edit.cond && F.edit.t === t && F.edit.lugar.lat === lugar.lat && F.edit.lugar.lng === lugar.lng) rec.cond = F.edit.cond;
   if (v.aCaja && rec.carnada.cual) agregarACaja({ k: v.ctipo === 'artificial' ? 'senuelo' : 'carnada', cual: rec.carnada.cual, color: rec.carnada.color, peso: rec.carnada.peso || null });
   rec.avisos = sin ? [] : revisarNorma({ especie, cantidad: rec.cantidad, cm: rec.cm, devuelto: rec.devuelto, t, zona: lugar.zona }).filter(a => a.nivel !== 'ok');
   F.guardando = true; $('#f-guardar').textContent = 'Guardando…';
   try { await dbGuardar(rec); }
-  catch (e) { F.guardando = false; $('#f-guardar').textContent = 'Guardar en el diario'; err.textContent = 'No se pudo guardar. Revisa que el teléfono tenga espacio y que no estés en modo privado.'; return; }
+  catch (e) { F.guardando = false; $('#f-guardar').textContent = editando ? 'Guardar cambios' : 'Guardar en el diario'; err.textContent = 'No se pudo guardar. Revisa que el teléfono tenga espacio y que no estés en modo privado.'; return; }
   cerrarHoja();
   await cargarDiario();
   D.ultimosAvisos = rec.avisos && rec.avisos.length ? { esp: rec.especie, avisos: rec.avisos } : null;
-  D.sub = 'capturas';
-  if (!rec.sin && !store.get('consejosOff', false)) {
+  D.sub = 'capturas'; F.edit = null;
+  if (editando) { S.estado = 'Cambios guardados.'; S.aviso = false; $('#estado').textContent = S.estado; }
+  if (!editando && !rec.sin && !store.get('consejosOff', false)) {
     if (!rec.devuelto && !(rec.avisos && rec.avisos.length)) D.consejoPost = 'Pesca y cuida: recuerda que siempre puedes devolver un pez en buen estado. ' + consejoAzar('devolver');
     else if (store.get('lavadoDia', '') !== hoyClave) { D.consejoPost = consejoAzar('equipo').startsWith('Al llegar') ? CONSEJOS.find(c => c.t.startsWith('Al llegar')).t : CONSEJOS.find(c => c.t.startsWith('Al llegar')).t; store.set('lavadoDia', hoyClave); }
   }
   location.hash = '#diario'; renderDiario();
-  completarCondiciones(rec);
+  if (!rec.cond) completarCondiciones(rec);
 }
 
 /* Condiciones automáticas al momento de la captura */
@@ -2618,6 +2645,7 @@ function abrirDetalle(id) {
       ${!r.sin ? `<button type="button" class="btn prim" data-h="compartir" data-id="${r.id}">Compartir foto</button><button type="button" class="btn" data-h="enviar" data-id="${r.id}">Enviar a un amigo</button>` : ''}
       <button type="button" class="btn" data-h="mapa" data-id="${r.id}">Ver en el mapa</button>
       <a class="btn" href="https://www.google.com/maps/dir/?api=1&destination=${r.lugar.lat},${r.lugar.lng}" target="_blank" rel="noopener">Cómo llegar</a>
+      <button type="button" class="btn" data-h="editar" data-id="${r.id}">Editar</button>
       <button type="button" class="btn" data-h="borrar" data-id="${r.id}">Eliminar</button>
     </div>
     ${!r.sin ? `<div class="compartir-op"><label>Tu nombre al compartir<input id="h-nombre" maxlength="30" autocomplete="name" value="${(store.get('pescador', '') || '').replace(/"/g, '&quot;')}" placeholder="Ej. Nicolás"></label>
@@ -3001,6 +3029,7 @@ function init() {
     if (k === 'cerrar') cerrarHoja();
     if (k === 'bienv-ok') { const n = ($('#bienv-nombre').value || '').trim(); if (n) store.set('pescador', n); store.set('bienvenida', true); cerrarHoja(); }
     if (k === 'enviar') abrirEnviar([id]);
+    if (k === 'editar') { const r = D.lista.find(x => x.id === id); if (r) abrirFormulario(r); }
     if (k === 'enviar-si') enviarAmigo(b.dataset.ids.split(','));
     if (k === 'compartir') { const n = $('#h-nombre'); if (n) store.set('pescador', n.value.trim()); const lg = $('#h-lugar'); if (lg) store.set('compLugar', lg.value); compartirCaptura(id); }
     if (k === 'mapa') { const r = D.lista.find(x => x.id === id); cerrarHoja(); if (r) { S.zonaMapa = r.lugar.zona || S.zonaMapa; location.hash = '#mapa'; setTimeout(() => { if (mapa) { mapa.setView([r.lugar.lat, r.lugar.lng], 14); } }, 400); } }
