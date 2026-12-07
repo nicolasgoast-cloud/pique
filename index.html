@@ -326,7 +326,7 @@ button,select{font:inherit;color:inherit}
 .vacio p{margin:0 0 6px;max-width:60ch}
 .filtros{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
 .filtros label,.form-cap label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--suave);flex:1;min-width:130px}
-.filtros select,.form-cap input:not([type=checkbox]):not([type=radio]):not([type=file]),.form-cap select,.form-cap textarea{background:var(--panel-2);border:1px solid var(--linea);border-radius:10px;padding:9px 10px;color:var(--texto);font:inherit;font-size:16px;width:100%}
+.filtros select,.caja-form input,.caja-form select,.form-cap input:not([type=checkbox]):not([type=radio]):not([type=file]),.form-cap select,.form-cap textarea{background:var(--panel-2);border:1px solid var(--linea);border-radius:10px;padding:9px 10px;color:var(--texto);font:inherit;font-size:16px;width:100%}
 .form-cap{display:grid;gap:12px}
 .form-cap fieldset{border:1px solid var(--linea);border-radius:12px;padding:10px 12px 12px;margin:0;display:grid;gap:10px}
 .form-cap legend{font-size:12.5px;color:var(--suave);padding:0 4px}
@@ -457,6 +457,31 @@ button,select{font:inherit;color:inherit}
 .pasar ol{margin:0 0 12px;padding-left:20px;display:grid;gap:5px;font-size:14.5px}
 .sen-nudo{font-size:13px!important;color:var(--suave)!important}
 
+/* v13 */
+.visitante{background:rgba(242,179,61,.12);border:1px solid rgba(242,179,61,.45);color:#FFD27A;border-radius:10px;padding:8px 10px;font-size:13.5px;margin:6px 0 10px}
+.caja-chips{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 8px}
+.chip-caja{border:1px solid var(--linea);background:var(--panel-2);color:var(--texto);border-radius:999px;padding:6px 11px;font:inherit;font-size:13px;cursor:pointer}
+.chip-caja.on{border-color:var(--acento);color:var(--acento)}
+.caja-lista{list-style:none;padding:0;margin:0 0 10px;display:grid;gap:6px}
+.caja-lista li{display:flex;align-items:center;gap:10px;background:var(--panel-2);border:1px solid var(--linea);border-radius:10px;padding:8px 10px;font-size:14px}
+.caja-lista li span{flex:1}
+.caja-lista small{display:block;color:var(--suave);font-size:12px}
+.caja-lista .quitar{border:0;background:none;color:var(--tenue);font:inherit;font-size:13px;cursor:pointer;padding:4px}
+.caja-form{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end}
+.caja-form label{font-size:12.5px;color:var(--suave);display:grid;gap:4px;min-width:0}
+.caja-form input,.caja-form select{width:100%;min-width:0;box-sizing:border-box}
+.caja-form .ancho{grid-column:1/-1}
+.st-resumen{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 14px}
+.st-resumen div{background:var(--panel-2);border-radius:10px;padding:8px 6px;text-align:center}
+.st-resumen b{display:block;font-size:20px;color:var(--texto)}
+.st-resumen span{font-size:11.5px;color:var(--suave)}
+.st-patron{background:rgba(47,211,166,.1);border:1px solid rgba(47,211,166,.35);border-radius:12px;padding:10px 12px;margin:0 0 14px;font-size:14.5px}
+.st-patron b{color:var(--acento)}
+.st-patron small{display:block;color:var(--suave);font-size:12px;margin-top:4px}
+.marca-util{width:30px;height:30px;border-radius:50%;background:#0C1822;border:2px solid #F2B33D;display:grid;place-items:center;font-size:15px;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+.pt-util{display:grid;gap:8px;margin-top:10px}
+.pt-util select,.pt-util input{width:100%}
+.lugar-op{margin-top:8px}
 .arco{transition:stroke-dashoffset 1s cubic-bezier(.2,.7,.2,1)}
 @media (prefers-reduced-motion:reduce){.arco{transition:none}}
 </style>
@@ -518,6 +543,7 @@ button,select{font:inherit;color:inherit}
     <div class="map-acc" id="map-acc"></div>
     <ul class="spots" id="spots"></ul>
     <div id="senderos"></div>
+    <div id="utiles"></div>
   </section>
 
   <section class="vista" id="v-diario" aria-label="Diario del pescador">
@@ -645,12 +671,14 @@ const ESPECIES = [
     carnada: 'Cucharas, rapalas o pescado en tira.', tecnica: 'Curricán a 3 a 5 nudos.', cuando: 'Temprano en la mañana.' },
   { nombre: 'Bonito', cient: 'Sarda chiliensis', modos: ['orilla', 'roca', 'bote'], meses: [11,12,1,2,3,4], mar: 'any', zonas: ['norte', 'nortechico', 'centro'],
     carnada: 'Señuelos metálicos, jigs, plumas o pez vivo.', tecnica: 'Lanzado rápido con señuelo metálico desde playa o roca cuando el cardumen está cerca; curricán desde bote.', cuando: 'Verano, con agua templada y cardúmenes de sardina o anchoveta cerca de la orilla.' },
+  { nombre: 'Pez aguja', cient: 'Tylosurus sp. (agujón)', modos: ['orilla', 'roca', 'bote'], meses: [12,1,2,3], mar: 'calma', zonas: ['norte', 'nortechico', 'centro'], visitante: true,
+    carnada: 'Jigs y cucharas chicas de recogida rápida, plumas o pejerrey vivo. En Pichidangui picó con jig azul de 50 g.', tecnica: 'Lanzado con recogida rápida cerca de la superficie, donde caza peces chicos. Tiene el pico duro y lleno de dientes: clava firme, usa leader grueso y tómalo por el cuerpo, lejos de la boca.', cuando: 'Solo cuando el mar está más cálido de lo normal, como con El Niño. Agua clara y días de sol.' },
   { nombre: 'Congrio', cient: 'Genypterus spp.', modos: ['roca', 'bote'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
     carnada: 'Jibia, sardina o pescado.', tecnica: 'Fondo en zonas de roca.', cuando: 'De noche.' }
 ];
 
 /* Fotos con licencia libre (Wikimedia Commons e iNaturalist), con su crédito */
-const FOTOS = {"Bonito":{"src":"img/bonito-pichidangui.jpg","autor":"Nicolás","lic":"foto propia","url":"","fuente":"capturado en Pichidangui, diciembre 2026"},"Corvina": {"src": "https://upload.wikimedia.org/wikipedia/commons/d/df/Corvina.jpg", "autor": "ProzaCL", "lic": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Corvina.jpg", "fuente": "Wikimedia Commons"}, "Lenguado": {"src": "https://upload.wikimedia.org/wikipedia/commons/d/d5/Fine_flounder.jpg", "autor": "Daniel Ore Villalba", "lic": "CC BY 3.0", "url": "https://commons.wikimedia.org/wiki/File:Fine_flounder.jpg", "fuente": "Wikimedia Commons"}, "Pejerrey de mar": {"src": "https://inaturalist-open-data.s3.amazonaws.com/photos/6038312/medium.jpg", "autor": "gaston-fernandez", "lic": "CC BY-NC", "url": "https://www.inaturalist.org/taxa/107358", "fuente": "iNaturalist"}, "Róbalo": {"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4c/Eleginops_maclovinus_6830057.jpg/960px-Eleginops_maclovinus_6830057.jpg", "autor": "Leonel Roget", "lic": "CC BY 4.0", "url": "https://commons.wikimedia.org/wiki/File:Eleginops_maclovinus_6830057.jpg", "fuente": "Wikimedia Commons"}, "Rollizo": {"src": "https://inaturalist-open-data.s3.amazonaws.com/photos/9909464/medium.jpg", "autor": "Paula González Valderrama", "lic": "CC BY-NC", "url": "https://www.inaturalist.org/taxa/559300", "fuente": "iNaturalist"}, "Vieja": {"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e0/Vieja_o_Mulata_%28Graus_Nigra%29.JPG/960px-Vieja_o_Mulata_%28Graus_Nigra%29.JPG", "autor": "Lawenai", "lic": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Vieja_o_Mulata_(Graus_Nigra).JPG", "fuente": "Wikimedia Commons"}, "Cabrilla": {"src": "https://inaturalist-open-data.s3.amazonaws.com/photos/92507838/medium.jpeg", "autor": "Daniel", "lic": "CC BY-NC", "url": "https://www.inaturalist.org/taxa/108549", "fuente": "iNaturalist"}, "Jerguilla": {"src": "https://upload.wikimedia.org/wikipedia/commons/b/bf/Aplodactylus_punctatus.jpg", "autor": "Kyle Michael McDaniel", "lic": "CC BY 3.0", "url": "https://commons.wikimedia.org/wiki/File:Aplodactylus_punctatus.jpg", "fuente": "Wikimedia Commons"}, "Blanquillo": {"src": "https://inaturalist-open-data.s3.amazonaws.com/photos/56675247/medium.jpg", "autor": "Leonardo Mondaca Lara", "lic": "CC BY-NC", "url": "https://www.inaturalist.org/taxa/619293", "fuente": "iNaturalist"}, "Jurel": {"src": "https://inaturalist-open-data.s3.amazonaws.com/photos/96852807/medium.jpeg", "autor": "ulrich zanabria", "lic": "CC BY-NC", "url": "https://www.inaturalist.org/taxa/114273", "fuente": "iNaturalist"}, "Sierra": {"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/22/Thyrsites_atun%2C_Barracouta_or_snake_Mackerel.jpg/960px-Thyrsites_atun%2C_Barracouta_or_snake_Mackerel.jpg", "autor": "Brian Gratwicke", "lic": "CC BY 2.0", "url": "https://commons.wikimedia.org/wiki/File:Thyrsites_atun,_Barracouta_or_snake_Mackerel.jpg", "fuente": "Wikimedia Commons"}, "Congrio": {"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0d/Genypterus_chilensis.jpg/960px-Genypterus_chilensis.jpg", "autor": "Javier Rubilar", "lic": "CC BY-SA 2.0", "url": "https://commons.wikimedia.org/wiki/File:Genypterus_chilensis.jpg", "fuente": "Wikimedia Commons"}};
+const FOTOS = {"Pez aguja":{"src":"img/aguja-pichidangui.jpg","autor":"Nicolás","lic":"foto propia","url":"","fuente":"capturado en Pichidangui, diciembre 2026"},"Bonito":{"src":"img/bonito-pichidangui.jpg","autor":"Nicolás","lic":"foto propia","url":"","fuente":"capturado en Pichidangui, diciembre 2026"},"Corvina": {"src": "https://upload.wikimedia.org/wikipedia/commons/d/df/Corvina.jpg", "autor": "ProzaCL", "lic": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Corvina.jpg", "fuente": "Wikimedia Commons"}, "Lenguado": {"src": "https://upload.wikimedia.org/wikipedia/commons/d/d5/Fine_flounder.jpg", "autor": "Daniel Ore Villalba", "lic": "CC BY 3.0", "url": "https://commons.wikimedia.org/wiki/File:Fine_flounder.jpg", "fuente": "Wikimedia Commons"}, "Pejerrey de mar": {"src": "https://inaturalist-open-data.s3.amazonaws.com/photos/6038312/medium.jpg", "autor": "gaston-fernandez", "lic": "CC BY-NC", "url": "https://www.inaturalist.org/taxa/107358", "fuente": "iNaturalist"}, "Róbalo": {"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4c/Eleginops_maclovinus_6830057.jpg/960px-Eleginops_maclovinus_6830057.jpg", "autor": "Leonel Roget", "lic": "CC BY 4.0", "url": "https://commons.wikimedia.org/wiki/File:Eleginops_maclovinus_6830057.jpg", "fuente": "Wikimedia Commons"}, "Rollizo": {"src": "https://inaturalist-open-data.s3.amazonaws.com/photos/9909464/medium.jpg", "autor": "Paula González Valderrama", "lic": "CC BY-NC", "url": "https://www.inaturalist.org/taxa/559300", "fuente": "iNaturalist"}, "Vieja": {"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e0/Vieja_o_Mulata_%28Graus_Nigra%29.JPG/960px-Vieja_o_Mulata_%28Graus_Nigra%29.JPG", "autor": "Lawenai", "lic": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Vieja_o_Mulata_(Graus_Nigra).JPG", "fuente": "Wikimedia Commons"}, "Cabrilla": {"src": "https://inaturalist-open-data.s3.amazonaws.com/photos/92507838/medium.jpeg", "autor": "Daniel", "lic": "CC BY-NC", "url": "https://www.inaturalist.org/taxa/108549", "fuente": "iNaturalist"}, "Jerguilla": {"src": "https://upload.wikimedia.org/wikipedia/commons/b/bf/Aplodactylus_punctatus.jpg", "autor": "Kyle Michael McDaniel", "lic": "CC BY 3.0", "url": "https://commons.wikimedia.org/wiki/File:Aplodactylus_punctatus.jpg", "fuente": "Wikimedia Commons"}, "Blanquillo": {"src": "https://inaturalist-open-data.s3.amazonaws.com/photos/56675247/medium.jpg", "autor": "Leonardo Mondaca Lara", "lic": "CC BY-NC", "url": "https://www.inaturalist.org/taxa/619293", "fuente": "iNaturalist"}, "Jurel": {"src": "https://inaturalist-open-data.s3.amazonaws.com/photos/96852807/medium.jpeg", "autor": "ulrich zanabria", "lic": "CC BY-NC", "url": "https://www.inaturalist.org/taxa/114273", "fuente": "iNaturalist"}, "Sierra": {"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/22/Thyrsites_atun%2C_Barracouta_or_snake_Mackerel.jpg/960px-Thyrsites_atun%2C_Barracouta_or_snake_Mackerel.jpg", "autor": "Brian Gratwicke", "lic": "CC BY 2.0", "url": "https://commons.wikimedia.org/wiki/File:Thyrsites_atun,_Barracouta_or_snake_Mackerel.jpg", "fuente": "Wikimedia Commons"}, "Congrio": {"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0d/Genypterus_chilensis.jpg/960px-Genypterus_chilensis.jpg", "autor": "Javier Rubilar", "lic": "CC BY-SA 2.0", "url": "https://commons.wikimedia.org/wiki/File:Genypterus_chilensis.jpg", "fuente": "Wikimedia Commons"}};
 
 /* ---------- Escalas de color ---------- */
 const ESC_VIENTO = [[0,'#3D6DB5'],[8,'#2C9AB7'],[15,'#2FB77A'],[22,'#8CC63F'],[30,'#E2C33B'],[40,'#E8892F'],[50,'#D9442E'],[65,'#A42A73']];
@@ -1122,7 +1150,7 @@ async function renderMapa() {
   }
   S.resMapa = res;
   dibujarEtiquetas();
-  dibujarSenderos(); dibujarCapturas(); renderMapAcc(); renderBrujula();
+  dibujarSenderos(); dibujarUtiles(); dibujarCapturas(); renderMapAcc(); renderBrujula();
 }
 /* Fondos del mapa (Esri) */
 let capaFondo = null;
@@ -1192,7 +1220,12 @@ function renderPunto() {
       <label class="sr" for="pt-nombre">Nombre del punto</label>
       <input id="pt-nombre" type="text" maxlength="40" placeholder="Ej. Playa Negra Concón" autocomplete="off">
       <button type="submit" class="pt-ok">Guardar</button>
-    </form>` : `<div class="pt-acciones"><button type="button" class="pt-ver" data-pt="ver">Ver pronóstico</button><button type="button" class="pt-sec" data-pt="guardar">Guardar punto</button></div>${enlacesLlegar(p)}`}`;
+    </form>` : puntoVista.util ? `<form class="pt-util" id="f-util">
+      <label>¿Qué es?<select name="tipo">${Object.entries(TIPOS_UTIL).map(([k, [n, i]]) => `<option value="${k}">${i} ${n}</option>`).join('')}</select></label>
+      <input name="nombre" type="text" maxlength="40" placeholder="Nombre (opcional). Ej. Rampa caleta Pichidangui" autocomplete="off" aria-label="Nombre">
+      <input name="nota" type="text" maxlength="80" placeholder="Nota (opcional). Ej. abre a las 8, cobran $2.000" autocomplete="off" aria-label="Nota">
+      <button type="submit" class="pt-ok">Guardar lugar útil</button>
+    </form>` : `<div class="pt-acciones"><button type="button" class="pt-ver" data-pt="ver">Ver pronóstico</button><button type="button" class="pt-sec" data-pt="guardar">Guardar punto de pesca</button><button type="button" class="pt-sec" data-pt="util">Marcar lugar útil</button></div>${enlacesLlegar(p)}`}`;
   if (puntoVista.guardando) { const i = $('#pt-nombre'); if (i) i.focus(); }
 }
 function verPunto() {
@@ -1210,6 +1243,30 @@ function guardarPunto(nombre) {
   puntoVista = null; if (marcaTemp) { marcaTemp.remove(); marcaTemp = null; }
   llenarSelector(); renderPunto(); renderMapa();
   S.estado = `Guardado "${nuevo.nombre}" en Mis puntos.`; S.aviso = false; $('#estado').textContent = S.estado;
+}
+const TIPOS_UTIL = { rampa: ['Rampa para bote', '🛶'], caleta: ['Caleta', '⚓'], tienda: ['Tienda de pesca o carnada', '🎣'], estac: ['Estacionamiento', '🅿️'], acceso: ['Acceso o bajada', '🚶'], servicios: ['Baño o agua', '🚻'], otro: ['Otro', '📍'] };
+const misUtiles = () => store.get('utiles', []);
+function guardarUtil(f) {
+  const { p } = puntoVista, tipo = TIPOS_UTIL[f.tipo.value] ? f.tipo.value : 'otro';
+  const nuevo = { id: 'u' + Date.now().toString(36), tipo, nombre: f.nombre.value.trim() || TIPOS_UTIL[tipo][0], nota: f.nota.value.trim(), lat: +p.lat.toFixed(5), lng: +p.lng.toFixed(5) };
+  store.set('utiles', [...misUtiles(), nuevo]);
+  puntoVista = null; if (marcaTemp) { marcaTemp.remove(); marcaTemp = null; }
+  renderPunto(); dibujarUtiles();
+  S.estado = `Guardado "${nuevo.nombre}" en Lugares útiles.`; S.aviso = false; $('#estado').textContent = S.estado;
+}
+let capaUtil = null;
+function dibujarUtiles() {
+  if (!mapa) return;
+  if (capaUtil) capaUtil.remove();
+  capaUtil = L.layerGroup().addTo(mapa);
+  const lista = misUtiles();
+  lista.forEach(u => {
+    const [n, i] = TIPOS_UTIL[u.tipo] || TIPOS_UTIL.otro;
+    L.marker([u.lat, u.lng], { icon: L.divIcon({ className: '', iconSize: [30, 30], iconAnchor: [15, 15], html: `<div class="marca-util">${i}</div>` }), title: u.nombre, keyboard: false })
+      .addTo(capaUtil).bindTooltip(`${escH(u.nombre)}${u.nombre !== n ? ` (${n.toLowerCase()})` : ''}${u.nota ? `<br>${escH(u.nota)}` : ''}`, { direction: 'top', offset: [0, -14] });
+  });
+  const el = $('#utiles'); if (!el) return;
+  el.innerHTML = lista.length ? `<p class="lista-tit">Lugares útiles</p><ul class="spots">${lista.map(u => { const [n, i] = TIPOS_UTIL[u.tipo] || TIPOS_UTIL.otro; return `<li class="mio"><button type="button" data-ver-util="${u.id}"><span class="bola" style="background:#13232F;border:2px solid #F2B33D;font-size:16px">${i}</span><span><b>${escH(u.nombre)}</b><small>${[u.nombre !== n ? n : '', escH(u.nota)].filter(Boolean).join('. ')}</small></span><span class="v">Ver</span></button><a class="quitar" href="https://www.google.com/maps/dir/?api=1&destination=${u.lat},${u.lng}" target="_blank" rel="noopener" aria-label="Cómo llegar a ${escH(u.nombre)}">Ir</a><button type="button" class="quitar" data-quitar-util="${u.id}" aria-label="Quitar ${escH(u.nombre)}">Quitar</button></li>`; }).join('')}</ul>` : '';
 }
 function quitarPunto(id) {
   store.set('misPuntos', misPuntos().filter(l => l.id !== id));
@@ -1264,6 +1321,7 @@ function renderEspecies() {
   const mesAct = new Date().getMonth() + 1, lista = ESPECIES.filter(e => e.modos.includes(S.modo) && (!e.zonas || e.zonas.includes(zona)));
   $('#esp-intro').textContent = `${lista.length} especies que se pescan desde ${MODOS[S.modo].nombre} en la zona ${nomZona} (${lugarActual().nombre}). Cambia la modalidad o el lugar arriba para ver otras.`;
   $('#fichas').innerHTML = lista.map(e => { const f = FOTOS[e.nombre]; return `<article class="ficha">${f ? `<figure><img src="${f.src}" alt="${e.nombre} (${e.cient})" loading="lazy" decoding="async"><figcaption>Foto: ${f.autor}, ${f.lic}, ${f.url ? `<a href="${f.url}" target="_blank" rel="noopener">${f.fuente}</a>` : f.fuente}</figcaption></figure>` : ''}<h3>${e.nombre}</h3><p class="cient">${e.cient}</p>
+    ${e.visitante ? '<p class="visitante">Visitante de aguas cálidas: llega con El Niño y no es habitual en la zona. Si lo sacas, regístralo en el diario y súbelo a iNaturalist para que quede documentado.</p>' : ''}
     <dl><dt>Cuándo</dt><dd>${e.cuando}</dd><dt>Carnada</dt><dd>${e.carnada}</dd><dt>Cómo</dt><dd>${e.tecnica}</dd><dt>Norma</dt><dd>${textoNorma(e.nombre)}</dd>${NUDO_ESP[e.nombre] ? `<dt>Nudo</dt><dd>${NUDO_ESP[e.nombre].map(linkNudo).join(', ')}</dd>` : ''}</dl>
     ${enVeda(NORMAS[e.nombre], new Date(), zona) ? `<div class="norma rojo" style="margin-top:10px">${ICONO_ALERTA}<span>En veda hoy. Si la pescas, devuélvela al agua.</span></div>` : ''}
     <div class="meses" aria-label="Mejor época">${MESES.map((m, i) => `<span class="${e.meses.includes(i + 1) ? 'si' : ''}${i + 1 === mesAct ? ' ahora' : ''}">${m}</span>`).join('')}</div></article>`; }).join('');
@@ -1600,7 +1658,7 @@ function pito() {
 }
 
 /* ---------- Diario del pescador ---------- */
-const VERSION = '12.2, diciembre 2026';
+const VERSION = '13, diciembre 2026';
 const DB = { p: null };
 function abrirDB() {
   if (DB.p) return DB.p;
@@ -1656,6 +1714,51 @@ const CARNADAS = {
   natural: ['Camarón', 'Jibia', 'Pulga de mar', 'Gusano de mar', 'Choro', 'Jaiba', 'Lapa', 'Sardina', 'Pejerrey vivo', 'Pescado en tira'],
   artificial: ['Vinilo', 'Jig metálico', 'Cuchara', 'Pluma', 'Minnow / rapala', 'Popper', 'Paseante', 'Mosca']
 };
+const escH = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const miCaja = () => store.get('caja', []);
+const TIPO_CAJA = { senuelo: 'Señuelo', carnada: 'Carnada', equipo: 'Equipo' };
+const textoItem = it => [it.cual, it.color, it.peso ? it.peso + ' g' : ''].filter(Boolean).join(', ');
+const minus = t => String(t || '').trim().toLowerCase();
+function pecesConItem(it) {
+  return D.lista.filter(r => !r.sin).filter(r => it.k === 'equipo' ? minus(r.equipo) === minus(it.cual)
+    : r.carnada && minus(r.carnada.cual) === minus(it.cual) && (!it.color || minus(r.carnada.color) === minus(it.color)) && (!it.peso || +r.carnada.peso === +it.peso))
+    .reduce((n, r) => n + (r.cantidad || 1), 0);
+}
+function agregarACaja(it) {
+  const c = miCaja();
+  if (c.some(x => x.k === it.k && minus(x.cual) === minus(it.cual) && minus(x.color) === minus(it.color) && (+x.peso || 0) === (+it.peso || 0))) return false;
+  store.set('caja', [...c, { id: 'k' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), ...it }]); return true;
+}
+function panelCaja() {
+  const c = miCaja();
+  const grupo = k => c.filter(x => x.k === k);
+  const fila = x => { const n = pecesConItem(x); return `<li><span>${escH(textoItem(x))}<small>${TIPO_CAJA[x.k]}${n ? `, ${n} ${n === 1 ? 'pez' : 'peces'}` : ''}</small></span><button type="button" class="quitar" data-d="caja-quitar" data-id="${x.id}" aria-label="Quitar ${escH(x.cual)}">Quitar</button></li>`; };
+  return `<div class="panel" id="p-caja"><h3>Mi caja</h3>
+    <p class="nota" style="margin:0 0 10px">Guarda tus señuelos, carnadas y equipos. Al registrar una captura los eliges con un toque, y aquí ves cuántos peces sacaste con cada uno.</p>
+    ${c.length ? `<ul class="caja-lista">${[...grupo('senuelo'), ...grupo('carnada'), ...grupo('equipo')].map(fila).join('')}</ul>` : ''}
+    <form id="f-caja" class="caja-form">
+      <label>Tipo<select name="k"><option value="senuelo">Señuelo</option><option value="carnada">Carnada</option><option value="equipo">Equipo</option></select></label>
+      <label>Nombre<input name="cual" maxlength="40" required autocomplete="off" placeholder="Ej. Jig metálico"></label>
+      <label>Color<input name="color" maxlength="25" autocomplete="off" placeholder="Ej. azul"></label>
+      <label>Peso (g)<input name="peso" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Ej. 50"></label>
+      <button type="submit" class="btn ancho">Agregar a mi caja</button>
+    </form><p class="nota" id="caja-msg"></p></div>`;
+}
+function chipsCaja() {
+  const c = miCaja().filter(x => x.k !== 'equipo');
+  return c.length ? `<p class="nota" style="margin:0 0 4px">De tu caja:</p><div class="caja-chips">${c.map(x => `<button type="button" class="chip-caja" data-caja="${x.id}">${escH(textoItem(x))}</button>`).join('')}</div>` : '';
+}
+function chipsEquipo() {
+  const c = miCaja().filter(x => x.k === 'equipo');
+  return c.length ? `<div class="caja-chips">${c.map(x => `<button type="button" class="chip-caja" data-caja-eq="${x.id}">${escH(x.cual)}</button>`).join('')}</div>` : '';
+}
+function usarDeCaja(id) {
+  const x = miCaja().find(i => i.id === id), f = $('#f-cap'); if (!x || !f) return;
+  const radio = f.querySelector(`input[name="ctipo"][value="${x.k === 'senuelo' ? 'artificial' : 'natural'}"]`);
+  if (radio) { radio.checked = true; radio.dispatchEvent(new Event('change', { bubbles: true })); }
+  f.ccual.value = x.cual || ''; f.ccolor.value = x.color || ''; f.cpeso.value = x.peso || '';
+  f.querySelectorAll('[data-caja]').forEach(b => b.classList.toggle('on', b.dataset.caja === id));
+}
 const TECNICAS = ['Fondo', 'Lanzado con señuelo', 'Boya', 'Spinning', 'Jig vertical', 'Curricán', 'Mosca', 'Otra'];
 const ESP_NOMBRES = () => [...new Set([...ESPECIES.map(e => e.nombre), ...ESP_REGULADAS_EXTRA])].sort((a, b) => a.localeCompare(b, 'es'));
 const fmtFH = new Intl.DateTimeFormat('es-CL', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
@@ -1746,7 +1849,7 @@ const NUDOS = [
       { t: 'Para el anzuelo: pasa el lazo por el ojo del anzuelo y luego el anzuelo por dentro del lazo.', s: NP('ln', 'M5,30 H100') + NP('ln', 'M140,30 H235') + NBLOQUE(98, 21, 44, 18) + NP('ln', 'M113,39 C108,60 108,70 116,74 M127,39 C132,60 132,70 124,74') + '<g transform="translate(84,50) scale(.6)">' + ANZ_A + '</g>' + NP('ln', 'M116,74 C110,80 130,80 124,74') }],
     ojo: ['No hagas el lazo muy largo: se enreda con la línea al lanzar.', 'Para dos anzuelos, haz dos lazos separados unos 40 cm.'] }
 ];
-const NUDO_ESP = { 'Corvina': ['dropper', 'lazo'], 'Lenguado': ['lazo'], 'Pejerrey de mar': ['dropper'], 'Róbalo': ['clinch'], 'Rollizo': ['dropper', 'clinch'], 'Vieja': ['clinch'], 'Cabrilla': ['palomar'], 'Jerguilla': ['clinch'], 'Blanquillo': ['dropper'], 'Jurel': ['palomar'], 'Sierra': ['lazo'], 'Bonito': ['palomar'], 'Congrio': ['palomar'] };
+const NUDO_ESP = { 'Corvina': ['dropper', 'lazo'], 'Lenguado': ['lazo'], 'Pejerrey de mar': ['dropper'], 'Róbalo': ['clinch'], 'Rollizo': ['dropper', 'clinch'], 'Vieja': ['clinch'], 'Cabrilla': ['palomar'], 'Jerguilla': ['clinch'], 'Blanquillo': ['dropper'], 'Jurel': ['palomar'], 'Sierra': ['lazo'], 'Bonito': ['palomar'], 'Congrio': ['palomar'], 'Pez aguja': ['palomar'] };
 const nudoPorId = id => NUDOS.find(n => n.id === id);
 const linkNudo = id => { const n = nudoPorId(id); return n ? `<button type="button" class="enlace-nudo" data-nudo="${n.id}">${n.nombre}</button>` : ''; };
 function renderNudos() {
@@ -1873,6 +1976,7 @@ function abrirFormulario() {
       <div class="fotos-prev" id="f-prev"></div>
       <label class="btn"><input type="file" accept="image/*" multiple id="f-fotos" class="sr">Agregar fotos</label>
       <small class="ayuda">Hasta 3. Se guardan comprimidas, solo en este teléfono.</small>
+      <label style="margin-top:8px">Foto de<input name="fotoDe" maxlength="30" autocomplete="off" placeholder="Quién sacó la foto, si no fuiste tú"></label>
     </fieldset>
     <div class="fila2 con-captura">
       <label>Especie<select name="esp" id="f-esp">${ESP_NOMBRES().map(n => `<option>${n}</option>`).join('')}<option value="__otra">Otra…</option></select></label>
@@ -1891,19 +1995,22 @@ function abrirFormulario() {
     <label class="interruptor con-captura"><input type="checkbox" name="devuelto"> Lo devolví al agua</label>
     <fieldset>
       <legend>Carnada o señuelo</legend>
+      ${chipsCaja()}
       <div class="seg f-carnada" role="radiogroup" aria-label="Tipo"><label><input type="radio" name="ctipo" value="natural" checked class="sr">Carnada natural</label><label><input type="radio" name="ctipo" value="artificial" class="sr">Señuelo</label></div>
       <label>¿Cuál?<input name="ccual" list="f-carnadas" maxlength="40" autocomplete="off" placeholder="Ej. camarón, jig 40 g"></label>
       <datalist id="f-carnadas">${CARNADAS.natural.map(c => `<option value="${c}">`).join('')}</datalist>
       <div class="fila2 solo-senuelo" hidden>
         <label>Color<input name="ccolor" maxlength="25" autocomplete="off"></label>
-        <label>Peso (g)<input type="number" name="cpeso" min="0" step="1" inputmode="numeric"></label>
+        <label>Peso (g)<input type="text" name="cpeso" inputmode="numeric" autocomplete="off"></label>
       </div>
+      <label class="interruptor"><input type="checkbox" name="aCaja"> Guardar en mi caja</label>
     </fieldset>
     <div class="fila2">
       <label>Técnica<select name="tecnica"><option value="">Elegir…</option>${TECNICAS.map(t => `<option>${t}</option>`).join('')}</select></label>
       <label>Profundidad (m)<input type="text" name="prof" inputmode="decimal" autocomplete="off" placeholder="Ej. 3,5"></label>
     </div>
     <label>Equipo<input name="equipo" maxlength="80" autocomplete="off" placeholder="Caña, carrete, línea"></label>
+    ${chipsEquipo()}
     <label>Tu comentario<textarea name="nota" rows="3" maxlength="300" placeholder="Cuenta cómo fue: picó al cambio de marea, cardumen cerca…"></textarea><small class="ayuda">Es lo único que se muestra, junto a tu nombre, cuando compartes la foto.</small></label>
     <p class="nota">Al guardar, Pique agrega sola las condiciones de esa hora: puntaje, marea, viento, olas, presión, temperatura y luna.</p>
     <p class="error-form" id="f-error" role="alert"></p>
@@ -1945,8 +2052,9 @@ async function guardarCaptura(form) {
     lugar, modo: v.modo || S.modo, cm: sin ? null : num(v.cm), kg: sin ? null : num(v.kg), devuelto: !sin && !!v.devuelto,
     carnada: { tipo: v.ctipo, cual: (v.ccual || '').trim(), color: (v.ccolor || '').trim(), peso: num(v.cpeso) },
     tecnica: v.tecnica || '', equipo: (v.equipo || '').trim(), prof: num(v.prof), nota: (v.nota || '').trim(),
-    fotos: sin ? [] : F.fotos.slice(0, 3), cond: null
+    fotos: sin ? [] : F.fotos.slice(0, 3), fotoDe: sin ? '' : (v.fotoDe || '').trim(), cond: null
   };
+  if (v.aCaja && rec.carnada.cual) agregarACaja({ k: v.ctipo === 'artificial' ? 'senuelo' : 'carnada', cual: rec.carnada.cual, color: rec.carnada.color, peso: rec.carnada.peso || null });
   rec.avisos = sin ? [] : revisarNorma({ especie, cantidad: rec.cantidad, cm: rec.cm, devuelto: rec.devuelto, t, zona: lugar.zona }).filter(a => a.nivel !== 'ok');
   F.guardando = true; $('#f-guardar').textContent = 'Guardando…';
   try { await dbGuardar(rec); }
@@ -2004,19 +2112,36 @@ function chipsCond(c) {
 }
 function estadisticas(lista) {
   const caps = lista.filter(r => !r.sin);
-  if (caps.length < 3) return '';
-  const cuenta = (arr) => { const m = {}; arr.forEach(k => { if (k) m[k] = (m[k] || 0) + 1; }); return Object.entries(m).sort((a, b) => b[1] - a[1]); };
-  const esp = cuenta(caps.flatMap(r => Array(r.cantidad || 1).fill(r.especie))).slice(0, 5);
-  const carn = cuenta(caps.map(r => r.carnada && r.carnada.cual ? r.carnada.cual.toLowerCase() : null)).slice(0, 3);
-  const horas = Array(24).fill(0); caps.forEach(r => horas[new Date(r.t).getHours()]++);
-  const maxH = Math.max(...horas), maxE = esp.length ? esp[0][1] : 1;
-  const mareaSube = caps.filter(r => r.cond && r.cond.sube === true).length, mareaBaja = caps.filter(r => r.cond && r.cond.sube === false).length;
-  return `<div class="panel"><h3>Lo que te ha funcionado</h3>
+  if (!caps.length) return '';
+  const peso = r => r.cantidad || 1;
+  const cuenta = (pares) => { const m = {}; pares.forEach(([k, n]) => { if (k) m[k] = (m[k] || 0) + n; }); return Object.entries(m).sort((a, b) => b[1] - a[1]); };
+  const nPeces = caps.reduce((s, r) => s + peso(r), 0), salidas = lista.length, conPez = caps.length;
+  const esp = cuenta(caps.map(r => [r.especie, peso(r)])).slice(0, 5);
+  const carn = cuenta(caps.map(r => [r.carnada && r.carnada.cual ? textoCarnada(r.carnada).toLowerCase() : null, peso(r)])).slice(0, 5);
+  const lugares = cuenta(caps.map(r => [r.lugar.nombre, peso(r)])).slice(0, 3);
+  const horas = Array(24).fill(0); caps.forEach(r => horas[new Date(r.t).getHours()] += peso(r));
+  const conC = caps.filter(r => r.cond && !r.cond.sinDatos);
+  const marea = cuenta(conC.filter(r => r.cond.sube != null).map(r => [r.cond.sube ? 'Subiendo' : 'Bajando', peso(r)]));
+  const luna = cuenta(conC.filter(r => r.cond.fase != null).map(r => [nombreFase(r.cond.fase), peso(r)]));
+  const idx = conC.filter(r => r.cond.pts != null), prom = idx.length ? Math.round(idx.reduce((s, r) => s + r.cond.pts, 0) / idx.length) : null;
+  const maxH = Math.max(...horas), maxE = esp.length ? esp[0][1] : 1, maxC = carn.length ? carn[0][1] : 1;
+  // Patrón: lo que más se repite, solo si se repite al menos dos veces
+  const top = arr => arr.length && arr[0][1] >= 2 && (arr.length < 2 || arr[0][1] > arr[1][1]) ? arr[0][0] : null;
+  const bloques = []; for (let h = 0; h < 24; h += 3) bloques.push([`${pad(h)}:00 y ${pad(h + 3 === 24 ? 0 : h + 3)}:00`, horas.slice(h, h + 3).reduce((a, b) => a + b, 0)]);
+  bloques.sort((a, b) => b[1] - a[1]);
+  const piezas = [top(carn) ? `con <b>${escH(mayus(top(carn)))}</b>` : '', top(marea) ? `con la marea <b>${top(marea).toLowerCase()}</b>` : '', bloques[0][1] >= 2 && bloques[0][1] > (bloques[1] || [0, 0])[1] ? `entre las <b>${bloques[0][0]}</b>` : '', top(luna) ? `con <b>${/^luna/i.test(top(luna)) ? top(luna).toLowerCase() : 'luna ' + top(luna).toLowerCase()}</b>` : ''].filter(Boolean);
+  const fila = (n, c, max) => `<div class="st-fila"><span>${escH(n)}</span><i style="width:${Math.max(8, c / max * 100)}%"></i><b>${c}</b></div>`;
+  return `<div class="panel" id="p-stats"><h3>Mis estadísticas</h3>
+    <div class="st-resumen"><div><b>${nPeces}</b><span>${nPeces === 1 ? 'pez' : 'peces'}</span></div><div><b>${esp.length}</b><span>${esp.length === 1 ? 'especie' : 'especies'}</span></div><div><b>${salidas ? Math.round(conPez / salidas * 100) : 0}%</b><span>salidas con pique</span></div><div><b>${prom != null ? prom : '–'}</b><span>índice al picar</span></div></div>
+    ${piezas.length ? `<div class="st-patron">Lo que más se repite en tus capturas: ${piezas.join(', ')}.<small>${conPez < 5 ? 'Con pocas capturas es una pista, no una regla. Mientras más registres, más certero.' : 'Úsalo para elegir cuándo salir y qué llevar.'}</small></div>` : ''}
     <div class="stats">
-      <div><p class="st-tit">Especies</p>${esp.map(([n, c]) => `<div class="st-fila"><span>${n}</span><i style="width:${Math.max(8, c / maxE * 100)}%"></i><b>${c}</b></div>`).join('')}</div>
-      <div><p class="st-tit">Horas de captura</p><div class="st-horas" aria-label="Capturas por hora">${horas.map((c, h) => `<i title="${pad(h)}:00, ${c}" style="height:${maxH ? Math.max(c ? 12 : 3, c / maxH * 100) : 3}%;${c ? '' : 'opacity:.35'}"></i>`).join('')}</div><div class="st-ejes"><span>0</span><span>6</span><span>12</span><span>18</span><span>23</span></div></div>
-      <div><p class="st-tit">Carnadas y señuelos</p>${carn.length ? carn.map(([n, c]) => `<div class="st-fila"><span>${mayus(n)}</span><b>${c}</b></div>`).join('') : '<p class="nota">Anota la carnada para ver cuál rinde más.</p>'}
-        ${mareaSube + mareaBaja ? `<p class="st-tit" style="margin-top:10px">Marea</p><div class="st-fila"><span>Subiendo</span><b>${mareaSube}</b></div><div class="st-fila"><span>Bajando</span><b>${mareaBaja}</b></div>` : ''}</div>
+      <div><p class="st-tit">Especies</p>${esp.map(([n, c]) => fila(n, c, maxE)).join('')}
+        ${lugares.length ? `<p class="st-tit" style="margin-top:10px">Lugares</p>${lugares.map(([n, c]) => fila(n, c, lugares[0][1])).join('')}` : ''}</div>
+      <div><p class="st-tit">Horas de captura</p><div class="st-horas" aria-label="Peces por hora">${horas.map((c, h) => `<i title="${pad(h)}:00, ${c}" style="height:${maxH ? Math.max(c ? 12 : 3, c / maxH * 100) : 3}%;${c ? '' : 'opacity:.35'}"></i>`).join('')}</div><div class="st-ejes"><span>0</span><span>6</span><span>12</span><span>18</span><span>23</span></div>
+        ${marea.length ? `<p class="st-tit" style="margin-top:12px">Marea</p>${marea.map(([n, c]) => fila(n, c, marea[0][1])).join('')}` : ''}
+        ${luna.length ? `<p class="st-tit" style="margin-top:10px">Luna</p>${luna.slice(0, 4).map(([n, c]) => fila(n, c, luna[0][1])).join('')}` : ''}</div>
+      <div><p class="st-tit">Carnadas y señuelos</p>${carn.length ? carn.map(([n, c]) => fila(mayus(n), c, maxC)).join('') : '<p class="nota">Anota la carnada o el señuelo para ver cuál rinde más.</p>'}
+        ${idx.length ? `<p class="st-tit" style="margin-top:10px">Índice Pique al picar</p>${[['Alto (70 o más)', idx.filter(r => r.cond.pts >= 70).length], ['Medio (40 a 69)', idx.filter(r => r.cond.pts >= 40 && r.cond.pts < 70).length], ['Bajo (menos de 40)', idx.filter(r => r.cond.pts < 40).length]].filter(x => x[1]).map(([n, c]) => fila(n, c, idx.length)).join('')}` : ''}</div>
     </div></div>`;
 }
 function tarjetaPasarDatos(todas) {
@@ -2045,6 +2170,7 @@ function renderDiario() {
     ${D.ultimosAvisos ? `<div class="panel"><h3>Ojo con la normativa: ${D.ultimosAvisos.esp}</h3>${htmlAvisos(D.ultimosAvisos.avisos)}<p class="nota">Según ${NORMA_FUENTE}.</p></div>` : ''}
     ${!todas.length && !D.error ? `<div class="panel vacio"><p><b>Todavía no hay capturas.</b></p><p>Cuando saques un pez, tócale una foto y regístralo aquí. Pique guarda la hora, el lugar en el mapa, la carnada y las condiciones del mar en ese momento.</p></div>` : ''}
     ${estadisticas(todas)}
+    ${todas.length || miCaja().length ? panelCaja() : ''}
     ${todas.length > 1 ? `<div class="filtros"><label>Especie<select data-filtro="esp"><option value="">Todas</option>${especies.map(e => `<option ${e === D.filtroEsp ? 'selected' : ''}>${e}</option>`).join('')}</select></label>
       <label>Lugar<select data-filtro="lugar"><option value="">Todos</option>${lugares.map(e => `<option ${e === D.filtroLugar ? 'selected' : ''}>${e}</option>`).join('')}</select></label></div>` : ''}
     <ul class="capturas">${lista.map(r => `<li><button type="button" data-ver-cap="${r.id}">
@@ -2053,7 +2179,7 @@ function renderDiario() {
         <small>${mayus(fmtFH.format(new Date(r.t)))}</small>
         <small>${r.lugar.nombre}, ${r.modo}${textoCarnada(r.carnada) ? `, ${textoCarnada(r.carnada)}` : ''}</small>
         <span class="chips">${chipsCond(r.cond)}</span></span></button></li>`).join('')}</ul>
-    ${tarjetaPasarDatos(todas) ? '' : todas.length ? `<div class="panel respaldo"><h3>Respaldo</h3><p class="nota" style="margin:0 0 10px">Tu diario, tus puntos y senderos se guardan solo en este teléfono. Si borras la app o los datos del navegador, se pierden. Haz un respaldo de vez en cuando y guárdalo en Archivos, Drive o tu correo.</p>
+    ${tarjetaPasarDatos(todas) ? '' : todas.length ? `<div class="panel respaldo"><h3>Respaldo</h3><p class="nota" style="margin:0 0 10px">Tu diario, tu caja, tus puntos, lugares útiles y senderos se guardan solo en este teléfono. Si borras la app o los datos del navegador, se pierden. Haz un respaldo de vez en cuando y guárdalo en Archivos, Drive o tu correo.</p>
       <div class="cal-btns" style="margin:0"><button type="button" class="btn" data-d="exportar">Guardar mis datos</button><label class="btn"><input type="file" accept="application/json,.json" class="sr" id="d-importar">Traer mis datos</label></div><p class="nota" id="d-msg"></p></div>`
       : `<p class="nota">¿Tienes un respaldo? <label class="enlace"><input type="file" accept="application/json,.json" class="sr" id="d-importar">Importarlo</label></p><p class="nota" id="d-msg"></p>`}
     ${tarjetaPasarDatos(todas) && todas.length ? `<p class="nota">¿Ya tienes un respaldo? <label class="enlace"><input type="file" accept="application/json,.json" class="sr" id="d-importar">Importarlo</label></p>` : ''}`;
@@ -2078,7 +2204,7 @@ function abrirDetalle(id) {
     !r.sin ? ['Cantidad', r.cantidad] : null, r.cm ? ['Medida', `${dec1(r.cm)} cm`] : null, r.kg ? ['Peso', `${String(r.kg).replace('.', ',')} kg`] : null,
     !r.sin ? ['Devolución', r.devuelto ? 'Sí, devuelto al agua' : 'No'] : null,
     r.carnada && r.carnada.cual ? [r.carnada.tipo === 'artificial' ? 'Señuelo' : 'Carnada', textoCarnada(r.carnada)] : null,
-    r.tecnica ? ['Técnica', r.tecnica] : null, r.equipo ? ['Equipo', r.equipo] : null, r.prof ? ['Profundidad', `${dec1(r.prof)} m`] : null, r.nota ? ['Comentario', r.nota] : null
+    r.tecnica ? ['Técnica', r.tecnica] : null, r.equipo ? ['Equipo', r.equipo] : null, r.prof ? ['Profundidad', `${dec1(r.prof)} m`] : null, r.nota ? ['Comentario', escH(r.nota)] : null, r.fotoDe ? ['Foto de', escH(r.fotoDe)] : null
   ].filter(Boolean);
   abrirHoja(`<div class="sos-cab"><h2 id="hoja-tit" style="color:var(--texto)">${r.sin ? 'Salida sin captura' : r.especie}${r.cantidad > 1 ? ` ×${r.cantidad}` : ''}</h2><button type="button" class="sos-cerrar" data-h="cerrar">Cerrar</button></div>
     ${r.fotos && r.fotos.length ? `<div class="galeria">${r.fotos.map((_, i) => `<img src="${urlFoto(r, i)}" alt="${r.especie}, foto ${i + 1}">`).join('')}</div>` : ''}
@@ -2093,9 +2219,11 @@ function abrirDetalle(id) {
       <button type="button" class="btn" data-h="borrar" data-id="${r.id}">Eliminar</button>
     </div>
     ${!r.sin ? `<div class="compartir-op"><label>Tu nombre al compartir<input id="h-nombre" maxlength="30" autocomplete="name" value="${(store.get('pescador', '') || '').replace(/"/g, '&quot;')}" placeholder="Ej. Nicolás"></label>
-      <p class="nota" style="margin:4px 0 0">La imagen compartida muestra solo la foto, la especie, tu nombre y tu comentario${r.nota ? '' : ' (esta captura no tiene comentario)'}. No incluye el lugar, la carnada ni las condiciones.</p></div>` : ''}
+      <label class="lugar-op">Lugar en la imagen<select id="h-lugar">${[['nada', 'No mostrar el lugar'], ['zona', `Solo la playa o zona (${escH(zonaPublica(r))})`], ['exacto', 'Nombre del punto y coordenadas']].map(([v, t]) => `<option value="${v}" ${store.get('compLugar', 'nada') === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+      <p class="nota" style="margin:4px 0 0">La imagen muestra la foto, la especie, tu nombre y tu comentario${r.nota ? '' : ' (esta captura no tiene comentario)'}${r.fotoDe ? `, y el crédito "Foto: ${escH(r.fotoDe)}"` : ''}. El lugar solo aparece si lo eliges. Nunca incluye la carnada ni las condiciones.</p></div>` : ''}
     <div id="h-confirmar"></div>`);
 }
+const zonaPublica = r => { const c = masCercano(r.lugar); return c.l.corto || c.l.nombre; };
 async function compartirCaptura(id) {
   const r = D.lista.find(x => x.id === id); if (!r) return;
   const nombre = (store.get('pescador', '') || '').trim();
@@ -2111,13 +2239,23 @@ async function compartirCaptura(id) {
   g.fillStyle = '#2FD3A6'; g.font = '800 62px Archivo, sans-serif';
   g.fillText(`${r.especie}${r.cantidad > 1 ? ' ×' + r.cantidad : ''}`, 56, y);
   if (nombre) { y += 50; g.fillStyle = '#E7EFF4'; g.font = '600 36px Archivo, sans-serif'; g.fillText(`Pescado por ${nombre}`, 56, y); }
+  const modoLugar = store.get('compLugar', 'nada');
+  if (modoLugar !== 'nada') {
+    const txt = modoLugar === 'zona' ? `En ${zonaPublica(r)}` : `${r.lugar.nombre}, ${dms(r.lugar.lat, 'N', 'S')} ${dms(r.lugar.lng, 'E', 'O')}`;
+    y += 44; g.fillStyle = '#8DA3B3'; g.font = '500 30px Archivo, sans-serif'; g.fillText(txt, 56, y);
+  }
   if (r.nota) {
     g.fillStyle = '#C9D6DE'; g.font = 'italic 400 32px Archivo, sans-serif';
     const palabras = `“${r.nota}”`.split(/\s+/), lineas = []; let ln = '';
     for (const p of palabras) { const prueba = ln ? ln + ' ' + p : p; if (g.measureText(prueba).width > W - 112 && ln) { lineas.push(ln); ln = p; } else ln = prueba; }
     if (ln) lineas.push(ln);
-    const max = nombre ? 3 : 4;
+    const max = (nombre ? 3 : 4) - (modoLugar !== 'nada' ? 1 : 0);
     lineas.slice(0, max).forEach((t, k) => { y += 44; g.fillText(k === max - 1 && lineas.length > max ? t.replace(/\s*\S*$/, '…”') : t, 56, y); });
+  }
+  if (r.fotoDe && r.fotos && r.fotos[0]) {
+    g.font = '600 26px Archivo, sans-serif'; g.textAlign = 'right'; g.fillStyle = 'rgba(0,0,0,.45)';
+    const tw = g.measureText(`Foto: ${r.fotoDe}`).width; g.fillRect(W - 40 - tw - 20, FH - 58, tw + 40, 42);
+    g.fillStyle = '#FFFFFF'; g.fillText(`Foto: ${r.fotoDe}`, W - 40, FH - 28); g.textAlign = 'left';
   }
   g.fillStyle = '#5D7686'; g.font = '600 26px Archivo, sans-serif'; g.textAlign = 'right'; g.fillText('Pique', W - 56, Hc - 36); g.textAlign = 'left';
   const blob = await new Promise(ok => cv.toBlob(ok, 'image/jpeg', .9));
@@ -2131,7 +2269,7 @@ const blobA64 = b => new Promise(ok => { const fr = new FileReader(); fr.onload 
 async function exportarDiario() {
   const msg = $('#d-msg'); if (msg) msg.textContent = 'Preparando respaldo…';
   const recs = await Promise.all(D.lista.map(async r => ({ ...r, fotos: await Promise.all((r.fotos || []).map(blobA64)) })));
-  const json = JSON.stringify({ app: 'Pique', tipo: 'diario', version: 2, exportado: new Date().toISOString(), puntos: misPuntos(), senderos: misSenderos(), licencia: licencia(), pescador: store.get('pescador', ''), capturas: recs });
+  const json = JSON.stringify({ app: 'Pique', tipo: 'diario', version: 2, exportado: new Date().toISOString(), puntos: misPuntos(), senderos: misSenderos(), utiles: misUtiles(), caja: miCaja(), licencia: licencia(), pescador: store.get('pescador', ''), capturas: recs });
   const blob = new Blob([json], { type: 'application/json' }), nombre = `pique-respaldo-${hoyClave}.json`;
   const file = new File([blob], nombre, { type: 'application/json' });
   try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'Respaldo de Pique' }); if (msg) msg.textContent = 'Respaldo listo. Si lo guardaste en Archivos, ya puedes traerlo a la app instalada.'; return; } } catch (e) { if (e && e.name === 'AbortError') { if (msg) msg.textContent = ''; return; } }
@@ -2149,10 +2287,13 @@ async function importarDiario(file) {
     let np = 0, ns = 0;
     if (Array.isArray(data.puntos)) { const ya = new Set(misPuntos().map(p => p.id)); const nuevos = data.puntos.filter(p => p.id && !ya.has(p.id)); np = nuevos.length; store.set('misPuntos', [...misPuntos(), ...nuevos]); llenarSelector(); }
     if (Array.isArray(data.senderos)) { const ya = new Set(misSenderos().map(x => x.id)); const nuevos = data.senderos.filter(x => x.id && !ya.has(x.id)); ns = nuevos.length; store.set('senderos', [...misSenderos(), ...nuevos]); if (typeof dibujarSenderos === 'function') try { dibujarSenderos(); } catch (e) {} }
+    let nu = 0, nk = 0;
+    if (Array.isArray(data.utiles)) { const ya = new Set(misUtiles().map(x => x.id)); const nuevos = data.utiles.filter(x => x.id && !ya.has(x.id)); nu = nuevos.length; store.set('utiles', [...misUtiles(), ...nuevos]); try { dibujarUtiles(); } catch (e) {} }
+    if (Array.isArray(data.caja)) data.caja.forEach(x => { if (x && x.cual && agregarACaja({ k: x.k, cual: x.cual, color: x.color || '', peso: x.peso || null })) nk++; });
     const lic = data.licencia && data.licencia.vence && !licencia(); if (lic) store.set('licencia', data.licencia);
     if (data.pescador && !store.get('pescador', '')) store.set('pescador', data.pescador);
     await cargarDiario(); renderDiario();
-    const partes = [`${n} ${n === 1 ? 'registro' : 'registros'} del diario`]; if (np) partes.push(`${np} ${np === 1 ? 'punto' : 'puntos'}`); if (ns) partes.push(`${ns} ${ns === 1 ? 'sendero' : 'senderos'}`); if (lic) partes.push('tu licencia');
+    const partes = [`${n} ${n === 1 ? 'registro' : 'registros'} del diario`]; if (np) partes.push(`${np} ${np === 1 ? 'punto' : 'puntos'}`); if (ns) partes.push(`${ns} ${ns === 1 ? 'sendero' : 'senderos'}`); if (nu) partes.push(`${nu} ${nu === 1 ? 'lugar útil' : 'lugares útiles'}`); if (nk) partes.push(`${nk} ${nk === 1 ? 'cosa' : 'cosas'} de tu caja`); if (lic) partes.push('tu licencia');
     const m2 = $('#d-msg'); if (m2) m2.textContent = `Listo: se trajeron ${partes.join(', ')}.`;
     if (lic) { const li = $('#licencia'); if (li) li.innerHTML = panelLicencia(); renderAvisoLicencia(); }
   } catch (e) { if (msg) msg.textContent = 'Ese archivo no es un respaldo del diario de Pique.'; }
@@ -2395,8 +2536,12 @@ function init() {
   $('#grilla').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b) return; S.sel = b.dataset.k; location.hash = '#hoy'; render(); });
   $('#zonas').addEventListener('click', e => { const b = e.target.closest('[data-zona]'); if (!b) return; S.zonaMapa = b.dataset.zona; store.set('zonaMapa', S.zonaMapa); renderMapa(); cargarMulti(S.zonaMapa).then(() => { if (S.vista === 'mapa') renderMapa(); }); });
   $('#spots').addEventListener('click', e => { const q = e.target.closest('[data-quitar]'); if (q) { quitarPunto(q.dataset.quitar); return; } const b = e.target.closest('[data-lugar]'); if (b) elegirLugar(b.dataset.lugar, true); });
-  $('#punto').addEventListener('click', e => { const b = e.target.closest('[data-pt]'); if (!b) return; if (b.dataset.pt === 'cerrar') { puntoVista = null; if (marcaTemp) { marcaTemp.remove(); marcaTemp = null; } renderPunto(); } if (b.dataset.pt === 'ver') verPunto(); if (b.dataset.pt === 'guardar') { puntoVista.guardando = true; renderPunto(); } });
-  $('#punto').addEventListener('submit', e => { e.preventDefault(); guardarPunto($('#pt-nombre').value.trim()); });
+  $('#punto').addEventListener('click', e => { const b = e.target.closest('[data-pt]'); if (!b) return; if (b.dataset.pt === 'cerrar') { puntoVista = null; if (marcaTemp) { marcaTemp.remove(); marcaTemp = null; } renderPunto(); } if (b.dataset.pt === 'ver') verPunto(); if (b.dataset.pt === 'guardar') { puntoVista.guardando = true; renderPunto(); } if (b.dataset.pt === 'util') { puntoVista.util = true; renderPunto(); } });
+  $('#punto').addEventListener('submit', e => { e.preventDefault(); if (e.target.id === 'f-util') guardarUtil(e.target); else guardarPunto($('#pt-nombre').value.trim()); });
+  $('#utiles').addEventListener('click', e => {
+    const q = e.target.closest('[data-quitar-util]'); if (q) { store.set('utiles', misUtiles().filter(u => u.id !== q.dataset.quitarUtil)); dibujarUtiles(); return; }
+    const v = e.target.closest('[data-ver-util]'); if (v) { const u = misUtiles().find(x => x.id === v.dataset.verUtil); if (u && mapa) { mapa.setView([u.lat, u.lng], 16); $('#mapa').scrollIntoView({ block: 'center' }); } }
+  });
   window.addEventListener('hashchange', ruta);
   // Diario del pescador
   const vd = $('#v-diario');
@@ -2405,6 +2550,7 @@ function init() {
     if (k === 'nueva') abrirFormulario();
     if (k === 'exportar') exportarDiario();
     if (k === 'lic-cal') icsLicencia();
+    if (k === 'caja-quitar') { store.set('caja', miCaja().filter(x => x.id !== b.dataset.id)); renderDiario(); }
   });
   document.addEventListener('click', e => { const v = e.target.closest('[data-ver-cap]'); if (v) abrirDetalle(v.dataset.verCap); });
   vd.addEventListener('change', e => {
@@ -2413,6 +2559,14 @@ function init() {
     if (e.target.id === 'd-importar' && e.target.files[0]) importarDiario(e.target.files[0]);
   });
   vd.addEventListener('submit', e => {
+    if (e.target.id === 'f-caja') {
+      e.preventDefault(); const v = Object.fromEntries(new FormData(e.target).entries());
+      const cual = (v.cual || '').trim(); if (!cual) return;
+      const pesoN = parseInt(String(v.peso || '').replace(/\D/g, ''), 10);
+      const ok = agregarACaja({ k: v.k, cual, color: v.k === 'equipo' ? '' : (v.color || '').trim(), peso: v.k === 'equipo' || !isFinite(pesoN) ? null : pesoN });
+      renderDiario(); const m = $('#caja-msg'); if (m) m.textContent = ok ? `Agregado: ${cual}.` : 'Eso ya estaba en tu caja.';
+      return;
+    }
     if (e.target.id !== 'f-lic') return; e.preventDefault();
     const v = Object.fromEntries(new FormData(e.target).entries());
     if (!v.vence) { $('#lic-msg').textContent = 'Indica la fecha de vencimiento.'; return; }
@@ -2422,11 +2576,13 @@ function init() {
   });
   const hoja = $('#hoja');
   hoja.addEventListener('click', async e => {
+    const cj = e.target.closest('[data-caja]'); if (cj) { usarDeCaja(cj.dataset.caja); return; }
+    const ce = e.target.closest('[data-caja-eq]'); if (ce) { const x = miCaja().find(i => i.id === ce.dataset.cajaEq); const f = $('#f-cap'); if (x && f) f.equipo.value = x.cual; return; }
     const b = e.target.closest('[data-h]'); const q = e.target.closest('[data-quitar-foto]');
     if (q) { F.fotos.splice(+q.dataset.quitarFoto, 1); renderPrevFotos(); return; }
     if (!b) return; const k = b.dataset.h, id = b.dataset.id;
     if (k === 'cerrar') cerrarHoja();
-    if (k === 'compartir') { const n = $('#h-nombre'); if (n) store.set('pescador', n.value.trim()); compartirCaptura(id); }
+    if (k === 'compartir') { const n = $('#h-nombre'); if (n) store.set('pescador', n.value.trim()); const lg = $('#h-lugar'); if (lg) store.set('compLugar', lg.value); compartirCaptura(id); }
     if (k === 'mapa') { const r = D.lista.find(x => x.id === id); cerrarHoja(); if (r) { S.zonaMapa = r.lugar.zona || S.zonaMapa; location.hash = '#mapa'; setTimeout(() => { if (mapa) { mapa.setView([r.lugar.lat, r.lugar.lng], 14); } }, 400); } }
     if (k === 'borrar') $('#h-confirmar').innerHTML = `<div class="peligro" style="align-items:center">${ICONO_ALERTA}<span style="flex:1">¿Eliminar este registro y sus fotos? No se puede deshacer.</span><button type="button" class="btn rojo" data-h="borrar-si" data-id="${id}">Eliminar</button><button type="button" class="btn" data-h="borrar-no">No</button></div>`;
     if (k === 'borrar-no') $('#h-confirmar').innerHTML = '';
