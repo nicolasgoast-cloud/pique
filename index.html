@@ -578,6 +578,7 @@ html[data-tema="claro"] .subtabs button[aria-pressed="true"]{color:#fff}
 .reco-img{flex:0 0 96px;width:96px;height:96px;border-radius:14px;object-fit:cover;background:var(--panel-2);display:grid;place-items:center;color:var(--texto)}
 .reco-img.ico svg{width:72px;height:72px}
 .reco-acc{display:flex;gap:14px;margin-top:4px}
+.ced-btns{display:grid;gap:8px}
 .caja-lista .quitar.reco{color:var(--acento);font-weight:600}
 .arco{transition:stroke-dashoffset 1s cubic-bezier(.2,.7,.2,1)}
 @media (prefers-reduced-motion:reduce){.arco{transition:none}}
@@ -1769,7 +1770,7 @@ function pito() {
 }
 
 /* ---------- Diario del pescador ---------- */
-const VERSION = '14.2, diciembre 2026';
+const VERSION = '14.3, diciembre 2026';
 const DB = { p: null };
 function abrirDB() {
   if (DB.p) return DB.p;
@@ -1847,7 +1848,7 @@ function agregarACaja(it) {
 function panelCaja() {
   const c = miCaja();
   const grupo = k => c.filter(x => x.k === k);
-  const fila = x => { const n = pecesConItem(x); return `<li>${miniItem(x)}<span>${escH(textoItem(x))}<small>${TIPO_CAJA[x.k]}${n ? `, ${n} ${n === 1 ? 'pez' : 'peces'}` : ''}</small></span><button type="button" class="quitar reco" data-d="caja-reco" data-id="${x.id}" aria-label="Recomendar ${escH(x.cual)}">Recomendar</button><button type="button" class="quitar" data-d="caja-quitar" data-id="${x.id}" aria-label="Quitar ${escH(x.cual)}">Quitar</button></li>`; };
+  const fila = x => { const n = pecesConItem(x); return `<li>${miniItem(x)}<span>${escH(textoItem(x))}<small>${TIPO_CAJA[x.k]}${n ? `, ${n} ${n === 1 ? 'pez' : 'peces'}` : ''}</small></span><button type="button" class="quitar" data-d="caja-editar" data-id="${x.id}" aria-label="Editar ${escH(x.cual)}">Editar</button><button type="button" class="quitar reco" data-d="caja-reco" data-id="${x.id}" aria-label="Recomendar ${escH(x.cual)}">Recomendar</button></li>`; };
   return `<div class="panel" id="p-caja"><h3>Mi caja</h3>
     <p class="nota" style="margin:0 0 10px">Guarda tus señuelos, carnadas y equipos. Al registrar una captura los eliges con un toque, y aquí ves cuántos peces sacaste con cada uno.</p>
     ${c.length ? `<ul class="caja-lista">${['senuelo', 'carnada', 'cana', 'carrete', 'linea', 'leader', 'equipo'].flatMap(grupo).map(fila).join('')}</ul>` : ''}
@@ -2261,6 +2262,48 @@ function tipoIcono(it) {
 const miniItem = it => it.foto ? `<img class="mini" src="${it.foto}" alt="">` : `<span class="mini ico">${ICO_SEN[tipoIcono(it)]}</span>`;
 const itemDeCarnada = c => c && c.cual ? miCaja().find(x => (x.k === 'senuelo' || x.k === 'carnada') && minus(x.cual) === minus(c.cual) && (!x.color || minus(x.color) === minus(c.color)) && (!x.peso || +x.peso === +c.peso)) : null;
 
+/* ---------- Editar algo de Mi caja ---------- */
+function abrirEditarCaja(id) {
+  const it = miCaja().find(x => x.id === id); if (!it) return;
+  F.cajaFoto = undefined; F.cajaEd = id;
+  const esCeb = it.k === 'senuelo' || it.k === 'carnada';
+  abrirHoja(`<div class="sos-cab"><h2 id="hoja-tit" style="color:var(--texto)">Editar</h2><button type="button" class="sos-cerrar" data-h="cerrar">Cancelar</button></div>
+    <form id="f-caja-ed" class="form-cap" novalidate>
+      <div class="reco-cab" id="ced-foto">${it.foto ? `<img class="reco-img" src="${it.foto}" alt="">` : `<span class="reco-img ico">${ICO_SEN[tipoIcono(it)]}</span>`}<div class="ced-btns">
+        <label class="btn"><input type="file" accept="image/*" class="sr" id="ced-file">📷 ${it.foto ? 'Cambiar foto' : 'Agregar foto'}</label>
+        ${it.foto ? '<button type="button" class="btn" data-h="ced-sinfoto">Quitar foto</button>' : ''}</div></div>
+      <label>Tipo<select name="k">${Object.entries(TIPO_CAJA).filter(([k]) => k !== 'equipo' || it.k === 'equipo').map(([k, t]) => `<option value="${k}" ${k === it.k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+      <label>Nombre<input name="cual" maxlength="40" required autocomplete="off" value="${escH(it.cual)}"></label>
+      <div class="fila2"><label>Color<input name="color" maxlength="25" autocomplete="off" value="${escH(it.color || '')}" ${esCeb ? '' : 'placeholder="(solo señuelos)"'}></label>
+      <label>Peso (g)<input name="peso" inputmode="numeric" maxlength="4" autocomplete="off" value="${it.peso || ''}"></label></div>
+      <small class="ayuda">Si cambias el nombre, el color o el peso, también se corrigen tus capturas hechas con él.</small>
+      <p class="error-form" id="ced-error" role="alert"></p>
+      <button type="submit" class="btn prim grande">Guardar cambios</button>
+      <button type="button" class="btn" data-h="ced-borrar" style="margin-top:6px">Quitar de mi caja</button>
+    </form>`);
+}
+async function guardarEditarCaja(form) {
+  const c = miCaja(), i = c.findIndex(x => x.id === F.cajaEd); if (i < 0) return;
+  const viejo = c[i], v = Object.fromEntries(new FormData(form).entries());
+  const cual = (v.cual || '').trim(); if (!cual) { $('#ced-error').textContent = 'Escribe un nombre.'; return; }
+  const esCeb = v.k === 'senuelo' || v.k === 'carnada', pesoN = parseInt(String(v.peso || '').replace(/\D/g, ''), 10);
+  const nuevo = { ...viejo, k: v.k, cual, color: esCeb ? (v.color || '').trim() : '', peso: esCeb && isFinite(pesoN) ? pesoN : null };
+  if (F.cajaFoto !== undefined) nuevo.foto = F.cajaFoto;
+  // Corregir capturas hechas con el ítem antiguo
+  let n = 0;
+  if (minus(viejo.cual) !== minus(nuevo.cual) || minus(viejo.color) !== minus(nuevo.color) || (+viejo.peso || 0) !== (+nuevo.peso || 0)) {
+    for (const r of D.lista.filter(r => !r.sin)) {
+      let cambia = false;
+      if ((viejo.k === 'senuelo' || viejo.k === 'carnada') && r.carnada && minus(r.carnada.cual) === minus(viejo.cual) && (!viejo.color || minus(r.carnada.color) === minus(viejo.color)) && (!viejo.peso || +r.carnada.peso === +viejo.peso)) {
+        r.carnada = { ...r.carnada, cual: nuevo.cual, color: nuevo.color || r.carnada.color, peso: nuevo.peso || r.carnada.peso }; cambia = true;
+      } else if (['cana', 'carrete', 'linea', 'leader'].includes(viejo.k) && minus(r[viejo.k]) === minus(viejo.cual)) { r[viejo.k] = nuevo.cual; cambia = true; }
+      if (cambia) { try { await dbGuardar(r); n++; } catch (e) {} }
+    }
+  }
+  c[i] = nuevo; store.set('caja', c);
+  cerrarHoja(); await cargarDiario(); D.sub = 'caja'; renderDiario();
+  S.estado = `Guardado.${n ? ` Se corrigieron ${n} ${n === 1 ? 'captura' : 'capturas'} hechas con él.` : ''}`; S.aviso = false; $('#estado').textContent = S.estado;
+}
 /* ---------- Recomendar un señuelo o equipo ---------- */
 const misRecos = () => store.get('recos', []);
 function usoDeItem(it) {
@@ -3075,6 +3118,7 @@ function init() {
     if (k === 'caja-quitar') { store.set('caja', miCaja().filter(x => x.id !== b.dataset.id)); renderDiario(); }
     if (k === 'limpieza') abrirLimpieza();
     if (k === 'caja-reco') abrirRecomendar(b.dataset.id);
+    if (k === 'caja-editar') abrirEditarCaja(b.dataset.id);
     if (k === 'reco-quitar') { store.set('recos', misRecos().filter(r => r.id !== b.dataset.id)); renderDiario(); }
     if (k === 'reco-caja') { const r = misRecos().find(x => x.id === b.dataset.id); if (r) { const ok = agregarACaja({ k: r.item.k || 'senuelo', cual: r.item.cual, color: r.item.color || '', peso: r.item.peso || null, foto: r.item.foto || null }); S.estado = ok ? `"${r.item.cual}" quedó en tu caja.` : 'Ya lo tenías en tu caja.'; S.aviso = false; $('#estado').textContent = S.estado; } }
     if (k === 'limp-quitar') { dbL.borrar(b.dataset.id).then(cargarDiario).then(renderDiario); }
@@ -3121,6 +3165,8 @@ function init() {
     if (k === 'editar') { const r = D.lista.find(x => x.id === id); if (r) abrirFormulario(r); }
     if (k === 'enviar-si') enviarAmigo(b.dataset.ids.split(','));
     if (k === 'reco-img') recoImagen(b.dataset.id);
+    if (k === 'ced-sinfoto') { F.cajaFoto = null; const it = miCaja().find(x => x.id === F.cajaEd); const f = $('#ced-foto .reco-img'); if (f && it) f.outerHTML = `<span class="reco-img ico">${ICO_SEN[tipoIcono(it)]}</span>`; b.remove(); }
+    if (k === 'ced-borrar') { store.set('caja', miCaja().filter(x => x.id !== F.cajaEd)); cerrarHoja(); D.sub = 'caja'; renderDiario(); }
     if (k === 'reco-env') recoEnviar(b.dataset.id);
     if (k === 'compartir') { const n = $('#h-nombre'); if (n) store.set('pescador', n.value.trim()); const lg = $('#h-lugar'); if (lg) store.set('compLugar', lg.value); compartirCaptura(id); }
     if (k === 'mapa') { const r = D.lista.find(x => x.id === id); cerrarHoja(); if (r) { S.zonaMapa = r.lugar.zona || S.zonaMapa; location.hash = '#mapa'; setTimeout(() => { if (mapa) { mapa.setView([r.lugar.lat, r.lugar.lng], 14); } }, 400); } }
@@ -3137,6 +3183,7 @@ function init() {
     if (e.target.id === 'f-esp') $('#f-otra-l').hidden = e.target.value !== '__otra';
     if (e.target.id === 'f-sin') { hoja.querySelectorAll('.con-captura').forEach(x => { x.hidden = e.target.checked; }); const g = $('#f-guia-dev'); if (g) g.hidden = e.target.checked || !$('#f-dev').checked; }
     if (e.target.id === 'f-dev') { const g = $('#f-guia-dev'); if (g) g.hidden = !e.target.checked; }
+    if (e.target.id === 'ced-file' && e.target.files[0]) { try { F.cajaFoto = await blobA64(await comprimir(e.target.files[0], 640, .75)); const f = $('#ced-foto .reco-img'); if (f) f.outerHTML = `<img class="reco-img" src="${F.cajaFoto}" alt="">`; const bt = $('#ced-foto .ced-btns'); if (bt) bt.innerHTML = '<label class="btn"><input type="file" accept="image/*" class="sr" id="ced-file">📷 Cambiar foto</label><button type="button" class="btn" data-h="ced-sinfoto">Quitar foto</button>'; } catch (err) {} }
     if (e.target.id === 'fl-foto' && e.target.files[0]) { try { F.fotoL = await comprimir(e.target.files[0]); $('#fl-prev').innerHTML = `<div class="fp"><img src="${URL.createObjectURL(F.fotoL)}" alt="Foto de la limpieza"></div>`; } catch (err) {} }
     if (e.target.name === 'ctipo') {
       const art = e.target.value === 'artificial';
@@ -3144,7 +3191,7 @@ function init() {
       hoja.querySelector('.solo-senuelo').hidden = !art;
     }
   });
-  hoja.addEventListener('submit', e => { if (e.target.id === 'f-cap') { e.preventDefault(); guardarCaptura(e.target); } if (e.target.id === 'f-limp') { e.preventDefault(); guardarLimpieza(e.target); } });
+  hoja.addEventListener('submit', e => { if (e.target.id === 'f-cap') { e.preventDefault(); guardarCaptura(e.target); } if (e.target.id === 'f-limp') { e.preventDefault(); guardarLimpieza(e.target); } if (e.target.id === 'f-caja-ed') { e.preventDefault(); guardarEditarCaja(e.target); } });
   hoja.addEventListener('input', e => { if (e.target.closest('#f-cap')) renderAvisoNormaForm(); });
   hoja.addEventListener('change', e => { if (e.target.closest('#f-cap')) setTimeout(renderAvisoNormaForm, 0); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#hoja').hidden) cerrarHoja(); });
