@@ -22,8 +22,10 @@
   --panel-2:#1A2E3C;
   --linea:#243B4B;
   --texto:#E7EFF4;
-  --suave:#8DA3B3;
-  --tenue:#5D7686;
+  --suave:#9DB2C1;
+  --tenue:#6F8899;
+  --cab-bg:rgba(12,24,34,.92);
+  --tabs-bg:rgba(12,24,34,.96);
   --acento:#2FD3A6;
   --ambar:#F2B33D;
   --alerta:#E5533D;
@@ -33,6 +35,7 @@
   color-scheme:dark;
 }
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%;background:var(--fondo)}
 body{margin:0;background:var(--fondo);color:var(--texto);font:15px/1.45 var(--f);font-variant-numeric:tabular-nums;
   padding-bottom:calc(66px + var(--safe-b));-webkit-font-smoothing:antialiased}
@@ -42,7 +45,7 @@ button,select{font:inherit;color:inherit}
 .sr{position:absolute;left:-9999px}
 
 /* Cabecera */
-.cab{position:sticky;top:0;z-index:20;background:rgba(12,24,34,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+.cab{position:sticky;top:0;z-index:20;background:var(--cab-bg);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
   padding-top:var(--safe-t);border-bottom:1px solid var(--linea)}
 .cab-fila{display:flex;align-items:center;gap:10px;padding:10px 0 8px}
 .logo{display:flex;align-items:center;gap:7px;font-weight:800;font-stretch:85%;font-size:21px;letter-spacing:.2px;margin:0}
@@ -401,7 +404,7 @@ button,select{font:inherit;color:inherit}
 .sen-norma{color:var(--tenue)!important;font-size:12px!important}
 
 /* Barra inferior */
-.tabs{position:fixed;left:0;right:0;bottom:0;background:rgba(12,24,34,.96);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--linea);
+.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--tabs-bg);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--linea);
   display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:var(--safe-b);z-index:30}
 .tabs a{color:var(--tenue);text-decoration:none;text-align:center;padding:8px 0 9px;font-weight:600;font-size:10.5px;display:flex;flex-direction:column;align-items:center;gap:3px}
 .tabs a svg{width:22px;height:22px}
@@ -427,7 +430,7 @@ button,select{font:inherit;color:inherit}
 .inst-fila{display:flex;justify-content:center;margin-top:6px}
 
 /* Guía de nudos */
-.guia-seg{margin:12px 0;grid-template-columns:repeat(2,1fr)!important}
+.guia-seg{margin:12px 0;grid-template-columns:repeat(4,1fr)!important}
 .nd svg{display:block;width:100%;height:auto;background:#0E1D28;border-radius:10px}
 .nd .me{fill:none;stroke:#8DA3B3;stroke-width:3.5;stroke-linecap:round}
 .nd .cuerpo{fill:#1A2E3C;stroke:#8DA3B3;stroke-width:2}
@@ -482,6 +485,93 @@ button,select{font:inherit;color:inherit}
 .pt-util{display:grid;gap:8px;margin-top:10px}
 .pt-util select,.pt-util input{width:100%}
 .lugar-op{margin-top:8px}
+
+/* ---------- v14: modo playa (claro) ---------- */
+html[data-tema="claro"]{--fondo:#F2F6F8;--panel:#FFFFFF;--panel-2:#E6EEF2;--linea:#CCD9E0;--texto:#0B1A24;--suave:#3E5565;--tenue:#5A7282;--acento:#0B8A6A;--ambar:#A86A08;--alerta:#C2412D;--cab-bg:rgba(242,246,248,.94);--tabs-bg:rgba(255,255,255,.97);color-scheme:light}
+html[data-tema="claro"] .btn.prim{color:#fff}
+html[data-tema="claro"] .marea svg,html[data-tema="claro"] #p-reloj svg{background:#10202B;border-radius:12px}
+html[data-tema="claro"] .panel{box-shadow:0 1px 2px rgba(11,26,36,.06)}
+html[data-tema="claro"] .inst-alerta,html[data-tema="claro"] .visitante{color:#7A4D00}
+html[data-tema="claro"] .sos-cab h2{color:#B3321F}
+html[data-tema="claro"] .leaflet-control-attribution{background:rgba(255,255,255,.85)!important}
+.tema-btn{margin-left:auto;width:36px;height:36px;flex:0 0 36px;border-radius:50%;border:1px solid var(--linea);background:var(--panel-2);color:var(--texto);display:grid;place-items:center;cursor:pointer;padding:0}
+.tema-btn svg{width:18px;height:18px}
+.lugar{margin-left:0}
+/* Botones más grandes, para manos mojadas */
+.btn{min-height:44px}
+.seg button{padding:9px 0}
+.tabs a{font-size:11px}
+/* Hoy de un vistazo */
+.hoy-res{display:flex;align-items:center;gap:14px;background:var(--panel);border:1px solid var(--linea);border-radius:18px;padding:14px 16px;margin:4px 0 12px}
+.hoy-res .num{font-size:44px;font-weight:800;font-stretch:85%;line-height:1;min-width:64px;text-align:center}
+.hoy-res .txt{flex:1;min-width:0}
+.hoy-res .txt b{display:block;font-size:20px;font-weight:800;font-stretch:90%;line-height:1.15}
+.hoy-res .txt span{display:block;color:var(--suave);font-size:14px;margin-top:3px}
+.hoy-res .btn{flex:0 0 auto}
+@media (max-width:480px){.hoy-res{flex-wrap:wrap}.hoy-res .btn{width:100%}}
+/* Consejos */
+.consejo{display:flex;gap:12px;align-items:flex-start;background:rgba(47,211,166,.08);border:1px solid rgba(47,211,166,.35);border-radius:14px;padding:12px 14px;margin:0 0 12px}
+.consejo>svg{flex:0 0 24px;width:24px;height:24px;color:var(--acento);margin-top:2px}
+.consejo p{margin:0;font-size:14.5px}
+.consejo-acc{display:flex;gap:16px;margin-top:6px;flex-wrap:wrap}
+.enlace-nudo.tenue{color:var(--tenue)}
+.guia-dev{background:rgba(47,211,166,.1);border-radius:10px;padding:9px 11px;font-size:14px}
+/* Diario por secciones */
+.subtabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 0 12px;padding-bottom:2px}
+.subtabs::-webkit-scrollbar{display:none}
+.subtabs button{flex:0 0 auto;border:1px solid var(--linea);background:var(--panel);color:var(--suave);border-radius:999px;padding:9px 14px;font-weight:600;font-size:14px;cursor:pointer;min-height:40px}
+.subtabs button[aria-pressed="true"]{background:var(--acento);border-color:var(--acento);color:#0B1620}
+html[data-tema="claro"] .subtabs button[aria-pressed="true"]{color:#fff}
+.mas-det{border:1px solid var(--linea);border-radius:12px;padding:0 12px}
+.mas-det summary{cursor:pointer;padding:12px 0;font-weight:600;color:var(--suave);list-style-position:inside}
+.mas-det[open] summary{border-bottom:1px solid var(--linea);margin-bottom:12px}
+.mas-det>.form-cap{padding-bottom:12px}
+.chk-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chk-grid .interruptor{font-size:14px!important}
+.mini{flex:0 0 44px;width:44px;height:44px;border-radius:10px;object-fit:cover;background:var(--panel);display:grid;place-items:center;color:var(--texto)}
+.mini.ico svg{width:34px;height:34px}
+.chip-caja{display:inline-flex;align-items:center;gap:6px}
+.chip-caja .mini{width:26px;height:26px;flex-basis:26px;border-radius:6px}
+.chip-caja .mini.ico svg{width:22px;height:22px}
+/* Aporte y logros */
+.logros{display:flex;flex-wrap:wrap;gap:6px}
+.logro{font-size:12.5px;border:1px dashed var(--linea);color:var(--tenue);border-radius:999px;padding:4px 10px}
+.logro.si{border-style:solid;border-color:var(--acento);color:var(--acento);font-weight:600}
+/* Amigos */
+.amigo{margin:0 0 14px}
+.amigo-cab{display:flex;align-items:center;gap:10px;margin:0 0 8px}
+.amigo-cab b{font-size:16px}
+.amigo-cab span{color:var(--suave);font-size:13px;flex:1}
+.amigo-cab .quitar{border:0;background:none;color:var(--tenue);font:inherit;cursor:pointer}
+.cap-amigo{display:flex;gap:12px;background:var(--panel);border:1px solid var(--linea);border-radius:14px;padding:10px}
+.cap-amigo img,.cap-amigo .sin-foto{flex:0 0 84px;width:84px;height:84px;border-radius:10px;object-fit:cover;background:var(--panel-2);display:grid;place-items:center}
+.nota-amigo{font-style:italic;color:var(--texto)!important}
+/* Armados */
+.armado{background:var(--panel);border:1px solid var(--linea);border-radius:16px;padding:14px;margin:0 0 12px}
+.armado h3{margin:0;font-size:17px}
+.cadena{list-style:none;padding:0;margin:12px 0;display:grid;gap:0}
+.eslabon{border:1px solid var(--linea);background:var(--panel-2);border-radius:10px;padding:8px 12px}
+.eslabon b{display:block;font-size:14.5px}
+.eslabon small{display:block;color:var(--suave);font-size:13px}
+.eslabon-nudo{margin-left:22px;border-left:2px dashed var(--acento);padding:7px 0 7px 14px;font-size:13.5px;color:var(--suave)}
+.eslabon-nudo span{font-weight:600}
+/* Cuidar */
+.cuidar-cab{display:flex;gap:14px;align-items:center;margin:4px 0 10px}
+.cuidar-cab>svg{flex:0 0 44px;width:44px;height:44px;color:var(--acento)}
+.cuidar-cab h2{margin:0;font-size:24px;font-weight:800;font-stretch:85%}
+.cuidar-cab p{margin:2px 0 0;color:var(--suave);font-size:14px}
+.compromisos{margin:0 0 14px;padding-left:22px;display:grid;gap:6px;font-size:15px}
+.contactos{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+/* Bienvenida */
+.bienv{max-width:480px;margin:10px auto 0;text-align:left}
+.bienv-logo{width:56px;height:56px;border-radius:16px;background:rgba(47,211,166,.12);display:grid;place-items:center;color:var(--acento)}
+.bienv-logo svg{width:32px;height:32px}
+.bienv h2{font-size:30px;font-weight:800;font-stretch:85%;margin:12px 0 6px}
+.bienv-nombre{display:grid;gap:6px;font-size:14px;color:var(--suave);margin-top:6px}
+.bienv-nombre input{background:var(--panel-2);border:1px solid var(--linea);border-radius:10px;padding:11px 12px;color:var(--texto);font:inherit;font-size:16px}
+/* Foto pendiente */
+.foto-pend{display:grid;place-items:center;text-align:center;aspect-ratio:16/9;background:var(--panel-2);border:1px dashed var(--linea);border-radius:12px;color:var(--suave);font-size:13.5px;padding:14px;margin:0 0 10px}
+.foto-pend b{display:block;color:var(--texto);font-size:14.5px}
 .arco{transition:stroke-dashoffset 1s cubic-bezier(.2,.7,.2,1)}
 @media (prefers-reduced-motion:reduce){.arco{transition:none}}
 </style>
@@ -490,7 +580,8 @@ button,select{font:inherit;color:inherit}
 <header class="cab">
   <div class="wrap">
     <div class="cab-fila">
-      <h1 class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M17 3v15a6 6 0 1 1-12 0" fill="none" stroke="#E7EFF4" stroke-width="3" stroke-linecap="round"/><path d="M5 18l-2.5 3.5" stroke="#E7EFF4" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="9" r="5" fill="#2FD3A6"/></svg>Pique</h1>
+      <h1 class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M17 3v15a6 6 0 1 1-12 0" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M5 18l-2.5 3.5" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="9" r="5" fill="#2FD3A6"/></svg>Pique</h1>
+      <button type="button" class="tema-btn" id="tema-btn" aria-label="Cambiar tema"></button>
       <button type="button" class="sos-btn" id="sos-abrir" aria-label="Emergencia: números de rescate y tu ubicación">SOS</button>
       <label class="lugar"><span class="sr">Lugar de pesca</span>
         <svg class="pin" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 15s5-4.6 5-8.5A5 5 0 0 0 3 6.5C3 10.4 8 15 8 15z" fill="currentColor"/><circle cx="8" cy="6.5" r="1.8" fill="#0C1822"/></svg>
@@ -511,6 +602,8 @@ button,select{font:inherit;color:inherit}
   <div id="aviso-inst"></div>
 
   <section class="vista activa" id="v-hoy" aria-label="Pronóstico del día">
+    <div id="hoy-res"></div>
+    <div id="hoy-consejo"></div>
     <div class="dias" id="dias" role="group" aria-label="Elegir día"></div>
     <div class="grid-hoy">
       <div class="panel" id="p-puntaje"></div>
@@ -552,13 +645,16 @@ button,select{font:inherit;color:inherit}
   </section>
 
   <section class="vista" id="v-especies" aria-label="Guía: especies y nudos">
-    <div class="seg guia-seg" role="group" aria-label="Guía" id="guia-seg"><button type="button" data-guia="especies" aria-pressed="true">Especies</button><button type="button" data-guia="nudos" aria-pressed="false">Nudos</button></div>
+    <div class="seg guia-seg" role="group" aria-label="Guía" id="guia-seg"><button type="button" data-guia="especies" aria-pressed="true">Especies</button><button type="button" data-guia="nudos" aria-pressed="false">Nudos</button><button type="button" data-guia="armados" aria-pressed="false">Armados</button><button type="button" data-guia="cuidar" aria-pressed="false">Cuidar</button></div>
     <div id="g-especies">
     <p class="esp-intro" id="esp-intro"></p>
     <div class="fichas" id="fichas"></div>
-    <p class="aviso-legal">Antes de salir, revisa vedas y tallas mínimas en Sernapesca, y el estado del puerto con la Capitanía de Puerto. Si el puerto está cerrado, no se pesca desde roca ni en bote. Las temporadas son orientativas. Normativa según Subpesca, Res. Ex. N° 443 (17-02-2025) y resumen de Sernapesca 2024-2025: tope de 10 ejemplares por jornada sumando las especies reguladas; una vez alcanzado el límite, todo lo demás se devuelve al mar. Esta información no reemplaza la norma oficial. Fotos de Wikimedia Commons e iNaturalist bajo licencias Creative Commons, con su autor en cada imagen.</p>
+    <p class="nota" style="margin:0 0 10px">¿Tienes fotos de las especies sin foto? Regístralas en tu diario y envíalas al grupo: las sumamos con tu crédito.</p>
+    <p class="aviso-legal">Antes de salir, revisa vedas y tallas mínimas en Sernapesca, y el estado del puerto con la Capitanía de Puerto. Si el puerto está cerrado, no se pesca desde roca ni en bote. Las temporadas son orientativas. Normativa según Subpesca, Res. Ex. N° 443 (17-02-2025) y resumen de Sernapesca 2024-2025: tope de 10 ejemplares por jornada sumando las especies reguladas; una vez alcanzado el límite, todo lo demás se devuelve al mar. Esta información no reemplaza la norma oficial. Fotos propias del grupo y de Wikimedia Commons bajo licencias Creative Commons que permiten su uso, con su autor en cada imagen.</p>
     </div>
     <div id="g-nudos" hidden></div>
+    <div id="g-armados" hidden></div>
+    <div id="g-cuidar" hidden></div>
   </section>
 </main>
 
@@ -678,7 +774,7 @@ const ESPECIES = [
 ];
 
 /* Fotos con licencia libre (Wikimedia Commons e iNaturalist), con su crédito */
-const FOTOS = {"Pez aguja":{"src":"img/aguja-pichidangui.jpg","autor":"Nicolás","lic":"foto propia","url":"","fuente":"capturado en Pichidangui, diciembre 2026"},"Bonito":{"src":"img/bonito-pichidangui.jpg","autor":"Nicolás","lic":"foto propia","url":"","fuente":"capturado en Pichidangui, diciembre 2026"},"Corvina": {"src": "https://upload.wikimedia.org/wikipedia/commons/d/df/Corvina.jpg", "autor": "ProzaCL", "lic": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Corvina.jpg", "fuente": "Wikimedia Commons"}, "Lenguado": {"src": "https://upload.wikimedia.org/wikipedia/commons/d/d5/Fine_flounder.jpg", "autor": "Daniel Ore Villalba", "lic": "CC BY 3.0", "url": "https://commons.wikimedia.org/wiki/File:Fine_flounder.jpg", "fuente": "Wikimedia Commons"}, "Pejerrey de mar": {"src": "https://inaturalist-open-data.s3.amazonaws.com/photos/6038312/medium.jpg", "autor": "gaston-fernandez", "lic": "CC BY-NC", "url": "https://www.inaturalist.org/taxa/107358", "fuente": "iNaturalist"}, "Róbalo": {"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4c/Eleginops_maclovinus_6830057.jpg/960px-Eleginops_maclovinus_6830057.jpg", "autor": "Leonel Roget", "lic": "CC BY 4.0", "url": "https://commons.wikimedia.org/wiki/File:Eleginops_maclovinus_6830057.jpg", "fuente": "Wikimedia Commons"}, "Rollizo": {"src": "https://inaturalist-open-data.s3.amazonaws.com/photos/9909464/medium.jpg", "autor": "Paula González Valderrama", "lic": "CC BY-NC", "url": "https://www.inaturalist.org/taxa/559300", "fuente": "iNaturalist"}, "Vieja": {"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e0/Vieja_o_Mulata_%28Graus_Nigra%29.JPG/960px-Vieja_o_Mulata_%28Graus_Nigra%29.JPG", "autor": "Lawenai", "lic": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Vieja_o_Mulata_(Graus_Nigra).JPG", "fuente": "Wikimedia Commons"}, "Cabrilla": {"src": "https://inaturalist-open-data.s3.amazonaws.com/photos/92507838/medium.jpeg", "autor": "Daniel", "lic": "CC BY-NC", "url": "https://www.inaturalist.org/taxa/108549", "fuente": "iNaturalist"}, "Jerguilla": {"src": "https://upload.wikimedia.org/wikipedia/commons/b/bf/Aplodactylus_punctatus.jpg", "autor": "Kyle Michael McDaniel", "lic": "CC BY 3.0", "url": "https://commons.wikimedia.org/wiki/File:Aplodactylus_punctatus.jpg", "fuente": "Wikimedia Commons"}, "Blanquillo": {"src": "https://inaturalist-open-data.s3.amazonaws.com/photos/56675247/medium.jpg", "autor": "Leonardo Mondaca Lara", "lic": "CC BY-NC", "url": "https://www.inaturalist.org/taxa/619293", "fuente": "iNaturalist"}, "Jurel": {"src": "https://inaturalist-open-data.s3.amazonaws.com/photos/96852807/medium.jpeg", "autor": "ulrich zanabria", "lic": "CC BY-NC", "url": "https://www.inaturalist.org/taxa/114273", "fuente": "iNaturalist"}, "Sierra": {"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/22/Thyrsites_atun%2C_Barracouta_or_snake_Mackerel.jpg/960px-Thyrsites_atun%2C_Barracouta_or_snake_Mackerel.jpg", "autor": "Brian Gratwicke", "lic": "CC BY 2.0", "url": "https://commons.wikimedia.org/wiki/File:Thyrsites_atun,_Barracouta_or_snake_Mackerel.jpg", "fuente": "Wikimedia Commons"}, "Congrio": {"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0d/Genypterus_chilensis.jpg/960px-Genypterus_chilensis.jpg", "autor": "Javier Rubilar", "lic": "CC BY-SA 2.0", "url": "https://commons.wikimedia.org/wiki/File:Genypterus_chilensis.jpg", "fuente": "Wikimedia Commons"}};
+const FOTOS = {"Pez aguja":{"src":"img/aguja-pichidangui.jpg","autor":"Nicolás","lic":"foto propia","url":"","fuente":"capturado en Pichidangui, diciembre 2026"},"Bonito":{"src":"img/bonito-pichidangui.jpg","autor":"Nicolás","lic":"foto propia","url":"","fuente":"capturado en Pichidangui, diciembre 2026"},"Corvina": {"src": "https://upload.wikimedia.org/wikipedia/commons/d/df/Corvina.jpg", "autor": "ProzaCL", "lic": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Corvina.jpg", "fuente": "Wikimedia Commons"}, "Lenguado": {"src": "https://upload.wikimedia.org/wikipedia/commons/d/d5/Fine_flounder.jpg", "autor": "Daniel Ore Villalba", "lic": "CC BY 3.0", "url": "https://commons.wikimedia.org/wiki/File:Fine_flounder.jpg", "fuente": "Wikimedia Commons"}, "Róbalo": {"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4c/Eleginops_maclovinus_6830057.jpg/960px-Eleginops_maclovinus_6830057.jpg", "autor": "Leonel Roget", "lic": "CC BY 4.0", "url": "https://commons.wikimedia.org/wiki/File:Eleginops_maclovinus_6830057.jpg", "fuente": "Wikimedia Commons"}, "Vieja": {"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e0/Vieja_o_Mulata_%28Graus_Nigra%29.JPG/960px-Vieja_o_Mulata_%28Graus_Nigra%29.JPG", "autor": "Lawenai", "lic": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Vieja_o_Mulata_(Graus_Nigra).JPG", "fuente": "Wikimedia Commons"}, "Jerguilla": {"src": "https://upload.wikimedia.org/wikipedia/commons/b/bf/Aplodactylus_punctatus.jpg", "autor": "Kyle Michael McDaniel", "lic": "CC BY 3.0", "url": "https://commons.wikimedia.org/wiki/File:Aplodactylus_punctatus.jpg", "fuente": "Wikimedia Commons"}, "Sierra": {"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/22/Thyrsites_atun%2C_Barracouta_or_snake_Mackerel.jpg/960px-Thyrsites_atun%2C_Barracouta_or_snake_Mackerel.jpg", "autor": "Brian Gratwicke", "lic": "CC BY 2.0", "url": "https://commons.wikimedia.org/wiki/File:Thyrsites_atun,_Barracouta_or_snake_Mackerel.jpg", "fuente": "Wikimedia Commons"}, "Congrio": {"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0d/Genypterus_chilensis.jpg/960px-Genypterus_chilensis.jpg", "autor": "Javier Rubilar", "lic": "CC BY-SA 2.0", "url": "https://commons.wikimedia.org/wiki/File:Genypterus_chilensis.jpg", "fuente": "Wikimedia Commons"}};
 
 /* ---------- Escalas de color ---------- */
 const ESC_VIENTO = [[0,'#3D6DB5'],[8,'#2C9AB7'],[15,'#2FB77A'],[22,'#8CC63F'],[30,'#E2C33B'],[40,'#E8892F'],[50,'#D9442E'],[65,'#A42A73']];
@@ -970,6 +1066,14 @@ function renderPuntaje(d) {
   requestAnimationFrame(() => requestAnimationFrame(() => { const a = $('#p-puntaje .arco'); if (a) a.style.strokeDashoffset = a.dataset.off; }));
 }
 
+function renderHoyRes(d) {
+  const el = $('#hoy-res'); if (!el) return;
+  const l = lugarActual(), c = color(ESC_PTS, d.pts), hoy = S.sel === hoyClave;
+  const cuando = hoy ? 'Hoy' : mayus(fmtLargo.format(d.fecha));
+  const txt = d.peligro ? 'No salgas: condiciones peligrosas' : `${veredicto(d.pts)} para pescar`;
+  el.innerHTML = `<div class="hoy-res"><span class="num" style="color:${c}">${d.pts}</span><div class="txt"><b>${cuando}: ${txt}</b><span>${escH(l.corto || l.nombre)}, desde ${MODOS[S.modo].nombre}${d.ventanas.length && !d.peligro ? `. Mejor horario ${d.ventanas.map(textoVentana).join(' y ')}` : ''}</span></div><button type="button" class="btn prim" data-hoy="registrar">+ Registrar captura</button></div>`;
+  const hc = $('#hoy-consejo'); if (hc) hc.innerHTML = consejoDelDia();
+}
 /* ---------- Render: marea ---------- */
 function renderMarea(d) {
   const W = 400, Hh = 190, base = Hh - 22, a = d.a, ctx = ctxActual(), x = t => (t - a.t0) / (24 * H) * W;
@@ -1244,7 +1348,7 @@ function guardarPunto(nombre) {
   llenarSelector(); renderPunto(); renderMapa();
   S.estado = `Guardado "${nuevo.nombre}" en Mis puntos.`; S.aviso = false; $('#estado').textContent = S.estado;
 }
-const TIPOS_UTIL = { rampa: ['Rampa para bote', '🛶'], caleta: ['Caleta', '⚓'], tienda: ['Tienda de pesca o carnada', '🎣'], estac: ['Estacionamiento', '🅿️'], acceso: ['Acceso o bajada', '🚶'], servicios: ['Baño o agua', '🚻'], otro: ['Otro', '📍'] };
+const TIPOS_UTIL = { rampa: ['Rampa para bote', '🛶'], caleta: ['Caleta', '⚓'], tienda: ['Tienda de pesca o carnada', '🎣'], estac: ['Estacionamiento', '🅿️'], acceso: ['Acceso o bajada', '🚶'], servicios: ['Baño o agua', '🚻'], basura: ['Basurero o reciclaje de línea', '🗑️'], otro: ['Otro', '📍'] };
 const misUtiles = () => store.get('utiles', []);
 function guardarUtil(f) {
   const { p } = puntoVista, tipo = TIPOS_UTIL[f.tipo.value] ? f.tipo.value : 'otro';
@@ -1320,7 +1424,7 @@ function renderEspecies() {
   const zona = lugarActual().zona || masCercano(lugarActual()).l.zona, nomZona = (ZONAS.find(z => z.id === zona) || {}).nombre || '';
   const mesAct = new Date().getMonth() + 1, lista = ESPECIES.filter(e => e.modos.includes(S.modo) && (!e.zonas || e.zonas.includes(zona)));
   $('#esp-intro').textContent = `${lista.length} especies que se pescan desde ${MODOS[S.modo].nombre} en la zona ${nomZona} (${lugarActual().nombre}). Cambia la modalidad o el lugar arriba para ver otras.`;
-  $('#fichas').innerHTML = lista.map(e => { const f = FOTOS[e.nombre]; return `<article class="ficha">${f ? `<figure><img src="${f.src}" alt="${e.nombre} (${e.cient})" loading="lazy" decoding="async"><figcaption>Foto: ${f.autor}, ${f.lic}, ${f.url ? `<a href="${f.url}" target="_blank" rel="noopener">${f.fuente}</a>` : f.fuente}</figcaption></figure>` : ''}<h3>${e.nombre}</h3><p class="cient">${e.cient}</p>
+  $('#fichas').innerHTML = lista.map(e => { const f = FOTOS[e.nombre]; return `<article class="ficha">${f ? `<figure><img src="${f.src}" alt="${e.nombre} (${e.cient})" loading="lazy" decoding="async"><figcaption>Foto: ${f.autor}, ${f.lic}, ${f.url ? `<a href="${f.url}" target="_blank" rel="noopener">${f.fuente}</a>` : f.fuente}</figcaption></figure>` : `<div class="foto-pend"><span><b>Foto pendiente</b>¿Sacaste un ${e.nombre.toLowerCase()}? Regístralo en tu diario y comparte la foto con el grupo.</span></div>`}<h3>${e.nombre}</h3><p class="cient">${e.cient}</p>
     ${e.visitante ? '<p class="visitante">Visitante de aguas cálidas: llega con El Niño y no es habitual en la zona. Si lo sacas, regístralo en el diario y súbelo a iNaturalist para que quede documentado.</p>' : ''}
     <dl><dt>Cuándo</dt><dd>${e.cuando}</dd><dt>Carnada</dt><dd>${e.carnada}</dd><dt>Cómo</dt><dd>${e.tecnica}</dd><dt>Norma</dt><dd>${textoNorma(e.nombre)}</dd>${NUDO_ESP[e.nombre] ? `<dt>Nudo</dt><dd>${NUDO_ESP[e.nombre].map(linkNudo).join(', ')}</dd>` : ''}</dl>
     ${enVeda(NORMAS[e.nombre], new Date(), zona) ? `<div class="norma rojo" style="margin-top:10px">${ICONO_ALERTA}<span>En veda hoy. Si la pescas, devuélvela al agua.</span></div>` : ''}
@@ -1658,24 +1762,27 @@ function pito() {
 }
 
 /* ---------- Diario del pescador ---------- */
-const VERSION = '13, diciembre 2026';
+const VERSION = '14, diciembre 2026';
 const DB = { p: null };
 function abrirDB() {
   if (DB.p) return DB.p;
   DB.p = new Promise((ok, mal) => {
     if (!('indexedDB' in window)) { mal(new Error('sin IndexedDB')); return; }
-    const r = indexedDB.open('pique', 1);
-    r.onupgradeneeded = () => { const db = r.result; if (!db.objectStoreNames.contains('capturas')) db.createObjectStore('capturas', { keyPath: 'id' }); };
+    const r = indexedDB.open('pique', 2);
+    r.onupgradeneeded = () => { const db = r.result;
+      if (!db.objectStoreNames.contains('capturas')) db.createObjectStore('capturas', { keyPath: 'id' });
+      if (!db.objectStoreNames.contains('limpiezas')) db.createObjectStore('limpiezas', { keyPath: 'id' });
+      if (!db.objectStoreNames.contains('amigos')) db.createObjectStore('amigos', { keyPath: 'key' }); };
     r.onsuccess = () => ok(r.result);
     r.onerror = () => mal(r.error);
   });
   DB.p.catch(() => { DB.p = null; });
   return DB.p;
 }
-async function dbOp(modo, fn) {
+async function dbOp(modo, fn, tienda = 'capturas') {
   const db = await abrirDB();
   return new Promise((ok, mal) => {
-    const tx = db.transaction('capturas', modo), st = tx.objectStore('capturas'), req = fn(st);
+    const tx = db.transaction(tienda, modo), st = tx.objectStore(tienda), req = fn(st);
     tx.oncomplete = () => ok(req && req.result);
     tx.onerror = () => mal(tx.error);
     tx.onabort = () => mal(tx.error);
@@ -1693,7 +1800,8 @@ function urlFoto(rec, i = 0) {
 }
 function soltarFotos(id) { for (const [k, u] of D.urls) if (k.startsWith(id + ':')) { URL.revokeObjectURL(u); D.urls.delete(k); } }
 async function cargarDiario() {
-  try { D.lista = (await dbTodas()).sort((a, b) => b.t - a.t); D.error = ''; }
+  try { D.lista = (await dbTodas()).sort((a, b) => b.t - a.t); D.error = '';
+    try { D.limpiezas = await dbL.todas(); D.amigos = await dbA.todas(); } catch (e) { D.limpiezas = []; D.amigos = []; } }
   catch (e) { D.lista = []; D.error = 'Este navegador no permite guardar el diario. Prueba abriendo Pique en Safari o Chrome, sin modo privado.'; }
 }
 function comprimir(file, max = 1400, q = .82) {
@@ -1716,11 +1824,11 @@ const CARNADAS = {
 };
 const escH = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const miCaja = () => store.get('caja', []);
-const TIPO_CAJA = { senuelo: 'Señuelo', carnada: 'Carnada', equipo: 'Equipo' };
+const TIPO_CAJA = { senuelo: 'Señuelo', carnada: 'Carnada', cana: 'Caña', carrete: 'Carrete', linea: 'Línea madre', leader: 'Leader', equipo: 'Otro equipo' };
 const textoItem = it => [it.cual, it.color, it.peso ? it.peso + ' g' : ''].filter(Boolean).join(', ');
 const minus = t => String(t || '').trim().toLowerCase();
 function pecesConItem(it) {
-  return D.lista.filter(r => !r.sin).filter(r => it.k === 'equipo' ? minus(r.equipo) === minus(it.cual)
+  return D.lista.filter(r => !r.sin).filter(r => ['cana', 'carrete', 'linea', 'leader'].includes(it.k) ? minus(r[it.k]) === minus(it.cual) : it.k === 'equipo' ? minus(r.equipo) === minus(it.cual) || minus(r.cana) === minus(it.cual)
     : r.carnada && minus(r.carnada.cual) === minus(it.cual) && (!it.color || minus(r.carnada.color) === minus(it.color)) && (!it.peso || +r.carnada.peso === +it.peso))
     .reduce((n, r) => n + (r.cantidad || 1), 0);
 }
@@ -1732,21 +1840,22 @@ function agregarACaja(it) {
 function panelCaja() {
   const c = miCaja();
   const grupo = k => c.filter(x => x.k === k);
-  const fila = x => { const n = pecesConItem(x); return `<li><span>${escH(textoItem(x))}<small>${TIPO_CAJA[x.k]}${n ? `, ${n} ${n === 1 ? 'pez' : 'peces'}` : ''}</small></span><button type="button" class="quitar" data-d="caja-quitar" data-id="${x.id}" aria-label="Quitar ${escH(x.cual)}">Quitar</button></li>`; };
+  const fila = x => { const n = pecesConItem(x); return `<li>${miniItem(x)}<span>${escH(textoItem(x))}<small>${TIPO_CAJA[x.k]}${n ? `, ${n} ${n === 1 ? 'pez' : 'peces'}` : ''}</small></span><button type="button" class="quitar" data-d="caja-quitar" data-id="${x.id}" aria-label="Quitar ${escH(x.cual)}">Quitar</button></li>`; };
   return `<div class="panel" id="p-caja"><h3>Mi caja</h3>
     <p class="nota" style="margin:0 0 10px">Guarda tus señuelos, carnadas y equipos. Al registrar una captura los eliges con un toque, y aquí ves cuántos peces sacaste con cada uno.</p>
-    ${c.length ? `<ul class="caja-lista">${[...grupo('senuelo'), ...grupo('carnada'), ...grupo('equipo')].map(fila).join('')}</ul>` : ''}
+    ${c.length ? `<ul class="caja-lista">${['senuelo', 'carnada', 'cana', 'carrete', 'linea', 'leader', 'equipo'].flatMap(grupo).map(fila).join('')}</ul>` : ''}
     <form id="f-caja" class="caja-form">
-      <label>Tipo<select name="k"><option value="senuelo">Señuelo</option><option value="carnada">Carnada</option><option value="equipo">Equipo</option></select></label>
+      <label>Tipo<select name="k">${Object.entries(TIPO_CAJA).filter(([k]) => k !== 'equipo').map(([k, t]) => `<option value="${k}">${t}</option>`).join('')}</select></label>
       <label>Nombre<input name="cual" maxlength="40" required autocomplete="off" placeholder="Ej. Jig metálico"></label>
       <label>Color<input name="color" maxlength="25" autocomplete="off" placeholder="Ej. azul"></label>
       <label>Peso (g)<input name="peso" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Ej. 50"></label>
+      <label class="btn ancho"><input type="file" accept="image/*" name="foto" class="sr" id="caja-foto">📷 Foto (opcional)</label>
       <button type="submit" class="btn ancho">Agregar a mi caja</button>
     </form><p class="nota" id="caja-msg"></p></div>`;
 }
 function chipsCaja() {
-  const c = miCaja().filter(x => x.k !== 'equipo');
-  return c.length ? `<p class="nota" style="margin:0 0 4px">De tu caja:</p><div class="caja-chips">${c.map(x => `<button type="button" class="chip-caja" data-caja="${x.id}">${escH(textoItem(x))}</button>`).join('')}</div>` : '';
+  const c = miCaja().filter(x => x.k === 'senuelo' || x.k === 'carnada');
+  return c.length ? `<p class="nota" style="margin:0 0 4px">De tu caja:</p><div class="caja-chips">${c.map(x => `<button type="button" class="chip-caja" data-caja="${x.id}">${miniItem(x)}${escH(textoItem(x))}</button>`).join('')}</div>` : '';
 }
 function chipsEquipo() {
   const c = miCaja().filter(x => x.k === 'equipo');
@@ -1837,7 +1946,17 @@ const NUDOS = [
       { t: 'Sujeta todo con dos dedos y envuelve con el trenzado las dos ramas de la U y a sí mismo, avanzando hacia la curva: 10 a 12 vueltas apretadas, sin montarlas.', s: NP('ln', 'M235,67 H84') + NP('pt', 'M84,67 C70,67 70,48 90,48') + NP('gp', 'M174,58 C182,62 182,74 174,78') + NP('ld', 'M5,55 H160 C182,55 182,80 160,80 H95') + NVUELTAS(90, 67, 19, 7, 9, 'pt', [[55, 'ld'], [67, 'ln'], [80, 'ld']]) + NP('pt', 'M153,48 C160,44 164,38 170,32') },
       { t: 'Pasa la punta del trenzado de vuelta por la U, saliendo por el mismo lado por donde entró.', s: NP('ln', 'M235,67 H84') + NP('pt', 'M84,67 C70,67 70,48 90,48') + NP('gp', 'M174,58 C182,62 182,74 174,78') + NP('ld', 'M5,55 H160 C182,55 182,80 160,80 H95') + NVUELTAS(90, 67, 19, 7, 9, 'pt', [[55, 'ld'], [67, 'ln'], [80, 'ld']]) + NP('pt', 'M153,48 C160,44 164,38 170,32') + NFL('M174,28 C192,40 186,62 166,68') },
       { t: 'Moja, empuja las vueltas hacia la curva y aprieta tirando de las cuatro puntas. Corta las dos puntas sobrantes.', s: NP('ld', 'M5,62 H110') + NP('ln', 'M160,62 H235') + NBLOQUE(108, 52, 54, 20, 'kn2') + NFL('M70,96 H20') + NFL('M170,96 H220') }],
-    ojo: ['No dejes que las vueltas se monten: el nudo pierde fuerza.', 'Si lanzas muy lejos con trenzado muy fino, el nudo FG pasa aún mejor por las pasadas, pero es difícil de aprender con dibujos: que alguien del grupo te lo muestre.'] },
+    ojo: ['No dejes que las vueltas se monten: el nudo pierde fuerza.', 'Si lanzas muy lejos con multifilamento fino, el nudo FG pasa aún mejor por las pasadas: míralo en Nudos.'] },
+  { id: 'fg', nombre: 'Nudo FG', corto: 'Multifilamento con leader',
+    para: 'El nudo más fino para unir multifilamento (PE) con un leader de fluorocarbono. Pasa muy bien por las pasadas al lanzar lejos. Es el que va entre el 8 hebras y el fluorocarbono.',
+    linea: 'Multifilamento a fluorocarbono o monofilamento.',
+    pasos: [
+      { t: 'Tensa el multifilamento: puedes sujetarlo con la caña o con los dientes. Cruza el leader por debajo, dejando unos 20 cm de punta.', s: NP('ln', 'M5,65 H235') + NP('ld', 'M60,118 L180,12') + NFL('M150,110 H210') },
+      { t: 'Cruza el multifilamento por encima y por debajo del leader, alternando, y aprieta cada pasada. Haz unas 20 pasadas (10 arriba y 10 abajo).', s: NP('ld', 'M5,65 H235') + NP('ln', 'M5,40 C30,40 40,50 50,53') + NVUELTAS(50, 65, 12, 12, 10, 'pt', [[65, 'ld']]) + NP('pt', 'M170,53 C180,48 190,44 200,40') },
+      { t: 'Sujeta las pasadas con los dedos y haz 2 medios nudos con la punta del multifilamento alrededor de las dos líneas, para que no se suelten.', s: NP('ld', 'M5,65 H235') + NBLOQUE(50, 55, 110, 20, 'kn2') + NP('pt', 'M160,58 C172,40 182,40 182,58 C182,76 170,76 168,66') + NP('pt', 'M175,58 C187,40 197,40 197,58 C197,76 185,76 183,66') },
+      { t: 'Moja el nudo y tira firme del leader y del multifilamento a la vez, para que las pasadas muerdan el leader. Corta la punta sobrante del leader.', s: NP('ld', 'M5,65 H50') + NBLOQUE(50, 55, 110, 20, 'kn2') + NP('ln', 'M160,65 H235') + NFL('M40,100 H10') + NFL('M170,100 H225') },
+      { t: 'Remata con 4 a 6 medios nudos del multifilamento sobre la línea, alternando el lado, y uno final de 3 vueltas. Corta el multifilamento sobrante.', s: NP('ld', 'M5,65 H50') + NBLOQUE(50, 55, 110, 20, 'kn2') + NBLOQUE(160, 57, 40, 16) + NP('ln', 'M200,65 H235') + NP('pt', 'M198,58 l6,-7') }],
+    ojo: ['Mientras más apretadas y parejas las pasadas, más resiste.', 'Cuesta al principio: practícalo en casa y pídele a alguien del grupo que te lo muestre.', 'Dibujos esquemáticos: los está validando el grupo.'] },
   { id: 'dropper', nombre: 'Lazo de dropper', corto: 'Bajos de fondo con 2 anzuelos',
     para: 'Hace un lazo que sale de lado en medio de la línea, para armar bajos de fondo con uno o dos anzuelos. Típico para corvina y pejerrey desde la playa.',
     linea: 'Monofilamento o fluorocarbono.',
@@ -1849,7 +1968,7 @@ const NUDOS = [
       { t: 'Para el anzuelo: pasa el lazo por el ojo del anzuelo y luego el anzuelo por dentro del lazo.', s: NP('ln', 'M5,30 H100') + NP('ln', 'M140,30 H235') + NBLOQUE(98, 21, 44, 18) + NP('ln', 'M113,39 C108,60 108,70 116,74 M127,39 C132,60 132,70 124,74') + '<g transform="translate(84,50) scale(.6)">' + ANZ_A + '</g>' + NP('ln', 'M116,74 C110,80 130,80 124,74') }],
     ojo: ['No hagas el lazo muy largo: se enreda con la línea al lanzar.', 'Para dos anzuelos, haz dos lazos separados unos 40 cm.'] }
 ];
-const NUDO_ESP = { 'Corvina': ['dropper', 'lazo'], 'Lenguado': ['lazo'], 'Pejerrey de mar': ['dropper'], 'Róbalo': ['clinch'], 'Rollizo': ['dropper', 'clinch'], 'Vieja': ['clinch'], 'Cabrilla': ['palomar'], 'Jerguilla': ['clinch'], 'Blanquillo': ['dropper'], 'Jurel': ['palomar'], 'Sierra': ['lazo'], 'Bonito': ['palomar'], 'Congrio': ['palomar'], 'Pez aguja': ['palomar'] };
+const NUDO_ESP = { 'Corvina': ['dropper', 'lazo'], 'Lenguado': ['lazo'], 'Pejerrey de mar': ['dropper'], 'Róbalo': ['clinch'], 'Rollizo': ['dropper', 'clinch'], 'Vieja': ['clinch'], 'Cabrilla': ['palomar'], 'Jerguilla': ['clinch'], 'Blanquillo': ['dropper'], 'Jurel': ['palomar'], 'Sierra': ['lazo'], 'Bonito': ['fg', 'palomar'], 'Congrio': ['palomar'], 'Pez aguja': ['fg', 'palomar'] };
 const nudoPorId = id => NUDOS.find(n => n.id === id);
 const linkNudo = id => { const n = nudoPorId(id); return n ? `<button type="button" class="enlace-nudo" data-nudo="${n.id}">${n.nombre}</button>` : ''; };
 function renderNudos() {
@@ -1875,6 +1994,266 @@ function abrirNudo(id) {
     <p class="nota">En los dibujos: <span style="color:#F2B33D">amarillo</span> es la punta que mueves, <span style="color:#2FD3A6">verde punteado</span> es hacia dónde va${n.pasos.some(p => p.s.includes('class="ld"')) ? ', <span style="color:#5AB0FF">azul</span> es la segunda línea' : ''}.</p>
     <div class="nudo-nav"><button type="button" class="btn" data-nudo="${ant.id}">‹ ${ant.nombre}</button><button type="button" class="btn" data-nudo="${sig.id}">${sig.nombre} ›</button></div>`);
 }
+/* ---------- v14: tema, conservación, amigos, armados ---------- */
+// Tema: auto (claro de día), claro u oscuro
+function temaEfectivo() { const t = store.get('tema', 'auto'); if (t !== 'auto') return t; const h = new Date().getHours(); return h >= 7 && h < 20 ? 'claro' : 'oscuro'; }
+function aplicarTema() {
+  const t = temaEfectivo(), modo = store.get('tema', 'auto');
+  document.documentElement.dataset.tema = t;
+  const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = t === 'claro' ? '#F2F6F8' : '#0C1822';
+  const b = $('#tema-btn'); if (b) { b.innerHTML = t === 'claro' ? ICO_SOL : ICO_LUNA; b.setAttribute('aria-label', `Tema: ${modo === 'auto' ? 'automático' : modo}. Tocar para cambiar`); b.title = modo === 'auto' ? 'Automático: claro de día, oscuro de noche' : modo === 'claro' ? 'Modo playa (claro)' : 'Oscuro'; }
+}
+const ICO_SOL = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>';
+const ICO_LUNA = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>';
+function cambiarTema() {
+  const orden = ['auto', 'claro', 'oscuro'], t = store.get('tema', 'auto');
+  const sig = orden[(orden.indexOf(t) + 1) % 3]; store.set('tema', sig); aplicarTema();
+  S.estado = sig === 'auto' ? 'Tema automático: claro de día, oscuro de noche.' : sig === 'claro' ? 'Modo playa: claro, para leer al sol.' : 'Tema oscuro.'; S.aviso = false; $('#estado').textContent = S.estado;
+}
+
+// Consejos de conservación y cuidado
+const CONSEJOS = [
+  { c: 'devolver', t: 'Si vas a devolver un pez, mójate las manos antes de tocarlo: así no le quitas la capa de mucosa que lo protege.' },
+  { c: 'devolver', t: 'Saca el anzuelo con el pez en el agua o en la orilla, con un alicate. Mientras menos tiempo fuera del agua, más probable que viva.' },
+  { c: 'devolver', t: 'No apretes las agallas ni lo cuelgues de la boca para la foto. Sostenlo de lado, con las dos manos.' },
+  { c: 'devolver', t: 'Aplasta la rebaba del anzuelo con el alicate: se saca en segundos y el pez sufre mucho menos.' },
+  { c: 'devolver', t: 'Con carnada, el anzuelo circular suele clavar en la comisura de la boca y no en la garganta. Facilita devolver.' },
+  { c: 'devolver', t: 'Cambia los anzuelos triples de tus señuelos por simples: pierdes muy pocos peces y los devuelves sin daño.' },
+  { c: 'devolver', t: 'Al soltarlo, sostenlo en el agua mirando hacia la corriente hasta que nade solo.' },
+  { c: 'lugar', t: 'Llévate tu basura y, si puedes, un poco de la que encuentres. La playa queda mejor de como la encontraste.' },
+  { c: 'lugar', t: 'Los restos de línea y anzuelos atrapan aves, lobos marinos y pingüinos. Guárdalos en un frasco y bótalos en casa.' },
+  { c: 'lugar', t: 'Las bolsas de carnada y los envoltorios se los lleva el viento al mar. Ciérralos y guárdalos en la mochila.' },
+  { c: 'fauna', t: 'Si ves un animal marino varado o herido, no lo toques ni lo devuelvas al mar. Llama a Sernapesca al 800 320 032.' },
+  { c: 'fauna', t: 'No alimentes a lobos marinos ni aves con restos de pescado: se acostumbran, se acercan a los anzuelos y salen heridos.' },
+  { c: 'fauna', t: 'Por la influenza aviar, no toques aves ni animales marinos muertos o enfermos. Avisa a Sernapesca al 800 320 032.' },
+  { c: 'normas', t: 'Si el pez está bajo la talla mínima o en veda, se devuelve siempre. Revisa la ficha de la especie en Guía.' },
+  { c: 'normas', t: 'Aunque la ley te permita llevarlo, si es chico, déjalo crecer: es el pez que vas a sacar el próximo verano.' },
+  { c: 'equipo', t: 'Al llegar a casa, lava caña, carrete y señuelos con agua dulce, sin chorro a presión sobre el carrete. La sal los corroe.' },
+  { c: 'equipo', t: 'Rehaz el nudo del leader cada pocas salidas o después de un pez grande. Pasa los dedos por el leader: si está raspado, cámbialo.' },
+  { c: 'equipo', t: 'Afloja el freno del carrete al guardarlo: así el freno dura más.' },
+  { c: 'equipo', t: 'En roca, usa un plomo atado con línea más delgada: si se engancha, pierdes solo el plomo y no todo el armado en el fondo.' }
+];
+const ICO_HOJA = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19c0-8 5-13 15-14-1 10-6 15-14 15"/><path d="M5 19c3-4 6-7 10-9"/></svg>';
+function consejoDelDia() {
+  if (store.get('consejosOff', false) || store.get('consejoVisto', '') === hoyClave) return '';
+  const n = Math.floor(Date.now() / dayMs), c = CONSEJOS[n % CONSEJOS.length];
+  return `<div class="consejo" id="consejo">${ICO_HOJA}<div><p><b>Pesca y cuida.</b> ${c.t}</p><div class="consejo-acc"><button type="button" class="enlace-nudo" data-consejo="ok">Entendido</button><button type="button" class="enlace-nudo tenue" data-consejo="off">No mostrar más consejos</button></div></div></div>`;
+}
+function accionConsejo(k) {
+  if (k === 'ok') store.set('consejoVisto', hoyClave);
+  if (k === 'off') store.set('consejosOff', true);
+  if (k === 'post') D.consejoPost = null;
+  document.querySelectorAll('#consejo,#consejo-post').forEach(e => e.remove());
+}
+const consejoAzar = c => { const l = CONSEJOS.filter(x => x.c === c); return l[Math.floor(Math.random() * l.length)].t; };
+
+// Bienvenida
+function abrirBienvenida() {
+  abrirHoja(`<div class="bienv">
+    <div class="bienv-logo">${ICO_HOJA}</div>
+    <h2>Pesca y cuida</h2>
+    <p>Pique te ayuda a elegir el mejor momento para pescar. También te pide algo a cambio: cuidar el mar para que siga habiendo peces.</p>
+    <ol class="compromisos"><li><b>Devuelvo bien</b> lo que no voy a consumir, y siempre lo que está bajo talla o en veda.</li><li><b>Respeto tallas, vedas y límites</b> de la normativa.</li><li><b>No dejo nada en el lugar:</b> ni basura, ni línea, ni anzuelos.</li></ol>
+    <label class="bienv-nombre">¿Cómo te llamas en el grupo?<input id="bienv-nombre" maxlength="30" autocomplete="name" placeholder="Ej. Nicolás" value="${escH(store.get('pescador', '') || '')}"></label>
+    <small class="ayuda">Tu nombre aparece cuando compartes una captura o tu diario. No necesitas contraseña.</small>
+    <button type="button" class="btn prim grande" data-h="bienv-ok" style="width:100%;margin-top:14px">Me comprometo, empezar</button>
+  </div>`);
+}
+
+// Base de datos: tiendas adicionales
+const dbL = { todas: () => dbOp('readonly', st => st.getAll(), 'limpiezas'), guardar: r => dbOp('readwrite', st => st.put(r), 'limpiezas'), borrar: id => dbOp('readwrite', st => st.delete(id), 'limpiezas') };
+const dbA = { todas: () => dbOp('readonly', st => st.getAll(), 'amigos'), guardar: r => dbOp('readwrite', st => st.put(r), 'amigos'), borrar: id => dbOp('readwrite', st => st.delete(id), 'amigos') };
+const urlBlob = new Map();
+const urlDe = (k, b) => { if (!b) return ''; if (!urlBlob.has(k)) urlBlob.set(k, URL.createObjectURL(b)); return urlBlob.get(k); };
+
+// Jornadas de limpieza
+const QUE_RECOGI = ['Plásticos', 'Restos de línea o anzuelos', 'Vidrio', 'Latas', 'Colillas', 'Bolsas de carnada', 'Otros'];
+function abrirLimpieza() {
+  F.fotoL = null;
+  const l = lugarActual();
+  abrirHoja(`<div class="sos-cab"><h2 id="hoja-tit" style="color:var(--texto)">Jornada de limpieza</h2><button type="button" class="sos-cerrar" data-h="cerrar">Cancelar</button></div>
+  <form id="f-limp" class="form-cap" novalidate>
+    <p class="nota" style="margin:0">Registra lo que recogiste. Suma a "Tu aporte" en Estadísticas.</p>
+    <label>Lugar<select name="lugar">${[l, ...misPuntos().filter(m => m.id !== l.id), ...LUGARES.filter(x => x.id !== l.id)].map(x => `<option value="${x.id}">${escH(x.nombre)}</option>`).join('')}</select></label>
+    <label>Fecha<input type="date" name="fecha" value="${hoyClave}" max="${hoyClave}"></label>
+    <fieldset><legend>¿Qué recogiste?</legend><div class="chk-grid">${QUE_RECOGI.map(q => `<label class="interruptor"><input type="checkbox" name="que" value="${q}"> ${q}</label>`).join('')}</div></fieldset>
+    <label>Bolsas aproximadas<input type="text" name="bolsas" inputmode="decimal" placeholder="Ej. 1 o 0,5" autocomplete="off"></label>
+    <fieldset><legend>Foto (opcional)</legend><div class="fotos-prev" id="fl-prev"></div><label class="btn"><input type="file" accept="image/*" id="fl-foto" class="sr">Agregar foto</label></fieldset>
+    <label>Nota<textarea name="nota" rows="2" maxlength="200" placeholder="Ej. mucha línea enredada en las rocas del sur"></textarea></label>
+    <button type="submit" class="btn prim grande">Guardar limpieza</button>
+  </form>`);
+}
+async function guardarLimpieza(form) {
+  const v = new FormData(form), l = todosLugares().find(x => x.id === v.get('lugar')) || lugarActual();
+  const bol = parseFloat(String(v.get('bolsas') || '').replace(',', '.'));
+  const rec = { id: 'l' + Date.now().toString(36), t: v.get('fecha') ? new Date(v.get('fecha') + 'T12:00').getTime() : Date.now(), lugar: { nombre: l.nombre, lat: l.lat, lng: l.lng }, que: v.getAll('que'), bolsas: isFinite(bol) && bol > 0 ? bol : null, nota: (v.get('nota') || '').trim(), foto: F.fotoL || null };
+  try { await dbL.guardar(rec); } catch (e) { return; }
+  cerrarHoja(); await cargarDiario(); D.sub = 'stats'; renderDiario();
+  S.estado = '¡Gracias por limpiar! Quedó registrado en Tu aporte.'; S.aviso = false; $('#estado').textContent = S.estado;
+}
+function tuAporte() {
+  const caps = D.lista.filter(r => !r.sin), peces = caps.reduce((s, r) => s + (r.cantidad || 1), 0);
+  const dev = caps.filter(r => r.devuelto).reduce((s, r) => s + (r.cantidad || 1), 0);
+  const lim = D.limpiezas || [], bolsas = lim.reduce((s, r) => s + (r.bolsas || 0), 0);
+  const logros = [
+    [dev >= 1, 'Primera devolución'], [dev >= 10, '10 peces devueltos'], [dev >= 50, '50 peces devueltos'],
+    [peces >= 5 && dev / peces >= .5, 'Devuelve la mitad o más'], [lim.length >= 1, 'Primera limpieza'], [lim.length >= 5, '5 limpiezas'], [bolsas >= 10, '10 bolsas de basura']
+  ];
+  return `<div class="panel aporte"><h3>Tu aporte</h3>
+    <div class="st-resumen"><div><b>${dev}</b><span>${dev === 1 ? 'pez devuelto' : 'peces devueltos'}</span></div><div><b>${peces ? Math.round(dev / peces * 100) : 0}%</b><span>de tus peces</span></div><div><b>${lim.length}</b><span>${lim.length === 1 ? 'limpieza' : 'limpiezas'}</span></div><div><b>${bolsas ? String(+bolsas.toFixed(1)).replace('.', ',') : 0}</b><span>bolsas</span></div></div>
+    <div class="logros">${logros.map(([ok, t]) => `<span class="logro${ok ? ' si' : ''}">${ok ? '✓ ' : ''}${t}</span>`).join('')}</div>
+    <button type="button" class="btn" data-d="limpieza" style="margin-top:12px">+ Registrar jornada de limpieza</button>
+    ${lim.length ? `<ul class="caja-lista" style="margin-top:12px">${lim.sort((a, b) => b.t - a.t).map(r => `<li>${r.foto ? `<img class="mini" src="${urlDe('l' + r.id, r.foto)}" alt="">` : `<span class="mini ico">${ICO_HOJA}</span>`}<span>${escH(r.lugar.nombre)}, ${fmtCorto.format(new Date(r.t))}<small>${[r.que.join(', '), r.bolsas ? `${String(r.bolsas).replace('.', ',')} ${r.bolsas === 1 ? 'bolsa' : 'bolsas'}` : '', escH(r.nota)].filter(Boolean).join('. ')}</small></span><button type="button" class="quitar" data-d="limp-quitar" data-id="${r.id}">Quitar</button></li>`).join('')}</ul>` : ''}
+  </div>`;
+}
+
+// Enviar a un amigo y Pesca de mis amigos
+function abrirEnviar(ids) {
+  const n = ids.length;
+  abrirHoja(`<div class="sos-cab"><h2 id="hoja-tit" style="color:var(--texto)">Enviar a un amigo</h2><button type="button" class="sos-cerrar" data-h="cerrar">Cancelar</button></div>
+    <p>${n === 1 ? 'Vas a enviar esta captura' : `Vas a enviar ${n} capturas`} con su foto, especie, señuelo, comentario y condiciones. Tu amigo la abre en Pique, en Diario, Amigos.</p>
+    <label class="lugar-op">Tu nombre<input id="env-nombre" maxlength="30" autocomplete="name" value="${escH(store.get('pescador', '') || '')}" placeholder="Ej. Nicolás"></label>
+    <label class="lugar-op">Lugar<select id="env-lugar">${[['nada', 'No mostrar el lugar'], ['zona', 'Solo la playa o zona'], ['exacto', 'Punto exacto (con coordenadas)']].map(([v, t]) => `<option value="${v}" ${store.get('envLugar', 'zona') === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+    <p class="nota">Se envía como archivo por WhatsApp u otra app. Tu amigo toca "Traer pesca de un amigo" y lo elige.</p>
+    <button type="button" class="btn prim grande" data-h="enviar-si" data-ids="${ids.join(',')}" style="width:100%;margin-top:10px">Enviar</button><p class="nota" id="env-msg"></p>`);
+}
+async function enviarAmigo(ids) {
+  const nombre = ($('#env-nombre').value || '').trim(), modoL = $('#env-lugar').value, msg = $('#env-msg');
+  if (!nombre) { msg.textContent = 'Escribe tu nombre para que tu amigo sepa de quién es.'; return; }
+  store.set('pescador', nombre); store.set('envLugar', modoL); msg.textContent = 'Preparando…';
+  const recs = D.lista.filter(r => ids.includes(r.id) && !r.sin);
+  const salida = [];
+  for (const r of recs) {
+    let foto = null;
+    if (r.fotos && r.fotos[0]) { try { foto = await blobA64(await comprimir(r.fotos[0], 1000, .78)); } catch (e) { foto = await blobA64(r.fotos[0]); } }
+    const c = r.cond && !r.cond.sinDatos ? { pts: r.cond.pts, sube: r.cond.sube, viento: r.cond.viento, ola: r.cond.ola, agua: r.cond.agua, fase: r.cond.fase } : null;
+    salida.push({ id: r.id, t: r.t, especie: r.especie, cantidad: r.cantidad, devuelto: r.devuelto, modo: r.modo, cm: r.cm, kg: r.kg, carnada: r.carnada, armado: r.armado || '', nota: r.nota, fotoDe: r.fotoDe || '',
+      lugarTxt: modoL === 'nada' ? '' : modoL === 'zona' ? zonaPublica(r) : r.lugar.nombre, pos: modoL === 'exacto' ? { lat: r.lugar.lat, lng: r.lugar.lng } : null, cond: c, foto });
+  }
+  const json = JSON.stringify({ app: 'Pique', tipo: 'compartido', version: 1, de: nombre, enviado: new Date().toISOString(), capturas: salida });
+  const nomArch = `pique-${nombre.toLowerCase().replace(/[^a-z0-9áéíóúñ]+/gi, '-')}-${hoyClave}.json`;
+  const file = new File([json], nomArch, { type: 'application/json' });
+  try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: `Pesca de ${nombre}` }); msg.textContent = 'Listo.'; return; } } catch (e) { if (e && e.name === 'AbortError') { msg.textContent = ''; return; } }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = nomArch; document.body.appendChild(a); a.click(); a.remove();
+  msg.textContent = `Se descargó "${nomArch}". Envíalo por WhatsApp a tu amigo.`;
+}
+async function traerAmigo(data) {
+  const de = String(data.de || 'Amigo').slice(0, 30); let n = 0;
+  for (const c of data.capturas || []) {
+    if (!c || !c.id || !c.t) continue;
+    let foto = null; if (c.foto) { try { foto = await (await fetch(c.foto)).blob(); } catch (e) {} }
+    await dbA.guardar({ ...c, foto, de, key: de + '|' + c.id, recibido: Date.now() }); n++;
+  }
+  return { de, n };
+}
+function panelAmigos() {
+  const lista = D.amigos || [], por = {};
+  lista.forEach(r => { (por[r.de] = por[r.de] || []).push(r); });
+  const nombres = Object.keys(por).sort((a, b) => a.localeCompare(b, 'es'));
+  return `<div class="panel"><h3>Pesca de mis amigos</h3>
+    <p class="nota" style="margin:0 0 10px">Lo que tus amigos te envían desde Pique. No se mezcla con tu diario ni con tus estadísticas.</p>
+    <label class="btn prim"><input type="file" accept="application/json,.json" class="sr" id="d-amigo">Traer pesca de un amigo</label><p class="nota" id="am-msg"></p></div>
+    ${nombres.length ? nombres.map(nm => { const rs = por[nm].sort((a, b) => b.t - a.t); return `<div class="amigo"><div class="amigo-cab"><b>${escH(nm)}</b><span>${rs.length} ${rs.length === 1 ? 'captura' : 'capturas'}</span><button type="button" class="quitar" data-d="amigo-quitar" data-de="${escH(nm)}">Quitar</button></div>
+      <ul class="capturas">${rs.map(r => `<li><div class="cap-amigo">${r.foto ? `<img src="${urlDe('a' + r.key, r.foto)}" alt="">` : `<span class="sin-foto">${PEZ(true)}</span>`}<span class="cap-txt"><b>${escH(r.especie || '')}${r.cantidad > 1 ? ` ×${r.cantidad}` : ''}${r.devuelto ? ' <em class="dev">↩ devuelto</em>' : ''}</b>
+        <small>${mayus(fmtFH.format(new Date(r.t)))}</small>
+        <small>${[escH(r.lugarTxt), r.modo, escH(textoCarnada(r.carnada))].filter(Boolean).join(', ')}</small>
+        ${r.nota ? `<small class="nota-amigo">"${escH(r.nota)}"</small>` : ''}
+        ${r.pos ? `<a class="enlace-nudo" href="https://www.google.com/maps?q=${r.pos.lat},${r.pos.lng}" target="_blank" rel="noopener">Ver punto</a>` : ''}
+        <span class="chips">${chipsCond(r.cond)}</span></span></div></li>`).join('')}</ul></div>`; }).join('') : '<p class="nota">Todavía no te han enviado capturas. Pídele a un amigo que toque "Enviar a un amigo" en su diario.</p>'}`;
+}
+
+// Armados
+const ARMADOS = [
+  { id: 'bonito-jig', nombre: 'Bonito y jurel con jig desde la orilla', esp: 'Bonito, jurel, pez aguja',
+    pasos: [['Línea madre', 'Multifilamento de 8 hebras'], ['nudo', 'fg', 'albright'], ['Leader', 'Fluorocarbono, unos 40 cm'], ['nudo', 'palomar', 'clinch'], ['Snap', 'Broche para cambiar de jig rápido'], ['Señuelo', 'Jig metálico de 30 a 60 g']],
+    ojo: ['Revisa el leader después de cada pez: el bonito tiene dientes chicos y lo raspa.', 'El 8 hebras es más suave y lanza más lejos; el leader de fluorocarbono resiste el roce y se ve menos en el agua.', 'Es el armado con que Nicolás sacó el bonito y el pez aguja en Pichidangui (diciembre 2026).'] },
+  { id: 'lenguado-vinilo', nombre: 'Lenguado con vinilo', esp: 'Lenguado',
+    pasos: [['Línea madre', 'Multifilamento o monofilamento'], ['nudo', 'fg', 'uni'], ['Leader', 'Fluorocarbono, 60 a 80 cm'], ['nudo', 'lazo'], ['Señuelo', 'Cabeza plomada con vinilo tipo shad']],
+    ojo: ['Recogida lenta, tocando el fondo de arena.', 'El nudo de lazo deja que el vinilo nade libre.', 'Talla mínima 40 cm: si es chico, devuélvelo mojando las manos y sin sacarlo del agua si puedes.'] },
+  { id: 'corvina-fondo', nombre: 'Corvina desde la playa (bajo de fondo)', esp: 'Corvina, pejerrey, blanquillo',
+    pasos: [['Línea madre', 'Monofilamento'], ['nudo', 'clinch'], ['Destorcedor', 'Evita que la línea se tuerza'], ['Bajo', 'Monofilamento con dos lazos separados unos 40 cm'], ['nudo', 'dropper'], ['Anzuelos', 'Circulares: clavan en la boca y facilitan devolver'], ['Plomo', 'Pirámide, al final del bajo']],
+    ojo: ['Busca canaletas y la orilla de la rompiente.', 'No dejes el bajo enredado en la arena: llévate los restos de línea.', 'Veda de corvina: 1 de octubre al 30 de noviembre.'] },
+  { id: 'roca-fondo', nombre: 'Fondo en roca', esp: 'Rollizo, vieja, cabrilla',
+    pasos: [['Línea madre', 'Monofilamento resistente al roce'], ['Plomo corredizo', 'Pasa por la línea; deja que el pez tome la carnada sin sentir peso'], ['Tope', 'Perla o tope de goma para proteger el nudo'], ['nudo', 'clinch'], ['Destorcedor', ''], ['Leader', '30 a 50 cm'], ['nudo', 'palomar', 'clinch'], ['Anzuelo', 'Firme, de acero']],
+    ojo: ['Saca rápido al pez de la roca para que no se meta en una cueva.', 'Usa un plomo de "sacrificio" atado con línea más delgada: si se engancha, pierdes solo el plomo y no dejas el armado entero en el fondo.'] }
+];
+function renderArmados() {
+  const el = $('#g-armados'); if (!el) return;
+  const usados = id => D.lista.filter(r => r.armado === id).reduce((s, r) => s + (r.cantidad || 1), 0);
+  el.innerHTML = `<p class="esp-intro">Cómo armar la línea según lo que vas a pescar. Toca un nudo para ver cómo se hace.</p>
+    ${ARMADOS.map(a => { const n = usados(a.id); return `<article class="armado"><h3>${a.nombre}</h3><p class="cient">${a.esp}${n ? ` · ${n} ${n === 1 ? 'pez' : 'peces'} en tu diario` : ''}</p>
+      <ol class="cadena">${a.pasos.map(p => p[0] === 'nudo' ? `<li class="eslabon-nudo"><span>Se une con</span> ${p.slice(1).map(linkNudo).join(' o ')}</li>` : `<li class="eslabon"><b>${p[0]}</b>${p[1] ? `<small>${p[1]}</small>` : ''}</li>`).join('')}</ol>
+      <ul class="nudo-tips">${a.ojo.map(t => `<li>${t}</li>`).join('')}</ul></article>`; }).join('')}
+    <p class="aviso-legal">Armados orientativos. Ajusta grosores y pesos a tu caña y al lugar. Rehaz los nudos cada pocas salidas.</p>`;
+}
+
+// Cuidar: conservación y cuidado del equipo
+function renderCuidar() {
+  const el = $('#g-cuidar'); if (!el) return;
+  el.innerHTML = `<div class="cuidar-cab">${ICO_HOJA}<div><h2>Pesca y cuida</h2><p>Podemos pescar y también proteger el mar. Estos son los tres compromisos de Pique.</p></div></div>
+    <ol class="compromisos"><li><b>Devuelvo bien</b> lo que no voy a consumir, y siempre lo que está bajo talla o en veda.</li><li><b>Respeto tallas, vedas y límites</b> de la normativa.</li><li><b>No dejo nada en el lugar:</b> ni basura, ni línea, ni anzuelos.</li></ol>
+    <div class="panel"><h3>Cómo devolver un pez</h3><ol class="nudo-tips">
+      <li>Mójate las manos antes de tocarlo, para no quitarle la mucosa que lo protege.</li>
+      <li>Saca el anzuelo con el pez en el agua o en la orilla cercana, con un alicate.</li>
+      <li>Mientras menos tiempo fuera del agua, mejor. Si quieres foto, tenla lista antes.</li>
+      <li>No lo apretes por las agallas ni lo cuelgues de la boca. Sostenlo de lado con las dos manos.</li>
+      <li>Si el anzuelo está muy adentro, corta la línea lo más cerca posible en vez de arrancarlo.</li>
+      <li>Suéltalo en el agua, mirando hacia la corriente, hasta que nade solo.</li></ol>
+      <p class="st-tit" style="margin-top:12px">Equipo que daña menos</p><ul class="nudo-tips">
+      <li>Aplasta la rebaba del anzuelo con el alicate.</li><li>Con carnada, usa anzuelos circulares: suelen clavar en la boca y no en la garganta.</li><li>En señuelos, cambia los triples por anzuelos simples.</li></ul></div>
+    <div class="panel"><h3>Cuidar el lugar</h3><ul class="nudo-tips">
+      <li>Llévate toda tu basura y, si puedes, algo de la que encuentres.</li>
+      <li>Los restos de línea y los anzuelos atrapan aves, lobos marinos y pingüinos: guárdalos en un frasco y bótalos en casa.</li>
+      <li>Cierra y guarda las bolsas de carnada: el viento las lleva al mar.</li>
+      <li>Marca en el mapa los basureros o puntos de reciclaje de línea, como lugar útil.</li></ul>
+      <button type="button" class="btn prim" data-d="limpieza" style="margin-top:10px">+ Registrar jornada de limpieza</button></div>
+    <div class="panel"><h3>Proteger la fauna</h3><ul class="nudo-tips">
+      <li>No alimentes a lobos marinos ni aves con restos de pescado: se acostumbran, se acercan a los anzuelos y salen heridos.</li>
+      <li>Si un ave o lobo marino queda enganchado, no tires de la línea. Si es seguro, córtala lo más cerca posible y avisa a Sernapesca. No intentes tomar un lobo marino: muerde.</li>
+      <li>Si ves un animal varado o herido, no lo toques, no lo devuelvas al mar y aleja a los perros. Avisa y espera a los especialistas.</li>
+      <li>Por la influenza aviar, no toques aves ni animales marinos muertos o enfermos.</li></ul>
+      <div class="contactos"><a class="btn" href="tel:800320032">Sernapesca 800 320 032</a><a class="btn" href="tel:137">Armada 137</a></div>
+      <p class="nota">Sernapesca 800 320 032: varamientos y fauna marina herida, enferma o muerta. Armada 137: emergencias en el mar (gratis). Si alguien está en peligro, usa el botón SOS.</p></div>
+    <div class="panel"><h3>Cuidado del equipo</h3><ul class="nudo-tips">
+      <li>Después de pescar en el mar, lava caña, carrete y señuelos con agua dulce. Al carrete, sin chorro a presión: el agua mete la sal adentro.</li>
+      <li>Sécalo todo a la sombra antes de guardarlo.</li>
+      <li>Afloja el freno del carrete al guardarlo.</li>
+      <li>Lubrica el carrete de vez en cuando, según su manual.</li>
+      <li>Pasa un algodón por las pasadas de la caña: si se engancha, hay una grieta que te va a cortar la línea.</li>
+      <li>Cambia la línea cuando se vea descolorida o rizada, y los anzuelos cuando estén oxidados.</li>
+      <li>Guarda los señuelos secos, separados de los que todavía están mojados.</li></ul></div>
+    <div class="panel"><h3>Elegir caña y carrete</h3>
+      <dl class="filas"><dt>Orilla</dt><dd>Caña larga para lanzar lejos, más o menos de 3 a 4,2 m, y carrete mediano o grande.</dd>
+      <dt>Roca</dt><dd>Caña firme de largo medio, más o menos de 2,7 a 3,3 m, carrete robusto y línea resistente al roce.</dd>
+      <dt>Bote</dt><dd>Caña corta, más o menos de 1,8 a 2,4 m, y carrete según la profundidad y el peso del jig.</dd></dl>
+      <p class="nota">Medidas orientativas. Lo mejor es probar en una tienda de pesca y preguntar en el grupo.</p></div>
+    <p class="aviso-legal">Teléfonos verificados en comunicaciones de Sernapesca y la Armada de Chile. Antes de salir, revisa vedas y tallas en Sernapesca.</p>`;
+}
+
+// Íconos de señuelos y equipo
+const ICO_SEN = {
+  jig: '<svg viewBox="0 0 48 48"><path d="M10 24c4-7 16-9 28-4 2 1 2 7 0 8-12 5-24 3-28-4z" fill="#8FA9BA" stroke="currentColor" stroke-width="2"/><circle cx="35" cy="22" r="1.8" fill="currentColor"/><path d="M8 24H3M40 28c3 3 4 7 1 9" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
+  cuchara: '<svg viewBox="0 0 48 48"><path d="M14 14c8-6 22 2 22 12s-14 14-20 6c-5-6-7-14-2-18z" fill="#D8C36A" stroke="currentColor" stroke-width="2"/><path d="M12 12L6 7M34 32l5 6" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
+  vinilo: '<svg viewBox="0 0 48 48"><path d="M8 24c0-5 5-6 9-6h14c4 0 6 3 6 6s-2 6-6 6H17c-4 0-9-1-9-6z" fill="#6FCF9F" stroke="currentColor" stroke-width="2"/><path d="M37 24l7-6v12z" fill="#6FCF9F" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="23" r="1.6" fill="currentColor"/></svg>',
+  minnow: '<svg viewBox="0 0 48 48"><path d="M8 24c6-8 22-8 30-2l6-4v12l-6-4c-8 6-24 6-30-2z" fill="#7FB2E5" stroke="currentColor" stroke-width="2"/><path d="M8 26l-4 5" stroke="currentColor" stroke-width="2"/><circle cx="14" cy="23" r="1.8" fill="currentColor"/></svg>',
+  popper: '<svg viewBox="0 0 48 48"><path d="M10 18c2-2 6-3 8-3h14c5 0 8 4 8 9s-3 9-8 9H18c-2 0-6-1-8-3z" fill="#F2B33D" stroke="currentColor" stroke-width="2"/><path d="M10 18v12" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="22" r="1.8" fill="currentColor"/></svg>',
+  pluma: '<svg viewBox="0 0 48 48"><path d="M10 24l12-4v8z" fill="#C9D6DE" stroke="currentColor" stroke-width="2"/><path d="M22 20c8-3 16-2 20 4-4 6-12 7-20 4" fill="#E87EA1" stroke="currentColor" stroke-width="2"/><path d="M6 24h4" stroke="currentColor" stroke-width="2"/></svg>',
+  carnada: '<svg viewBox="0 0 48 48"><path d="M14 30c-4-6 0-14 8-16 6-2 12 2 12 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M14 30c3 4 9 4 12 0" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M30 18c4 2 8 1 10-2" fill="#F2A0A0" stroke="currentColor" stroke-width="2"/></svg>',
+  cana: '<svg viewBox="0 0 48 48"><path d="M6 42L42 6" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="16" cy="32" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M42 6v20" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 3"/></svg>',
+  carrete: '<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="11" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="24" cy="24" r="4" fill="currentColor"/><path d="M35 24h8M24 13V5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
+  linea: '<svg viewBox="0 0 48 48"><ellipse cx="24" cy="24" rx="14" ry="9" fill="none" stroke="currentColor" stroke-width="2.4"/><ellipse cx="24" cy="24" rx="6" ry="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M38 24c4 6 4 12 0 18" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>'
+};
+function tipoIcono(it) {
+  const t = minus(it.cual);
+  if (it.k === 'cana') return 'cana'; if (it.k === 'carrete') return 'carrete'; if (it.k === 'linea' || it.k === 'leader') return 'linea';
+  if (it.k === 'carnada') return 'carnada'; if (it.k === 'equipo') return 'cana';
+  if (/jig/.test(t)) return 'jig'; if (/cuchar/.test(t)) return 'cuchara'; if (/vinil|shad|goma/.test(t)) return 'vinilo';
+  if (/minnow|rapala|crank/.test(t)) return 'minnow'; if (/popper|paseante|stick/.test(t)) return 'popper'; if (/pluma|mosca/.test(t)) return 'pluma';
+  return 'jig';
+}
+const miniItem = it => it.foto ? `<img class="mini" src="${it.foto}" alt="">` : `<span class="mini ico">${ICO_SEN[tipoIcono(it)]}</span>`;
+const itemDeCarnada = c => c && c.cual ? miCaja().find(x => (x.k === 'senuelo' || x.k === 'carnada') && minus(x.cual) === minus(c.cual) && (!x.color || minus(x.color) === minus(c.color)) && (!x.peso || +x.peso === +c.peso)) : null;
+
 /* ---------- Instalar Pique ---------- */
 const ENLACE = 'https://nicolasgoast-cloud.github.io/pique/';
 let promptInstalar = null;
@@ -1968,51 +2347,59 @@ function abrirFormulario() {
   const opcLugar = `<option value="gps">Mi ubicación (GPS)</option><option value="${l.id}">${l.nombre} (lugar elegido)</option>
     ${mios.filter(m => m.id !== l.id).map(m => `<option value="${m.id}">★ ${m.nombre}</option>`).join('')}
     ${ZONAS.map(z => `<optgroup label="${z.nombre}">${LUGARES.filter(x => x.zona === z.id && x.id !== l.id).map(x => `<option value="${x.id}">${x.nombre}</option>`).join('')}</optgroup>`).join('')}`;
+  const dl = (id, k) => `<datalist id="${id}">${miCaja().filter(x => x.k === k || (k === 'cana' && x.k === 'equipo')).map(x => `<option value="${escH(x.cual)}">`).join('')}</datalist>`;
   abrirHoja(`<div class="sos-cab"><h2 id="hoja-tit" style="color:var(--texto)">Registrar captura</h2><button type="button" class="sos-cerrar" data-h="cerrar">Cancelar</button></div>
   <form id="f-cap" class="form-cap" novalidate>
     <label class="interruptor"><input type="checkbox" name="sin" id="f-sin"> Salida sin captura</label>
-    <fieldset class="con-captura">
-      <legend>Fotos</legend>
+    <div class="con-captura rapido-fotos">
       <div class="fotos-prev" id="f-prev"></div>
-      <label class="btn"><input type="file" accept="image/*" multiple id="f-fotos" class="sr">Agregar fotos</label>
-      <small class="ayuda">Hasta 3. Se guardan comprimidas, solo en este teléfono.</small>
-      <label style="margin-top:8px">Foto de<input name="fotoDe" maxlength="30" autocomplete="off" placeholder="Quién sacó la foto, si no fuiste tú"></label>
-    </fieldset>
+      <label class="btn"><input type="file" accept="image/*" multiple id="f-fotos" class="sr">📷 Fotos del pez</label>
+    </div>
     <div class="fila2 con-captura">
-      <label>Especie<select name="esp" id="f-esp">${ESP_NOMBRES().map(n => `<option>${n}</option>`).join('')}<option value="__otra">Otra…</option></select></label>
+      <label>Especie<select name="esp" id="f-esp"><option value="">Elegir…</option>${ESP_NOMBRES().map(n => `<option>${n}</option>`).join('')}<option value="__otra">Otra…</option></select></label>
       <label>Cantidad<input type="number" name="cant" min="1" value="1" inputmode="numeric"></label>
     </div>
     <label class="con-captura" id="f-otra-l" hidden>¿Qué especie?<input name="espOtra" maxlength="40" autocomplete="off"></label>
     <div class="con-captura" id="f-norma" aria-live="polite"></div>
-    <label>Fecha y hora<input type="datetime-local" name="fecha" value="${aLocal(Date.now())}" max="${aLocal(Date.now() + 60e3)}"></label>
+    <label class="interruptor con-captura"><input type="checkbox" name="devuelto" id="f-dev"> Lo devolví al agua</label>
+    <div class="con-captura guia-dev" id="f-guia-dev" hidden><b>Bien hecho.</b> Manos mojadas, anzuelo en el agua con alicate, y sostenlo en el agua hasta que nade solo.</div>
     <label>Lugar<select name="lugar" id="f-lugar">${opcLugar}</select></label>
     <small class="ayuda" id="f-gps">Buscando tu posición…</small>
-    <div class="seg f-modo" role="radiogroup" aria-label="Modalidad">${['orilla', 'roca', 'bote'].map(m => `<label><input type="radio" name="modo" value="${m}" ${m === S.modo ? 'checked' : ''} class="sr">${mayus(m)}</label>`).join('')}</div>
-    <div class="fila2 con-captura">
-      <label>Medida (cm)<input type="text" name="cm" inputmode="decimal" autocomplete="off" placeholder="Ej. 42,5"></label>
-      <label>Peso (kg)<input type="text" name="kg" inputmode="decimal" autocomplete="off" placeholder="Ej. 2,5"></label>
-    </div>
-    <label class="interruptor con-captura"><input type="checkbox" name="devuelto"> Lo devolví al agua</label>
-    <fieldset>
-      <legend>Carnada o señuelo</legend>
-      ${chipsCaja()}
-      <div class="seg f-carnada" role="radiogroup" aria-label="Tipo"><label><input type="radio" name="ctipo" value="natural" checked class="sr">Carnada natural</label><label><input type="radio" name="ctipo" value="artificial" class="sr">Señuelo</label></div>
-      <label>¿Cuál?<input name="ccual" list="f-carnadas" maxlength="40" autocomplete="off" placeholder="Ej. camarón, jig 40 g"></label>
-      <datalist id="f-carnadas">${CARNADAS.natural.map(c => `<option value="${c}">`).join('')}</datalist>
-      <div class="fila2 solo-senuelo" hidden>
-        <label>Color<input name="ccolor" maxlength="25" autocomplete="off"></label>
-        <label>Peso (g)<input type="text" name="cpeso" inputmode="numeric" autocomplete="off"></label>
+    <label>Tu comentario<textarea name="nota" rows="2" maxlength="300" placeholder="Cuenta cómo fue: picó al cambio de marea, cardumen cerca…"></textarea><small class="ayuda">Se muestra junto a tu nombre cuando compartes la foto.</small></label>
+    <details class="mas-det"><summary>Más detalles: señuelo, equipo, medida, hora…</summary><div class="form-cap">
+      <label>Fecha y hora<input type="datetime-local" name="fecha" value="${aLocal(Date.now())}" max="${aLocal(Date.now() + 60e3)}"></label>
+      <div class="seg f-modo" role="radiogroup" aria-label="Modalidad">${['orilla', 'roca', 'bote'].map(m => `<label><input type="radio" name="modo" value="${m}" ${m === S.modo ? 'checked' : ''} class="sr">${mayus(m)}</label>`).join('')}</div>
+      <div class="fila2 con-captura">
+        <label>Medida (cm)<input type="text" name="cm" inputmode="decimal" autocomplete="off" placeholder="Ej. 42,5"></label>
+        <label>Peso (kg)<input type="text" name="kg" inputmode="decimal" autocomplete="off" placeholder="Ej. 2,5"></label>
       </div>
-      <label class="interruptor"><input type="checkbox" name="aCaja"> Guardar en mi caja</label>
-    </fieldset>
-    <div class="fila2">
-      <label>Técnica<select name="tecnica"><option value="">Elegir…</option>${TECNICAS.map(t => `<option>${t}</option>`).join('')}</select></label>
-      <label>Profundidad (m)<input type="text" name="prof" inputmode="decimal" autocomplete="off" placeholder="Ej. 3,5"></label>
-    </div>
-    <label>Equipo<input name="equipo" maxlength="80" autocomplete="off" placeholder="Caña, carrete, línea"></label>
-    ${chipsEquipo()}
-    <label>Tu comentario<textarea name="nota" rows="3" maxlength="300" placeholder="Cuenta cómo fue: picó al cambio de marea, cardumen cerca…"></textarea><small class="ayuda">Es lo único que se muestra, junto a tu nombre, cuando compartes la foto.</small></label>
-    <p class="nota">Al guardar, Pique agrega sola las condiciones de esa hora: puntaje, marea, viento, olas, presión, temperatura y luna.</p>
+      <fieldset>
+        <legend>Carnada o señuelo</legend>
+        ${chipsCaja()}
+        <div class="seg f-carnada" role="radiogroup" aria-label="Tipo"><label><input type="radio" name="ctipo" value="natural" checked class="sr">Carnada natural</label><label><input type="radio" name="ctipo" value="artificial" class="sr">Señuelo</label></div>
+        <label>¿Cuál?<input name="ccual" list="f-carnadas" maxlength="40" autocomplete="off" placeholder="Ej. camarón, jig"></label>
+        <datalist id="f-carnadas">${CARNADAS.natural.map(c => `<option value="${c}">`).join('')}</datalist>
+        <div class="fila2 solo-senuelo" hidden>
+          <label>Color<input name="ccolor" maxlength="25" autocomplete="off"></label>
+          <label>Peso (g)<input type="text" name="cpeso" inputmode="numeric" autocomplete="off"></label>
+        </div>
+        <label class="interruptor"><input type="checkbox" name="aCaja"> Guardar en mi caja</label>
+      </fieldset>
+      <fieldset>
+        <legend>Equipo</legend>
+        <label>Armado<select name="armado"><option value="">Elegir…</option>${ARMADOS.map(a => `<option value="${a.id}">${a.nombre}</option>`).join('')}<option value="otro">Otro</option></select></label>
+        <div class="fila2"><label>Caña<input name="cana" list="dl-cana" maxlength="50" autocomplete="off"></label><label>Carrete<input name="carrete" list="dl-carrete" maxlength="50" autocomplete="off"></label></div>
+        <div class="fila2"><label>Línea madre<input name="linea" list="dl-linea" maxlength="50" autocomplete="off" placeholder="Ej. PE 8 hebras"></label><label>Leader<input name="leader" list="dl-leader" maxlength="50" autocomplete="off" placeholder="Ej. fluoro 40 cm"></label></div>
+        ${dl('dl-cana', 'cana')}${dl('dl-carrete', 'carrete')}${dl('dl-linea', 'linea')}${dl('dl-leader', 'leader')}
+        <small class="ayuda">Lo que guardes en Mi caja aparece como sugerencia al escribir.</small>
+      </fieldset>
+      <div class="fila2">
+        <label>Técnica<select name="tecnica"><option value="">Elegir…</option>${TECNICAS.map(t => `<option>${t}</option>`).join('')}</select></label>
+        <label>Profundidad (m)<input type="text" name="prof" inputmode="decimal" autocomplete="off" placeholder="Ej. 3,5"></label>
+      </div>
+      <label class="con-captura">Foto de<input name="fotoDe" maxlength="30" autocomplete="off" placeholder="Quién sacó la foto, si no fuiste tú"></label>
+    </div></details>
+    <p class="nota">Pique agrega sola las condiciones de esa hora: índice, marea, viento, olas, presión, temperatura y luna.</p>
     <p class="error-form" id="f-error" role="alert"></p>
     <button type="submit" class="btn prim grande" id="f-guardar">Guardar en el diario</button>
   </form>`);
@@ -2034,7 +2421,7 @@ async function guardarCaptura(form) {
   const v = Object.fromEntries(new FormData(form).entries()), err = $('#f-error');
   const sin = !!v.sin;
   const especie = sin ? null : (v.esp === '__otra' ? (v.espOtra || '').trim() : v.esp);
-  if (!sin && !especie) { err.textContent = 'Escribe qué especie capturaste.'; return; }
+  if (!sin && !especie) { err.textContent = 'Elige la especie, o escríbela en "Otra".'; return; }
   const t = v.fecha ? new Date(v.fecha).getTime() : Date.now();
   if (!isFinite(t)) { err.textContent = 'Revisa la fecha y hora.'; return; }
   let lugar;
@@ -2051,7 +2438,7 @@ async function guardarCaptura(form) {
     id: 'c' + Date.now().toString(36), t, creado: Date.now(), sin, especie, cantidad: sin ? 0 : Math.max(1, num(v.cant) || 1),
     lugar, modo: v.modo || S.modo, cm: sin ? null : num(v.cm), kg: sin ? null : num(v.kg), devuelto: !sin && !!v.devuelto,
     carnada: { tipo: v.ctipo, cual: (v.ccual || '').trim(), color: (v.ccolor || '').trim(), peso: num(v.cpeso) },
-    tecnica: v.tecnica || '', equipo: (v.equipo || '').trim(), prof: num(v.prof), nota: (v.nota || '').trim(),
+    tecnica: v.tecnica || '', equipo: '', cana: (v.cana || '').trim(), carrete: (v.carrete || '').trim(), linea: (v.linea || '').trim(), leader: (v.leader || '').trim(), armado: v.armado || '', prof: num(v.prof), nota: (v.nota || '').trim(),
     fotos: sin ? [] : F.fotos.slice(0, 3), fotoDe: sin ? '' : (v.fotoDe || '').trim(), cond: null
   };
   if (v.aCaja && rec.carnada.cual) agregarACaja({ k: v.ctipo === 'artificial' ? 'senuelo' : 'carnada', cual: rec.carnada.cual, color: rec.carnada.color, peso: rec.carnada.peso || null });
@@ -2062,6 +2449,11 @@ async function guardarCaptura(form) {
   cerrarHoja();
   await cargarDiario();
   D.ultimosAvisos = rec.avisos && rec.avisos.length ? { esp: rec.especie, avisos: rec.avisos } : null;
+  D.sub = 'capturas';
+  if (!rec.sin && !store.get('consejosOff', false)) {
+    if (!rec.devuelto && !(rec.avisos && rec.avisos.length)) D.consejoPost = 'Pesca y cuida: recuerda que siempre puedes devolver un pez en buen estado. ' + consejoAzar('devolver');
+    else if (store.get('lavadoDia', '') !== hoyClave) { D.consejoPost = consejoAzar('equipo').startsWith('Al llegar') ? CONSEJOS.find(c => c.t.startsWith('Al llegar')).t : CONSEJOS.find(c => c.t.startsWith('Al llegar')).t; store.set('lavadoDia', hoyClave); }
+  }
   location.hash = '#diario'; renderDiario();
   completarCondiciones(rec);
 }
@@ -2162,27 +2554,37 @@ function renderDiario() {
   const nPeces = caps.reduce((s, r) => s + (r.cantidad || 1), 0), nEsp = new Set(caps.map(r => r.especie)).size, nDev = caps.filter(r => r.devuelto).reduce((s, r) => s + (r.cantidad || 1), 0);
   const especies = [...new Set(caps.map(r => r.especie))].sort(), lugares = [...new Set(todas.map(r => r.lugar.nombre))].sort();
   const lista = todas.filter(r => (!D.filtroEsp || r.especie === D.filtroEsp) && (!D.filtroLugar || r.lugar.nombre === D.filtroLugar));
-  el.innerHTML = `
-    <div class="diario-cab"><div><h2>Diario del pescador</h2><p>${todas.length ? `${nPeces} ${nPeces === 1 ? 'pez' : 'peces'}, ${nEsp} ${nEsp === 1 ? 'especie' : 'especies'}${nDev ? `, ${nDev} ${nDev === 1 ? 'devuelto' : 'devueltos'} al agua` : ''}` : 'Tus capturas, con foto, lugar y condiciones.'}</p></div>
+  const sub = D.sub || 'capturas';
+  const nAm = new Set((D.amigos || []).map(r => r.de)).size;
+  const subs = [['capturas', 'Capturas'], ['stats', 'Estadísticas'], ['caja', 'Mi caja'], ['amigos', `Amigos${nAm ? ` (${nAm})` : ''}`], ['mas', 'Respaldo y licencia']];
+  const cab = `<div class="diario-cab"><div><h2>Diario del pescador</h2><p>${todas.length ? `${nPeces} ${nPeces === 1 ? 'pez' : 'peces'}, ${nEsp} ${nEsp === 1 ? 'especie' : 'especies'}${nDev ? `, ${nDev} ${nDev === 1 ? 'devuelto' : 'devueltos'} al agua` : ''}` : 'Tus capturas, con foto, lugar y condiciones.'}</p></div>
       <button type="button" class="btn prim" data-d="nueva">+ Registrar captura</button></div>
-    ${D.error ? `<p class="peligro">${ICONO_ALERTA}<span>${D.error}</span></p>` : ''}
-    ${tarjetaPasarDatos(todas)}
+    <nav class="subtabs" aria-label="Secciones del diario">${subs.map(([k, t]) => `<button type="button" data-sub="${k}" aria-pressed="${k === sub}">${t}</button>`).join('')}</nav>
+    ${D.error ? `<p class="peligro">${ICONO_ALERTA}<span>${D.error}</span></p>` : ''}`;
+  let cuerpo = '';
+  if (sub === 'capturas') {
+    cuerpo = `${tarjetaPasarDatos(todas)}
+    ${D.consejoPost ? `<div class="consejo" id="consejo-post">${ICO_HOJA}<div><p>${D.consejoPost}</p><div class="consejo-acc"><button type="button" class="enlace-nudo" data-consejo="post">Entendido</button></div></div></div>` : ''}
     ${D.ultimosAvisos ? `<div class="panel"><h3>Ojo con la normativa: ${D.ultimosAvisos.esp}</h3>${htmlAvisos(D.ultimosAvisos.avisos)}<p class="nota">Según ${NORMA_FUENTE}.</p></div>` : ''}
     ${!todas.length && !D.error ? `<div class="panel vacio"><p><b>Todavía no hay capturas.</b></p><p>Cuando saques un pez, tócale una foto y regístralo aquí. Pique guarda la hora, el lugar en el mapa, la carnada y las condiciones del mar en ese momento.</p></div>` : ''}
-    ${estadisticas(todas)}
-    ${todas.length || miCaja().length ? panelCaja() : ''}
     ${todas.length > 1 ? `<div class="filtros"><label>Especie<select data-filtro="esp"><option value="">Todas</option>${especies.map(e => `<option ${e === D.filtroEsp ? 'selected' : ''}>${e}</option>`).join('')}</select></label>
       <label>Lugar<select data-filtro="lugar"><option value="">Todos</option>${lugares.map(e => `<option ${e === D.filtroLugar ? 'selected' : ''}>${e}</option>`).join('')}</select></label></div>` : ''}
     <ul class="capturas">${lista.map(r => `<li><button type="button" data-ver-cap="${r.id}">
       ${r.fotos && r.fotos.length ? `<img src="${urlFoto(r)}" alt="">` : `<span class="sin-foto">${r.sin ? '—' : PEZ(true)}</span>`}
-      <span class="cap-txt"><b>${r.sin ? 'Salida sin captura' : `${r.especie}${r.cantidad > 1 ? ` ×${r.cantidad}` : ''}`}${r.devuelto ? ' <em class="dev">↩ devuelto</em>' : ''}</b>
+      <span class="cap-txt"><b>${r.sin ? 'Salida sin captura' : `${escH(r.especie)}${r.cantidad > 1 ? ` ×${r.cantidad}` : ''}`}${r.devuelto ? ' <em class="dev">↩ devuelto</em>' : ''}</b>
         <small>${mayus(fmtFH.format(new Date(r.t)))}</small>
-        <small>${r.lugar.nombre}, ${r.modo}${textoCarnada(r.carnada) ? `, ${textoCarnada(r.carnada)}` : ''}</small>
+        <small>${escH(r.lugar.nombre)}, ${r.modo}${textoCarnada(r.carnada) ? `, ${escH(textoCarnada(r.carnada))}` : ''}</small>
         <span class="chips">${chipsCond(r.cond)}</span></span></button></li>`).join('')}</ul>
-    ${tarjetaPasarDatos(todas) ? '' : todas.length ? `<div class="panel respaldo"><h3>Respaldo</h3><p class="nota" style="margin:0 0 10px">Tu diario, tu caja, tus puntos, lugares útiles y senderos se guardan solo en este teléfono. Si borras la app o los datos del navegador, se pierden. Haz un respaldo de vez en cuando y guárdalo en Archivos, Drive o tu correo.</p>
-      <div class="cal-btns" style="margin:0"><button type="button" class="btn" data-d="exportar">Guardar mis datos</button><label class="btn"><input type="file" accept="application/json,.json" class="sr" id="d-importar">Traer mis datos</label></div><p class="nota" id="d-msg"></p></div>`
-      : `<p class="nota">¿Tienes un respaldo? <label class="enlace"><input type="file" accept="application/json,.json" class="sr" id="d-importar">Importarlo</label></p><p class="nota" id="d-msg"></p>`}
-    ${tarjetaPasarDatos(todas) && todas.length ? `<p class="nota">¿Ya tienes un respaldo? <label class="enlace"><input type="file" accept="application/json,.json" class="sr" id="d-importar">Importarlo</label></p>` : ''}`;
+    ${lista.filter(r => !r.sin).length ? `<button type="button" class="btn" data-d="enviar-lista" style="width:100%">Enviar ${D.filtroEsp || D.filtroLugar ? 'estas capturas' : 'mi diario'} a un amigo</button>` : ''}`;
+  }
+  if (sub === 'stats') cuerpo = `${tuAporte()}${estadisticas(todas) || '<p class="nota">Registra tu primera captura para ver tus estadísticas.</p>'}`;
+  if (sub === 'caja') cuerpo = panelCaja();
+  if (sub === 'amigos') cuerpo = panelAmigos();
+  if (sub === 'mas') cuerpo = `<div class="panel respaldo"><h3>Respaldo</h3><p class="nota" style="margin:0 0 10px">Tu diario, tu caja, tus limpiezas, puntos, lugares útiles y senderos se guardan solo en este teléfono. Si borras la app o los datos del navegador, se pierden. Haz un respaldo de vez en cuando y guárdalo en Archivos, Drive o tu correo.</p>
+      <div class="cal-btns" style="margin:0"><button type="button" class="btn" data-d="exportar">Guardar mis datos</button><label class="btn"><input type="file" accept="application/json,.json" class="sr" id="d-importar">Traer mis datos</label></div><p class="nota" id="d-msg"></p></div>
+      <div class="panel"><h3>Tu nombre de pescador</h3><form id="f-nombre" class="caja-form"><label class="ancho">Aparece al compartir<input name="nombre" maxlength="30" autocomplete="name" value="${escH(store.get('pescador', '') || '')}" placeholder="Ej. Nicolás"></label><button type="submit" class="btn ancho">Guardar nombre</button></form></div>`;
+  el.innerHTML = cab + cuerpo;
+  const li = $('#licencia'); if (li) li.hidden = sub !== 'mas';
 }
 function abrirDetalle(id) {
   const r = D.lista.find(x => x.id === id); if (!r) return;
@@ -2203,8 +2605,8 @@ function abrirDetalle(id) {
     ['Fecha y hora', mayus(fmtFH.format(f))], ['Lugar', `${r.lugar.nombre} (${dms(r.lugar.lat, 'N', 'S')} ${dms(r.lugar.lng, 'E', 'O')})`], ['Modalidad', mayus(r.modo)],
     !r.sin ? ['Cantidad', r.cantidad] : null, r.cm ? ['Medida', `${dec1(r.cm)} cm`] : null, r.kg ? ['Peso', `${String(r.kg).replace('.', ',')} kg`] : null,
     !r.sin ? ['Devolución', r.devuelto ? 'Sí, devuelto al agua' : 'No'] : null,
-    r.carnada && r.carnada.cual ? [r.carnada.tipo === 'artificial' ? 'Señuelo' : 'Carnada', textoCarnada(r.carnada)] : null,
-    r.tecnica ? ['Técnica', r.tecnica] : null, r.equipo ? ['Equipo', r.equipo] : null, r.prof ? ['Profundidad', `${dec1(r.prof)} m`] : null, r.nota ? ['Comentario', escH(r.nota)] : null, r.fotoDe ? ['Foto de', escH(r.fotoDe)] : null
+    r.carnada && r.carnada.cual ? [r.carnada.tipo === 'artificial' ? 'Señuelo' : 'Carnada', (itemDeCarnada(r.carnada) ? `<span class="con-mini">${miniItem(itemDeCarnada(r.carnada))} ` : '<span>') + escH(textoCarnada(r.carnada)) + '</span>'] : null,
+    r.tecnica ? ['Técnica', r.tecnica] : null, r.armado ? ['Armado', (ARMADOS.find(a => a.id === r.armado) || { nombre: 'Otro' }).nombre] : null, r.cana ? ['Caña', escH(r.cana)] : null, r.carrete ? ['Carrete', escH(r.carrete)] : null, r.linea ? ['Línea madre', escH(r.linea)] : null, r.leader ? ['Leader', escH(r.leader)] : null, r.equipo ? ['Equipo', escH(r.equipo)] : null, r.prof ? ['Profundidad', `${dec1(r.prof)} m`] : null, r.nota ? ['Comentario', escH(r.nota)] : null, r.fotoDe ? ['Foto de', escH(r.fotoDe)] : null
   ].filter(Boolean);
   abrirHoja(`<div class="sos-cab"><h2 id="hoja-tit" style="color:var(--texto)">${r.sin ? 'Salida sin captura' : r.especie}${r.cantidad > 1 ? ` ×${r.cantidad}` : ''}</h2><button type="button" class="sos-cerrar" data-h="cerrar">Cerrar</button></div>
     ${r.fotos && r.fotos.length ? `<div class="galeria">${r.fotos.map((_, i) => `<img src="${urlFoto(r, i)}" alt="${r.especie}, foto ${i + 1}">`).join('')}</div>` : ''}
@@ -2213,7 +2615,7 @@ function abrirDetalle(id) {
     <h3>Condiciones en ese momento</h3>
     ${conds ? `<div class="rdatos">${conds}</div><p class="nota">Datos de Open-Meteo para ese lugar y hora. La marea es aproximada.</p>` : `<p class="nota">${c && c.sinDatos ? 'No hay datos para fechas de hace más de 90 días.' : 'Se agregan solas cuando el teléfono tenga señal.'}</p>`}
     <div class="cal-btns">
-      ${!r.sin ? `<button type="button" class="btn prim" data-h="compartir" data-id="${r.id}">Compartir foto</button>` : ''}
+      ${!r.sin ? `<button type="button" class="btn prim" data-h="compartir" data-id="${r.id}">Compartir foto</button><button type="button" class="btn" data-h="enviar" data-id="${r.id}">Enviar a un amigo</button>` : ''}
       <button type="button" class="btn" data-h="mapa" data-id="${r.id}">Ver en el mapa</button>
       <a class="btn" href="https://www.google.com/maps/dir/?api=1&destination=${r.lugar.lat},${r.lugar.lng}" target="_blank" rel="noopener">Cómo llegar</a>
       <button type="button" class="btn" data-h="borrar" data-id="${r.id}">Eliminar</button>
@@ -2269,7 +2671,7 @@ const blobA64 = b => new Promise(ok => { const fr = new FileReader(); fr.onload 
 async function exportarDiario() {
   const msg = $('#d-msg'); if (msg) msg.textContent = 'Preparando respaldo…';
   const recs = await Promise.all(D.lista.map(async r => ({ ...r, fotos: await Promise.all((r.fotos || []).map(blobA64)) })));
-  const json = JSON.stringify({ app: 'Pique', tipo: 'diario', version: 2, exportado: new Date().toISOString(), puntos: misPuntos(), senderos: misSenderos(), utiles: misUtiles(), caja: miCaja(), licencia: licencia(), pescador: store.get('pescador', ''), capturas: recs });
+  const json = JSON.stringify({ app: 'Pique', tipo: 'diario', version: 2, exportado: new Date().toISOString(), puntos: misPuntos(), senderos: misSenderos(), utiles: misUtiles(), caja: miCaja(), limpiezas: await Promise.all((D.limpiezas || []).map(async r => ({ ...r, foto: r.foto ? await blobA64(r.foto) : null }))), licencia: licencia(), pescador: store.get('pescador', ''), capturas: recs });
   const blob = new Blob([json], { type: 'application/json' }), nombre = `pique-respaldo-${hoyClave}.json`;
   const file = new File([blob], nombre, { type: 'application/json' });
   try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'Respaldo de Pique' }); if (msg) msg.textContent = 'Respaldo listo. Si lo guardaste en Archivos, ya puedes traerlo a la app instalada.'; return; } } catch (e) { if (e && e.name === 'AbortError') { if (msg) msg.textContent = ''; return; } }
@@ -2280,6 +2682,10 @@ async function importarDiario(file) {
   const msg = $('#d-msg');
   try {
     const data = JSON.parse(await file.text());
+    if (data && data.tipo === 'compartido' && Array.isArray(data.capturas)) {
+      const r = await traerAmigo(data); await cargarDiario(); D.sub = 'amigos'; renderDiario();
+      const m3 = $('#am-msg'); if (m3) m3.textContent = `Listo: ${r.n} ${r.n === 1 ? 'captura' : 'capturas'} de ${r.de}.`; return;
+    }
     if (!data || data.tipo !== 'diario' || !Array.isArray(data.capturas)) throw new Error('formato');
     const aBlob = async u => (await fetch(u)).blob();
     let n = 0;
@@ -2288,6 +2694,7 @@ async function importarDiario(file) {
     if (Array.isArray(data.puntos)) { const ya = new Set(misPuntos().map(p => p.id)); const nuevos = data.puntos.filter(p => p.id && !ya.has(p.id)); np = nuevos.length; store.set('misPuntos', [...misPuntos(), ...nuevos]); llenarSelector(); }
     if (Array.isArray(data.senderos)) { const ya = new Set(misSenderos().map(x => x.id)); const nuevos = data.senderos.filter(x => x.id && !ya.has(x.id)); ns = nuevos.length; store.set('senderos', [...misSenderos(), ...nuevos]); if (typeof dibujarSenderos === 'function') try { dibujarSenderos(); } catch (e) {} }
     let nu = 0, nk = 0;
+    if (Array.isArray(data.limpiezas)) for (const r of data.limpiezas) { if (r && r.id) { if (r.foto) { try { r.foto = await (await fetch(r.foto)).blob(); } catch (e) { r.foto = null; } } await dbL.guardar(r); } }
     if (Array.isArray(data.utiles)) { const ya = new Set(misUtiles().map(x => x.id)); const nuevos = data.utiles.filter(x => x.id && !ya.has(x.id)); nu = nuevos.length; store.set('utiles', [...misUtiles(), ...nuevos]); try { dibujarUtiles(); } catch (e) {} }
     if (Array.isArray(data.caja)) data.caja.forEach(x => { if (x && x.cual && agregarACaja({ k: x.k, cual: x.cual, color: x.color || '', peso: x.peso || null })) nk++; });
     const lic = data.licencia && data.licencia.vence && !licencia(); if (lic) store.set('licencia', data.licencia);
@@ -2296,7 +2703,7 @@ async function importarDiario(file) {
     const partes = [`${n} ${n === 1 ? 'registro' : 'registros'} del diario`]; if (np) partes.push(`${np} ${np === 1 ? 'punto' : 'puntos'}`); if (ns) partes.push(`${ns} ${ns === 1 ? 'sendero' : 'senderos'}`); if (nu) partes.push(`${nu} ${nu === 1 ? 'lugar útil' : 'lugares útiles'}`); if (nk) partes.push(`${nk} ${nk === 1 ? 'cosa' : 'cosas'} de tu caja`); if (lic) partes.push('tu licencia');
     const m2 = $('#d-msg'); if (m2) m2.textContent = `Listo: se trajeron ${partes.join(', ')}.`;
     if (lic) { const li = $('#licencia'); if (li) li.innerHTML = panelLicencia(); renderAvisoLicencia(); }
-  } catch (e) { if (msg) msg.textContent = 'Ese archivo no es un respaldo del diario de Pique.'; }
+  } catch (e) { const m = $('#d-msg') || $('#am-msg'); if (m) m.textContent = 'Ese archivo no es un respaldo ni una pesca compartida de Pique.'; }
 }
 let capaCapt = null;
 function dibujarCapturas() {
@@ -2487,7 +2894,7 @@ function render() {
   document.querySelectorAll('#modos button').forEach(b => b.setAttribute('aria-pressed', b.dataset.modo === S.modo));
   renderTira(); renderAvisoLicencia();
   const d = analizarDia(deClave(S.sel));
-  renderDias(); renderPuntaje(d); renderReloj(d); renderSenuelos(d); renderMarea(d); renderTabla(d); renderKpis(d); renderEspDia(d);
+  renderHoyRes(d); renderDias(); renderPuntaje(d); renderReloj(d); renderSenuelos(d); renderMarea(d); renderTabla(d); renderKpis(d); renderEspDia(d);
   renderMes(); renderEspecies();
   if (S.vista === 'mapa') renderMapa();
 }
@@ -2507,8 +2914,9 @@ function elegirLugar(id, irHoy) {
   cargar();
 }
 function ruta() {
-  if (location.hash === '#nudos') S.guia = 'nudos';
-  const v = location.hash === '#nudos' ? 'especies' : ['hoy', 'calendario', 'mapa', 'diario', 'especies'].find(n => location.hash === '#' + n) || 'mapa';
+  const subG = ['#nudos', '#armados', '#cuidar'].find(h => location.hash === h);
+  if (subG) S.guia = subG.slice(1);
+  const v = subG ? 'especies' : ['hoy', 'calendario', 'mapa', 'diario', 'especies'].find(n => location.hash === '#' + n) || 'mapa';
   S.vista = v;
   document.querySelectorAll('.vista').forEach(s => s.classList.toggle('activa', s.id === 'v-' + v));
   document.querySelectorAll('.tabs a').forEach(a => a.removeAttribute('aria-current'));
@@ -2521,8 +2929,8 @@ function ruta() {
 function aplicarGuia() {
   const g = S.guia || 'especies';
   document.querySelectorAll('#guia-seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.guia === g));
-  $('#g-especies').hidden = g !== 'especies'; $('#g-nudos').hidden = g !== 'nudos';
-  if (g === 'nudos') renderNudos();
+  ['especies', 'nudos', 'armados', 'cuidar'].forEach(k => { $('#g-' + k).hidden = g !== k; });
+  if (g === 'nudos') renderNudos(); if (g === 'armados') renderArmados(); if (g === 'cuidar') renderCuidar();
 }
 function init() {
   S.zonaMapa = store.get('zonaMapa', null) || lugarActual().zona;
@@ -2551,19 +2959,28 @@ function init() {
     if (k === 'exportar') exportarDiario();
     if (k === 'lic-cal') icsLicencia();
     if (k === 'caja-quitar') { store.set('caja', miCaja().filter(x => x.id !== b.dataset.id)); renderDiario(); }
+    if (k === 'limpieza') abrirLimpieza();
+    if (k === 'limp-quitar') { dbL.borrar(b.dataset.id).then(cargarDiario).then(renderDiario); }
+    if (k === 'amigo-quitar') { const de = b.dataset.de; Promise.all((D.amigos || []).filter(r => r.de === de).map(r => dbA.borrar(r.key))).then(cargarDiario).then(renderDiario); }
+    if (k === 'enviar-lista') { const ids = D.lista.filter(r => !r.sin && (!D.filtroEsp || r.especie === D.filtroEsp) && (!D.filtroLugar || r.lugar.nombre === D.filtroLugar)).map(r => r.id); abrirEnviar(ids); }
+    const sb = e.target.closest('[data-sub]'); if (sb) { D.sub = sb.dataset.sub; renderDiario(); }
   });
   document.addEventListener('click', e => { const v = e.target.closest('[data-ver-cap]'); if (v) abrirDetalle(v.dataset.verCap); });
   vd.addEventListener('change', e => {
     if (e.target.dataset.filtro === 'esp') { D.filtroEsp = e.target.value; renderDiario(); }
     if (e.target.dataset.filtro === 'lugar') { D.filtroLugar = e.target.value; renderDiario(); }
     if (e.target.id === 'd-importar' && e.target.files[0]) importarDiario(e.target.files[0]);
+    if (e.target.id === 'd-amigo' && e.target.files[0]) importarDiario(e.target.files[0]);
   });
-  vd.addEventListener('submit', e => {
+  vd.addEventListener('submit', async e => {
+    if (e.target.id === 'f-nombre') { e.preventDefault(); store.set('pescador', (e.target.nombre.value || '').trim()); S.estado = 'Nombre guardado.'; $('#estado').textContent = S.estado; return; }
     if (e.target.id === 'f-caja') {
       e.preventDefault(); const v = Object.fromEntries(new FormData(e.target).entries());
       const cual = (v.cual || '').trim(); if (!cual) return;
       const pesoN = parseInt(String(v.peso || '').replace(/\D/g, ''), 10);
-      const ok = agregarACaja({ k: v.k, cual, color: v.k === 'equipo' ? '' : (v.color || '').trim(), peso: v.k === 'equipo' || !isFinite(pesoN) ? null : pesoN });
+      const esCeb = v.k === 'senuelo' || v.k === 'carnada', fFoto = $('#caja-foto') && $('#caja-foto').files[0];
+      let foto = null; if (fFoto) { try { foto = await blobA64(await comprimir(fFoto, 320, .7)); } catch (err) {} }
+      const ok = agregarACaja({ k: v.k, cual, color: esCeb ? (v.color || '').trim() : '', peso: esCeb && isFinite(pesoN) ? pesoN : null, foto });
       renderDiario(); const m = $('#caja-msg'); if (m) m.textContent = ok ? `Agregado: ${cual}.` : 'Eso ya estaba en tu caja.';
       return;
     }
@@ -2582,6 +2999,9 @@ function init() {
     if (q) { F.fotos.splice(+q.dataset.quitarFoto, 1); renderPrevFotos(); return; }
     if (!b) return; const k = b.dataset.h, id = b.dataset.id;
     if (k === 'cerrar') cerrarHoja();
+    if (k === 'bienv-ok') { const n = ($('#bienv-nombre').value || '').trim(); if (n) store.set('pescador', n); store.set('bienvenida', true); cerrarHoja(); }
+    if (k === 'enviar') abrirEnviar([id]);
+    if (k === 'enviar-si') enviarAmigo(b.dataset.ids.split(','));
     if (k === 'compartir') { const n = $('#h-nombre'); if (n) store.set('pescador', n.value.trim()); const lg = $('#h-lugar'); if (lg) store.set('compLugar', lg.value); compartirCaptura(id); }
     if (k === 'mapa') { const r = D.lista.find(x => x.id === id); cerrarHoja(); if (r) { S.zonaMapa = r.lugar.zona || S.zonaMapa; location.hash = '#mapa'; setTimeout(() => { if (mapa) { mapa.setView([r.lugar.lat, r.lugar.lng], 14); } }, 400); } }
     if (k === 'borrar') $('#h-confirmar').innerHTML = `<div class="peligro" style="align-items:center">${ICONO_ALERTA}<span style="flex:1">¿Eliminar este registro y sus fotos? No se puede deshacer.</span><button type="button" class="btn rojo" data-h="borrar-si" data-id="${id}">Eliminar</button><button type="button" class="btn" data-h="borrar-no">No</button></div>`;
@@ -2595,19 +3015,26 @@ function init() {
       e.target.value = ''; renderPrevFotos();
     }
     if (e.target.id === 'f-esp') $('#f-otra-l').hidden = e.target.value !== '__otra';
-    if (e.target.id === 'f-sin') hoja.querySelectorAll('.con-captura').forEach(x => { x.hidden = e.target.checked; });
+    if (e.target.id === 'f-sin') { hoja.querySelectorAll('.con-captura').forEach(x => { x.hidden = e.target.checked; }); const g = $('#f-guia-dev'); if (g) g.hidden = e.target.checked || !$('#f-dev').checked; }
+    if (e.target.id === 'f-dev') { const g = $('#f-guia-dev'); if (g) g.hidden = !e.target.checked; }
+    if (e.target.id === 'fl-foto' && e.target.files[0]) { try { F.fotoL = await comprimir(e.target.files[0]); $('#fl-prev').innerHTML = `<div class="fp"><img src="${URL.createObjectURL(F.fotoL)}" alt="Foto de la limpieza"></div>`; } catch (err) {} }
     if (e.target.name === 'ctipo') {
       const art = e.target.value === 'artificial';
       $('#f-carnadas').innerHTML = CARNADAS[art ? 'artificial' : 'natural'].map(c => `<option value="${c}">`).join('');
       hoja.querySelector('.solo-senuelo').hidden = !art;
     }
   });
-  hoja.addEventListener('submit', e => { if (e.target.id === 'f-cap') { e.preventDefault(); guardarCaptura(e.target); } });
+  hoja.addEventListener('submit', e => { if (e.target.id === 'f-cap') { e.preventDefault(); guardarCaptura(e.target); } if (e.target.id === 'f-limp') { e.preventDefault(); guardarLimpieza(e.target); } });
   hoja.addEventListener('input', e => { if (e.target.closest('#f-cap')) renderAvisoNormaForm(); });
   hoja.addEventListener('change', e => { if (e.target.closest('#f-cap')) setTimeout(renderAvisoNormaForm, 0); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#hoja').hidden) cerrarHoja(); });
   window.addEventListener('online', completarPendientes);
   cargarDiario().then(() => { if (S.vista === 'diario') renderDiario(); if (S.vista === 'hoy') renderEspDia(analizarDia(deClave(S.sel))); if (mapa) dibujarCapturas(); completarPendientes(); });
+  // Tema, consejos y bienvenida
+  aplicarTema(); setInterval(() => { if (store.get('tema', 'auto') === 'auto') aplicarTema(); }, 10 * 60e3);
+  $('#tema-btn').addEventListener('click', cambiarTema);
+  document.addEventListener('click', e => { const c = e.target.closest('[data-consejo]'); if (c) accionConsejo(c.dataset.consejo); const g = e.target.closest('[data-d="limpieza"]'); if (g && !e.target.closest('#v-diario')) abrirLimpieza(); const rc = e.target.closest('[data-hoy="registrar"]'); if (rc) { location.hash = '#diario'; setTimeout(abrirFormulario, 50); } });
+  if (!store.get('bienvenida', false)) setTimeout(abrirBienvenida, 600);
   // Nudos
   document.addEventListener('click', e => {
     const n = e.target.closest('[data-nudo]'); if (n) { abrirNudo(n.dataset.nudo); return; }
