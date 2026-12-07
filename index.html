@@ -572,6 +572,13 @@ html[data-tema="claro"] .subtabs button[aria-pressed="true"]{color:#fff}
 /* Foto pendiente */
 .foto-pend{display:grid;place-items:center;text-align:center;aspect-ratio:16/9;background:var(--panel-2);border:1px dashed var(--linea);border-radius:12px;color:var(--suave);font-size:13.5px;padding:14px;margin:0 0 10px}
 .foto-pend b{display:block;color:var(--texto);font-size:14.5px}
+.reco-cab{display:flex;gap:14px;align-items:center;margin:0 0 12px}
+.reco-cab b{display:block;font-size:18px}
+.reco-cab small{display:block;color:var(--suave);font-size:13.5px;margin-top:2px}
+.reco-img{flex:0 0 96px;width:96px;height:96px;border-radius:14px;object-fit:cover;background:var(--panel-2);display:grid;place-items:center;color:var(--texto)}
+.reco-img.ico svg{width:72px;height:72px}
+.reco-acc{display:flex;gap:14px;margin-top:4px}
+.caja-lista .quitar.reco{color:var(--acento);font-weight:600}
 .arco{transition:stroke-dashoffset 1s cubic-bezier(.2,.7,.2,1)}
 @media (prefers-reduced-motion:reduce){.arco{transition:none}}
 </style>
@@ -1762,7 +1769,7 @@ function pito() {
 }
 
 /* ---------- Diario del pescador ---------- */
-const VERSION = '14.1, diciembre 2026';
+const VERSION = '14.2, diciembre 2026';
 const DB = { p: null };
 function abrirDB() {
   if (DB.p) return DB.p;
@@ -1840,7 +1847,7 @@ function agregarACaja(it) {
 function panelCaja() {
   const c = miCaja();
   const grupo = k => c.filter(x => x.k === k);
-  const fila = x => { const n = pecesConItem(x); return `<li>${miniItem(x)}<span>${escH(textoItem(x))}<small>${TIPO_CAJA[x.k]}${n ? `, ${n} ${n === 1 ? 'pez' : 'peces'}` : ''}</small></span><button type="button" class="quitar" data-d="caja-quitar" data-id="${x.id}" aria-label="Quitar ${escH(x.cual)}">Quitar</button></li>`; };
+  const fila = x => { const n = pecesConItem(x); return `<li>${miniItem(x)}<span>${escH(textoItem(x))}<small>${TIPO_CAJA[x.k]}${n ? `, ${n} ${n === 1 ? 'pez' : 'peces'}` : ''}</small></span><button type="button" class="quitar reco" data-d="caja-reco" data-id="${x.id}" aria-label="Recomendar ${escH(x.cual)}">Recomendar</button><button type="button" class="quitar" data-d="caja-quitar" data-id="${x.id}" aria-label="Quitar ${escH(x.cual)}">Quitar</button></li>`; };
   return `<div class="panel" id="p-caja"><h3>Mi caja</h3>
     <p class="nota" style="margin:0 0 10px">Guarda tus señuelos, carnadas y equipos. Al registrar una captura los eliges con un toque, y aquí ves cuántos peces sacaste con cada uno.</p>
     ${c.length ? `<ul class="caja-lista">${['senuelo', 'carnada', 'cana', 'carrete', 'linea', 'leader', 'equipo'].flatMap(grupo).map(fila).join('')}</ul>` : ''}
@@ -2254,6 +2261,81 @@ function tipoIcono(it) {
 const miniItem = it => it.foto ? `<img class="mini" src="${it.foto}" alt="">` : `<span class="mini ico">${ICO_SEN[tipoIcono(it)]}</span>`;
 const itemDeCarnada = c => c && c.cual ? miCaja().find(x => (x.k === 'senuelo' || x.k === 'carnada') && minus(x.cual) === minus(c.cual) && (!x.color || minus(x.color) === minus(c.color)) && (!x.peso || +x.peso === +c.peso)) : null;
 
+/* ---------- Recomendar un señuelo o equipo ---------- */
+const misRecos = () => store.get('recos', []);
+function usoDeItem(it) {
+  const caps = D.lista.filter(r => !r.sin).filter(r => ['cana', 'carrete', 'linea', 'leader'].includes(it.k) ? minus(r[it.k]) === minus(it.cual) : it.k === 'equipo' ? minus(r.equipo) === minus(it.cual) || minus(r.cana) === minus(it.cual)
+    : r.carnada && minus(r.carnada.cual) === minus(it.cual) && (!it.color || minus(r.carnada.color) === minus(it.color)) && (!it.peso || +r.carnada.peso === +it.peso));
+  return { peces: caps.reduce((n, r) => n + (r.cantidad || 1), 0), especies: [...new Set(caps.map(r => r.especie))] };
+}
+function abrirRecomendar(id) {
+  const it = miCaja().find(x => x.id === id); if (!it) return;
+  const u = usoDeItem(it);
+  abrirHoja(`<div class="sos-cab"><h2 id="hoja-tit" style="color:var(--texto)">Recomendar</h2><button type="button" class="sos-cerrar" data-h="cerrar">Cancelar</button></div>
+    <div class="reco-cab">${it.foto ? `<img class="reco-img" src="${it.foto}" alt="">` : `<span class="reco-img ico">${ICO_SEN[tipoIcono(it)]}</span>`}<div><b>${escH(textoItem(it))}</b><small>${TIPO_CAJA[it.k]}${u.peces ? `. Sacaste ${u.peces} ${u.peces === 1 ? 'pez' : 'peces'} con él` : ''}</small></div></div>
+    ${!it.foto ? '<p class="nota" style="margin:0 0 8px">Tip: agrégale una foto en Mi caja (sácale una foto a tu señuelo) y la recomendación se ve mucho mejor.</p>' : ''}
+    <form id="f-reco" class="form-cap" novalidate>
+      <label>¿Para qué especie?<input name="para" maxlength="60" autocomplete="off" value="${escH(u.especies.join(', ').toLowerCase())}" placeholder="Ej. bonito, jurel"></label>
+      <label>¿Cómo usarlo?<textarea name="nota" rows="2" maxlength="200" placeholder="Ej. lánzalo lejos y recógelo rápido a media agua"></textarea></label>
+      <label>¿Dónde conseguirlo? (opcional)<input name="donde" maxlength="80" autocomplete="off" placeholder="Ej. tienda de pesca de Los Vilos"></label>
+      <label>Tu nombre<input name="nombre" maxlength="30" autocomplete="name" value="${escH(store.get('pescador', '') || '')}" placeholder="Ej. Nicolás"></label>
+      <button type="button" class="btn prim grande" data-h="reco-img" data-id="${it.id}">Compartir como imagen</button>
+      <small class="ayuda">Para WhatsApp o Instagram: la ve cualquiera, tenga o no Pique.</small>
+      <button type="button" class="btn grande" data-h="reco-env" data-id="${it.id}">Enviar a Pique de un amigo</button>
+      <small class="ayuda">Tu amigo lo trae en Diario, Amigos, y lo agrega a su caja con un toque.</small>
+      <p class="nota" id="reco-msg"></p>
+    </form>`);
+}
+function datosReco(id) {
+  const it = miCaja().find(x => x.id === id), f = $('#f-reco'); if (!it || !f) return null;
+  const nombre = (f.nombre.value || '').trim(); if (nombre) store.set('pescador', nombre);
+  return { it, nombre, para: (f.para.value || '').trim(), nota: (f.nota.value || '').trim(), donde: (f.donde.value || '').trim(), peces: usoDeItem(it).peces };
+}
+async function compartirArchivo(file, msg, okTxt, descTxt) {
+  try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); if (msg) msg.textContent = okTxt; return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; document.body.appendChild(a); a.click(); a.remove();
+  if (msg) msg.textContent = descTxt;
+}
+async function recoImagen(id) {
+  const d = datosReco(id); if (!d) return; const msg = $('#reco-msg'); msg.textContent = 'Preparando imagen…';
+  const W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
+  g.fillStyle = '#0C1822'; g.fillRect(0, 0, W, H);
+  const src = d.it.foto || 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(ICO_SEN[tipoIcono(d.it)].replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="480" height="480" ').replace(/currentColor/g, '#E7EFF4'));
+  const img = await new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
+  const FH = 760;
+  g.fillStyle = '#13232F'; g.fillRect(0, 0, W, FH);
+  if (img) { if (d.it.foto) { const k = Math.max(W / img.width, FH / img.height), w = img.width * k, h = img.height * k; g.save(); g.beginPath(); g.rect(0, 0, W, FH); g.clip(); g.drawImage(img, (W - w) / 2, (FH - h) / 2, w, h); g.restore(); } else g.drawImage(img, (W - 520) / 2, (FH - 520) / 2, 520, 520); }
+  const linea = (t, font, color, maxL, sep) => { g.font = font; g.fillStyle = color; const pal = t.split(/\s+/), ls = []; let ln = ''; for (const p of pal) { const pr = ln ? ln + ' ' + p : p; if (g.measureText(pr).width > W - 112 && ln) { ls.push(ln); ln = p; } else ln = pr; } if (ln) ls.push(ln); ls.slice(0, maxL).forEach(l => { y += sep; g.fillText(l, 56, y); }); };
+  let y = FH + 20;
+  linea(d.it.k === 'senuelo' ? 'SEÑUELO RECOMENDADO' : `${TIPO_CAJA[d.it.k].toUpperCase()} RECOMENDADO`, '700 28px Archivo, sans-serif', '#2FD3A6', 1, 46);
+  linea(textoItem(d.it), '800 60px Archivo, sans-serif', '#E7EFF4', 2, 66);
+  if (d.para) linea(`Para ${d.para}`, '600 34px Archivo, sans-serif', '#C9D6DE', 1, 50);
+  if (d.peces) linea(`Con él saqué ${d.peces} ${d.peces === 1 ? 'pez' : 'peces'}`, '500 30px Archivo, sans-serif', '#8DA3B3', 1, 44);
+  if (d.nota) linea(`“${d.nota}”`, 'italic 400 32px Archivo, sans-serif', '#C9D6DE', 3, 44);
+  if (d.donde) linea(`Dónde: ${d.donde}`, '500 28px Archivo, sans-serif', '#8DA3B3', 1, 42);
+  if (d.nombre) { g.font = '600 30px Archivo, sans-serif'; g.fillStyle = '#E7EFF4'; g.fillText(`Recomendado por ${d.nombre}`, 56, H - 40); }
+  g.fillStyle = '#5D7686'; g.font = '600 26px Archivo, sans-serif'; g.textAlign = 'right'; g.fillText('Pique', W - 56, H - 40); g.textAlign = 'left';
+  const blob = await new Promise(ok => cv.toBlob(ok, 'image/jpeg', .9));
+  await compartirArchivo(new File([blob], `recomendado-${d.it.cual}`.replace(/\s+/g, '-').toLowerCase() + '.jpg', { type: 'image/jpeg' }), msg, 'Listo.', 'Se descargó la imagen. Compártela por WhatsApp o Instagram.');
+}
+async function recoEnviar(id) {
+  const d = datosReco(id); if (!d) return; const msg = $('#reco-msg');
+  if (!d.nombre) { msg.textContent = 'Escribe tu nombre para que tu amigo sepa quién lo recomienda.'; return; }
+  const { k, cual, color, peso, foto } = d.it;
+  const json = JSON.stringify({ app: 'Pique', tipo: 'senuelo', version: 1, de: d.nombre, enviado: new Date().toISOString(), item: { k, cual, color, peso, foto: foto || null }, para: d.para, nota: d.nota, donde: d.donde, peces: d.peces });
+  const file = new File([json], `pique-recomienda-${cual}`.replace(/\s+/g, '-').toLowerCase() + '.json', { type: 'application/json' });
+  await compartirArchivo(file, msg, 'Listo.', `Se descargó "${file.name}". Envíalo por WhatsApp a tu amigo.`);
+}
+function traerReco(data) {
+  const r = { id: 'r' + Date.now().toString(36), de: String(data.de || 'Amigo').slice(0, 30), item: data.item, para: data.para || '', nota: data.nota || '', donde: data.donde || '', peces: data.peces || 0, recibido: Date.now() };
+  store.set('recos', [r, ...misRecos()]); return r;
+}
+function panelRecos() {
+  const l = misRecos(); if (!l.length) return '';
+  return `<div class="panel"><h3>Recomendados por amigos</h3><ul class="caja-lista">${l.map(r => `<li>${miniItem(r.item)}<span><b>${escH(textoItem(r.item))}</b><small>${escH(r.de)} lo recomienda${r.para ? ` para ${escH(r.para)}` : ''}${r.peces ? `. Sacó ${r.peces} ${r.peces === 1 ? 'pez' : 'peces'}` : ''}</small>${r.nota ? `<small class="nota-amigo">"${escH(r.nota)}"</small>` : ''}${r.donde ? `<small>Dónde: ${escH(r.donde)}</small>` : ''}
+    <span class="reco-acc"><button type="button" class="enlace-nudo" data-d="reco-caja" data-id="${r.id}">Agregar a mi caja</button><button type="button" class="enlace-nudo tenue" data-d="reco-quitar" data-id="${r.id}">Quitar</button></span></span></li>`).join('')}</ul></div>`;
+}
+
 /* ---------- Instalar Pique ---------- */
 const ENLACE = 'https://nicolasgoast-cloud.github.io/pique/';
 let promptInstalar = null;
@@ -2606,7 +2688,7 @@ function renderDiario() {
   }
   if (sub === 'stats') cuerpo = `${tuAporte()}${estadisticas(todas) || '<p class="nota">Registra tu primera captura para ver tus estadísticas.</p>'}`;
   if (sub === 'caja') cuerpo = panelCaja();
-  if (sub === 'amigos') cuerpo = panelAmigos();
+  if (sub === 'amigos') cuerpo = panelAmigos() + panelRecos();
   if (sub === 'mas') cuerpo = `<div class="panel respaldo"><h3>Respaldo</h3><p class="nota" style="margin:0 0 10px">Tu diario, tu caja, tus limpiezas, puntos, lugares útiles y senderos se guardan solo en este teléfono. Si borras la app o los datos del navegador, se pierden. Haz un respaldo de vez en cuando y guárdalo en Archivos, Drive o tu correo.</p>
       <div class="cal-btns" style="margin:0"><button type="button" class="btn" data-d="exportar">Guardar mis datos</button><label class="btn"><input type="file" accept="application/json,.json" class="sr" id="d-importar">Traer mis datos</label></div><p class="nota" id="d-msg"></p></div>
       <div class="panel"><h3>Tu nombre de pescador</h3><form id="f-nombre" class="caja-form"><label class="ancho">Aparece al compartir<input name="nombre" maxlength="30" autocomplete="name" value="${escH(store.get('pescador', '') || '')}" placeholder="Ej. Nicolás"></label><button type="submit" class="btn ancho">Guardar nombre</button></form></div>`;
@@ -2710,6 +2792,10 @@ async function importarDiario(file) {
   const msg = $('#d-msg');
   try {
     const data = JSON.parse(await file.text());
+    if (data && data.tipo === 'senuelo' && data.item && data.item.cual) {
+      const r = traerReco(data); D.sub = 'amigos'; renderDiario();
+      const m3 = $('#am-msg'); if (m3) m3.textContent = `Listo: ${r.de} te recomienda ${textoItem(r.item)}.`; return;
+    }
     if (data && data.tipo === 'compartido' && Array.isArray(data.capturas)) {
       const r = await traerAmigo(data); await cargarDiario(); D.sub = 'amigos'; renderDiario();
       const m3 = $('#am-msg'); if (m3) m3.textContent = `Listo: ${r.n} ${r.n === 1 ? 'captura' : 'capturas'} de ${r.de}.`; return;
@@ -2724,7 +2810,7 @@ async function importarDiario(file) {
     let nu = 0, nk = 0;
     if (Array.isArray(data.limpiezas)) for (const r of data.limpiezas) { if (r && r.id) { if (r.foto) { try { r.foto = await (await fetch(r.foto)).blob(); } catch (e) { r.foto = null; } } await dbL.guardar(r); } }
     if (Array.isArray(data.utiles)) { const ya = new Set(misUtiles().map(x => x.id)); const nuevos = data.utiles.filter(x => x.id && !ya.has(x.id)); nu = nuevos.length; store.set('utiles', [...misUtiles(), ...nuevos]); try { dibujarUtiles(); } catch (e) {} }
-    if (Array.isArray(data.caja)) data.caja.forEach(x => { if (x && x.cual && agregarACaja({ k: x.k, cual: x.cual, color: x.color || '', peso: x.peso || null })) nk++; });
+    if (Array.isArray(data.caja)) data.caja.forEach(x => { if (x && x.cual && agregarACaja({ k: x.k, cual: x.cual, color: x.color || '', peso: x.peso || null, foto: x.foto || null })) nk++; });
     const lic = data.licencia && data.licencia.vence && !licencia(); if (lic) store.set('licencia', data.licencia);
     if (data.pescador && !store.get('pescador', '')) store.set('pescador', data.pescador);
     await cargarDiario(); renderDiario();
@@ -2988,6 +3074,9 @@ function init() {
     if (k === 'lic-cal') icsLicencia();
     if (k === 'caja-quitar') { store.set('caja', miCaja().filter(x => x.id !== b.dataset.id)); renderDiario(); }
     if (k === 'limpieza') abrirLimpieza();
+    if (k === 'caja-reco') abrirRecomendar(b.dataset.id);
+    if (k === 'reco-quitar') { store.set('recos', misRecos().filter(r => r.id !== b.dataset.id)); renderDiario(); }
+    if (k === 'reco-caja') { const r = misRecos().find(x => x.id === b.dataset.id); if (r) { const ok = agregarACaja({ k: r.item.k || 'senuelo', cual: r.item.cual, color: r.item.color || '', peso: r.item.peso || null, foto: r.item.foto || null }); S.estado = ok ? `"${r.item.cual}" quedó en tu caja.` : 'Ya lo tenías en tu caja.'; S.aviso = false; $('#estado').textContent = S.estado; } }
     if (k === 'limp-quitar') { dbL.borrar(b.dataset.id).then(cargarDiario).then(renderDiario); }
     if (k === 'amigo-quitar') { const de = b.dataset.de; Promise.all((D.amigos || []).filter(r => r.de === de).map(r => dbA.borrar(r.key))).then(cargarDiario).then(renderDiario); }
     if (k === 'enviar-lista') { const ids = D.lista.filter(r => !r.sin && (!D.filtroEsp || r.especie === D.filtroEsp) && (!D.filtroLugar || r.lugar.nombre === D.filtroLugar)).map(r => r.id); abrirEnviar(ids); }
@@ -3007,7 +3096,7 @@ function init() {
       const cual = (v.cual || '').trim(); if (!cual) return;
       const pesoN = parseInt(String(v.peso || '').replace(/\D/g, ''), 10);
       const esCeb = v.k === 'senuelo' || v.k === 'carnada', fFoto = $('#caja-foto') && $('#caja-foto').files[0];
-      let foto = null; if (fFoto) { try { foto = await blobA64(await comprimir(fFoto, 320, .7)); } catch (err) {} }
+      let foto = null; if (fFoto) { try { foto = await blobA64(await comprimir(fFoto, 640, .75)); } catch (err) {} }
       const ok = agregarACaja({ k: v.k, cual, color: esCeb ? (v.color || '').trim() : '', peso: esCeb && isFinite(pesoN) ? pesoN : null, foto });
       renderDiario(); const m = $('#caja-msg'); if (m) m.textContent = ok ? `Agregado: ${cual}.` : 'Eso ya estaba en tu caja.';
       return;
@@ -3031,6 +3120,8 @@ function init() {
     if (k === 'enviar') abrirEnviar([id]);
     if (k === 'editar') { const r = D.lista.find(x => x.id === id); if (r) abrirFormulario(r); }
     if (k === 'enviar-si') enviarAmigo(b.dataset.ids.split(','));
+    if (k === 'reco-img') recoImagen(b.dataset.id);
+    if (k === 'reco-env') recoEnviar(b.dataset.id);
     if (k === 'compartir') { const n = $('#h-nombre'); if (n) store.set('pescador', n.value.trim()); const lg = $('#h-lugar'); if (lg) store.set('compLugar', lg.value); compartirCaptura(id); }
     if (k === 'mapa') { const r = D.lista.find(x => x.id === id); cerrarHoja(); if (r) { S.zonaMapa = r.lugar.zona || S.zonaMapa; location.hash = '#mapa'; setTimeout(() => { if (mapa) { mapa.setView([r.lugar.lat, r.lugar.lng], 14); } }, 400); } }
     if (k === 'borrar') $('#h-confirmar').innerHTML = `<div class="peligro" style="align-items:center">${ICONO_ALERTA}<span style="flex:1">¿Eliminar este registro y sus fotos? No se puede deshacer.</span><button type="button" class="btn rojo" data-h="borrar-si" data-id="${id}">Eliminar</button><button type="button" class="btn" data-h="borrar-no">No</button></div>`;
