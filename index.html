@@ -38,7 +38,7 @@
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%;background:var(--fondo)}
-body{margin:0;background:var(--fondo);color:var(--texto);font:15px/1.45 var(--f);font-variant-numeric:tabular-nums;
+html{background:var(--fondo)}body{margin:0;background:transparent;color:var(--texto);font:15px/1.45 var(--f);font-variant-numeric:tabular-nums;
   padding-bottom:calc(66px + var(--safe-b));-webkit-font-smoothing:antialiased}
 button,select{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--acento);outline-offset:2px}
@@ -574,6 +574,19 @@ html[data-tema="claro"] .subtabs button[aria-pressed="true"]{color:#fff}
 .bienv-logo{width:56px;height:56px;border-radius:16px;background:rgba(79,182,240,.12);display:grid;place-items:center;color:var(--acento)}
 .bienv-logo svg{width:32px;height:32px}
 .bienv h2{font-size:30px;font-weight:800;font-stretch:85%;margin:12px 0 6px}
+.fondo-curvas{position:fixed;inset:-12%;z-index:0;pointer-events:none;background:url(img/fondo-curvas.svg) center/cover no-repeat;opacity:.34;animation:olas 48s ease-in-out infinite alternate;will-change:transform}
+main.wrap{position:relative;z-index:1}
+.fondo-curvas.f2{opacity:.1;animation-duration:31s;animation-direction:alternate-reverse}
+@keyframes olas{0%{transform:translate3d(-2.5%,-1.5%,0) scale(1.04) rotate(-1deg)}50%{transform:translate3d(2%,1.5%,0) scale(1.09) rotate(.7deg)}100%{transform:translate3d(-1%,2.5%,0) scale(1.05) rotate(1.4deg)}}
+html[data-tema="claro"] .fondo-curvas{filter:invert(1) hue-rotate(180deg);opacity:.14}html[data-tema="claro"] .fondo-curvas.f2{opacity:.06}
+@media (prefers-reduced-motion:reduce){.fondo-curvas{animation:none}}
+.caja-gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;margin:0 0 12px}
+.caja-tile{display:flex;flex-direction:column;gap:6px;padding:0;border:1px solid var(--linea);border-radius:14px;background:var(--panel-2);overflow:hidden;cursor:pointer;text-align:left;color:var(--texto);font:inherit}
+.caja-tile .ft{aspect-ratio:1;display:grid;place-items:center;background:#0E1A24;overflow:hidden}.caja-tile .ft img{width:100%;height:100%;object-fit:cover}.caja-tile .ft svg{width:58%;height:58%;color:var(--acento)}
+.caja-tile b{font-size:13px;font-weight:700;padding:0 9px;line-height:1.25}.caja-tile small{font-size:11.5px;color:var(--suave);padding:0 9px 9px}
+.caja-gt{margin:4px 0 6px;font-size:13px;color:var(--suave);font-weight:700}
+.cv-foto{width:100%;max-height:52vh;object-fit:contain;border-radius:14px;background:#0E1A24;display:block}.cv-ico{display:grid;place-items:center;height:220px;border-radius:14px;background:#0E1A24}.cv-ico svg{width:140px;height:140px;color:var(--acento)}
+.cv-dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:12px 0;font-size:15px}.cv-dl dt{color:var(--suave)}.cv-dl dd{margin:0}
 .priv{margin:0;padding-left:18px;display:grid;gap:8px;font-size:14px;line-height:1.45;color:var(--suave)}.priv b{color:var(--texto)}
 .bienv-paso{margin:0 0 4px;font-size:13px;color:var(--acento);font-weight:700}.bienv-error{color:#FF8A7A;font-size:14px;margin:8px 0 0}
 html[data-tema="claro"] .bienv-error{color:#B3261E}
@@ -595,6 +608,7 @@ html[data-tema="claro"] .bienv-error{color:#B3261E}
 </style>
 </head>
 <body>
+<div class="fondo-curvas" aria-hidden="true"></div><div class="fondo-curvas f2" aria-hidden="true"></div>
 <header class="cab">
   <div class="wrap">
     <div class="cab-fila">
@@ -1824,7 +1838,7 @@ function pito() {
 }
 
 /* ---------- Diario del pescador ---------- */
-const VERSION = '15.1, diciembre 2026';
+const VERSION = '15.2, diciembre 2026';
 const DB = { p: null };
 function abrirDB() {
   if (DB.p) return DB.p;
@@ -1902,10 +1916,12 @@ function agregarACaja(it) {
 function panelCaja() {
   const c = miCaja();
   const grupo = k => c.filter(x => x.k === k);
+  const tile = x => { const n = pecesConItem(x); return `<button type="button" class="caja-tile" data-d="caja-ver" data-id="${x.id}" aria-label="Ver ${escH(textoItem(x))}"><span class="ft">${x.foto ? `<img src="${x.foto}" alt="" loading="lazy">` : ICO_SEN[tipoIcono(x)]}</span><b>${escH(textoItem(x))}</b><small>${n ? `${n} ${n === 1 ? 'pez' : 'peces'}` : 'Sin capturas aún'}</small></button>`; };
   const fila = x => { const n = pecesConItem(x); return `<li>${miniItem(x)}<span>${escH(textoItem(x))}<small>${TIPO_CAJA[x.k]}${n ? `, ${n} ${n === 1 ? 'pez' : 'peces'}` : ''}</small></span><button type="button" class="quitar" data-d="caja-editar" data-id="${x.id}" aria-label="Editar ${escH(x.cual)}">Editar</button><button type="button" class="quitar reco" data-d="caja-reco" data-id="${x.id}" aria-label="Recomendar ${escH(x.cual)}">Recomendar</button></li>`; };
   return `<div class="panel" id="p-caja"><h3>Mi caja</h3>
     <p class="nota" style="margin:0 0 10px">Guarda tus señuelos, carnadas y equipos. Al registrar una captura los eliges con un toque, y aquí ves cuántos peces sacaste con cada uno.</p>
-    ${c.length ? `<ul class="caja-lista">${['senuelo', 'carnada', 'cana', 'carrete', 'linea', 'leader', 'equipo'].flatMap(grupo).map(fila).join('')}</ul>` : ''}
+    ${['senuelo', 'carnada', 'cana', 'carrete', 'linea', 'leader', 'equipo'].filter(k => grupo(k).length).map(k => `<p class="caja-gt">${TIPO_CAJA[k]}${grupo(k).length > 1 ? 's' : ''}</p><div class="caja-gal">${grupo(k).map(tile).join('')}</div>`).join('')}
+    ${c.length ? '<p class="nota" style="margin:-4px 0 12px">Toca una imagen para verla en grande, editarla o recomendarla.</p>' : ''}
     <form id="f-caja" class="caja-form">
       <label>Tipo<select name="k">${Object.entries(TIPO_CAJA).filter(([k]) => k !== 'equipo').map(([k, t]) => `<option value="${k}">${t}</option>`).join('')}</select></label>
       <label>Nombre<input name="cual" maxlength="40" required autocomplete="off" placeholder="Ej. Jig metálico"></label>
@@ -2395,6 +2411,15 @@ function usoDeItem(it) {
   const caps = D.lista.filter(r => !r.sin).filter(r => ['cana', 'carrete', 'linea', 'leader'].includes(it.k) ? minus(r[it.k]) === minus(it.cual) : it.k === 'equipo' ? minus(r.equipo) === minus(it.cual) || minus(r.cana) === minus(it.cual)
     : r.carnada && minus(r.carnada.cual) === minus(it.cual) && (!it.color || minus(r.carnada.color) === minus(it.color)) && (!it.peso || +r.carnada.peso === +it.peso));
   return { peces: caps.reduce((n, r) => n + (r.cantidad || 1), 0), especies: [...new Set(caps.map(r => r.especie))] };
+}
+function abrirItemCaja(id) {
+  const it = miCaja().find(x => x.id === id); if (!it) return;
+  const u = usoDeItem(it);
+  abrirHoja(`<div class="sos-cab"><h2 id="hoja-tit" style="color:var(--texto)">${escH(it.cual)}</h2><button type="button" class="sos-cerrar" data-h="cerrar">Cerrar</button></div>
+    ${it.foto ? `<img class="cv-foto" src="${it.foto}" alt="${escH(textoItem(it))}">` : `<div class="cv-ico">${ICO_SEN[tipoIcono(it)]}</div>`}
+    <dl class="cv-dl"><dt>Tipo</dt><dd>${TIPO_CAJA[it.k]}</dd>${it.color ? `<dt>Color</dt><dd>${escH(it.color)}</dd>` : ''}${it.peso ? `<dt>Peso</dt><dd>${escH(String(it.peso))} g</dd>` : ''}
+    <dt>Capturas</dt><dd>${u.peces ? `${u.peces} ${u.peces === 1 ? 'pez' : 'peces'}${u.especies.length ? `: ${u.especies.map(escH).join(', ')}` : ''}` : 'Todavía ninguna'}</dd></dl>
+    <div class="cal-btns"><button type="button" class="btn prim" data-h="cv-reco" data-id="${it.id}">Recomendar a un amigo</button><button type="button" class="btn" data-h="cv-editar" data-id="${it.id}">Editar</button></div>`);
 }
 function abrirRecomendar(id) {
   const it = miCaja().find(x => x.id === id); if (!it) return;
@@ -3237,6 +3262,7 @@ function init() {
     if (k === 'limpieza') abrirLimpieza();
     if (k === 'caja-reco') abrirRecomendar(b.dataset.id);
     if (k === 'caja-editar') abrirEditarCaja(b.dataset.id);
+    if (k === 'caja-ver') abrirItemCaja(b.dataset.id);
     if (k === 'reco-quitar') { store.set('recos', misRecos().filter(r => r.id !== b.dataset.id)); renderDiario(); }
     if (k === 'reco-caja') { const r = misRecos().find(x => x.id === b.dataset.id); if (r) { const ok = agregarACaja({ k: r.item.k || 'senuelo', cual: r.item.cual, color: r.item.color || '', peso: r.item.peso || null, foto: r.item.foto || null }); S.estado = ok ? `"${r.item.cual}" quedó en tu caja.` : 'Ya lo tenías en tu caja.'; S.aviso = false; $('#estado').textContent = S.estado; } }
     if (k === 'limp-compartir') limpImagen(b.dataset.id);
@@ -3279,6 +3305,8 @@ function init() {
     if (q) { F.fotos.splice(+q.dataset.quitarFoto, 1); renderPrevFotos(); return; }
     if (!b) return; const k = b.dataset.h, id = b.dataset.id;
     if (k === 'cerrar') cerrarHoja();
+    if (k === 'cv-editar') abrirEditarCaja(b.dataset.id);
+    if (k === 'cv-reco') abrirRecomendar(b.dataset.id);
     if (k === 'bienv-ok') {
       const inp = $('#bienv-nombre'), n = (inp.value || '').trim().replace(/\s+/g, ' ');
       if (n.replace(/[^\p{L}]/gu, '').length < 2) { $('#bienv-error').hidden = false; inp.focus(); return; }
