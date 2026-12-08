@@ -629,6 +629,15 @@ main.wrap>p,main.wrap .estado,.cuidar-intro,.vista>.compromisos,#g-cuidar>.compr
 .car-dots{display:flex;gap:4px;margin-top:4px}.car-dots button{width:30px;height:30px;border:0;background:none;padding:0;display:grid;place-items:center;cursor:pointer}.car-dots button::before{content:"";width:8px;height:8px;border-radius:4px;background:var(--linea)}.car-dots button[aria-pressed="true"]::before{width:20px;background:var(--acento)}
 .cuidar-intro{margin:0 0 8px;color:var(--suave);font-size:15px}
 @media (prefers-reduced-motion:reduce){.carrusel img{transition:none}}
+.firma-cab{display:block;font-size:12.5px;line-height:1.2;color:var(--suave);text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:-4px 0 6px 37px}
+.firma-cab[hidden]{display:none}
+.firma-cab:hover{color:var(--texto)}
+.qr-inst{display:flex;gap:14px;align-items:center;margin:8px 0 12px}.qr-inst img{width:132px;height:132px;border-radius:12px;background:#fff;padding:6px;flex:none}.qr-inst p{margin:0;font-size:14px;color:var(--suave)}
+.pegar{display:flex;gap:8px;flex-wrap:wrap}.pegar input{flex:1 1 200px;min-height:44px;border-radius:10px;border:1px solid var(--linea);background:var(--panel-2);color:var(--texto);padding:0 12px;font:inherit;font-size:16px}
+.cap-boton{width:100%;text-align:left;background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;display:flex}
+.cap-boton:focus-visible{outline:2px solid var(--acento);outline-offset:3px;border-radius:12px}
+.comp-foto{border-radius:14px;overflow:hidden;background:var(--panel-2);display:grid;place-items:center}.comp-foto img{width:100%;max-height:62vh;object-fit:contain;display:block}
+.dev{font-size:12px;color:var(--acento);font-weight:600}
 /* Foto pendiente */
 .foto-pend{display:grid;place-items:center;text-align:center;aspect-ratio:16/9;background:var(--panel-2);border:1px dashed var(--linea);border-radius:12px;color:var(--suave);font-size:13.5px;padding:14px;margin:0 0 10px}
 .foto-pend b{display:block;color:var(--texto);font-size:14.5px}
@@ -656,6 +665,7 @@ main.wrap>p,main.wrap .estado,.cuidar-intro,.vista>.compromisos,#g-cuidar>.compr
         <svg class="pin" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 15s5-4.6 5-8.5A5 5 0 0 0 3 6.5C3 10.4 8 15 8 15z" fill="currentColor"/><circle cx="8" cy="6.5" r="1.8" fill="#0C1822"/></svg>
         <select id="lugar"></select></label>
     </div>
+    <a href="#diario" class="firma-cab" id="firma-cab" hidden></a>
     <div class="seg" role="group" aria-label="Modalidad de pesca" id="modos">
       <button type="button" data-modo="orilla">Orilla</button>
       <button type="button" data-modo="roca">Roca</button>
@@ -749,7 +759,7 @@ const pad = n => String(n).padStart(2, '0');
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const store = {
   get(k, d) { try { const v = localStorage.getItem('pique.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
-  set(k, v) { try { localStorage.setItem('pique.' + k, JSON.stringify(v)); } catch (e) {} }
+  set(k, v) { try { localStorage.setItem('pique.' + k, JSON.stringify(v)); } catch (e) {} if ((k === 'pescador' || k === 'apodo') && typeof renderFirmaCab === 'function') setTimeout(renderFirmaCab, 0); }
 };
 
 /* ---------- Lugares ---------- */
@@ -1969,7 +1979,7 @@ function pito() {
 }
 
 /* ---------- Diario del pescador ---------- */
-const VERSION = '17, diciembre 2026';
+const VERSION = '18, diciembre 2026';
 const DB = { p: null };
 function abrirDB() {
   if (DB.p) return DB.p;
@@ -2256,6 +2266,13 @@ function accionConsejo(k) {
 }
 const consejoAzar = c => { const l = CONSEJOS.filter(x => x.c === c); return l[Math.floor(Math.random() * l.length)].t; };
 
+// Nombre del pescador bajo el logo
+function renderFirmaCab() {
+  const el = document.getElementById('firma-cab'); if (!el) return;
+  const n = (store.get('pescador', '') || '').trim(), a = limpiarApodo(store.get('apodo', ''));
+  el.hidden = !n; el.textContent = n ? `${n}${a ? ` "${a}"` : ''} · #${codigoPescador()}` : '';
+  el.setAttribute('aria-label', n ? `Pescador: ${el.textContent}. Ir al diario` : '');
+}
 // Apodo y código de pescador (sin cuenta ni contraseña)
 const ALFA_COD = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 function codigoPescador() {
@@ -2413,11 +2430,14 @@ function tuAporte() {
 function abrirEnviar(ids) {
   const n = ids.length;
   abrirHoja(`<div class="sos-cab"><h2 id="hoja-tit" style="color:var(--texto)">Enviar a un amigo</h2><button type="button" class="sos-cerrar" data-h="cerrar">Cancelar</button></div>
-    <p>${n === 1 ? 'Vas a enviar esta captura' : `Vas a enviar ${n} capturas`} con su foto, especie, señuelo, comentario y condiciones. Tu amigo la abre en Pique, en Diario, Amigos.</p>
+    <p>${n === 1 ? 'Vas a enviar esta captura' : `Vas a enviar ${n} capturas`} con su foto, especie, señuelo, comentario y condiciones.</p>
     <label class="lugar-op">Tu nombre<input id="env-nombre" maxlength="30" autocomplete="name" value="${escH(store.get('pescador', '') || '')}" placeholder="Ej. Nicolás"></label>
     <label class="lugar-op">Lugar<select id="env-lugar">${[['nada', 'No mostrar el lugar'], ['zona', 'Solo la playa o zona'], ['exacto', 'Punto exacto (con coordenadas)']].map(([v, t]) => `<option value="${v}" ${store.get('envLugar', 'zona') === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
-    <p class="nota">Se envía como archivo por WhatsApp u otra app. Tu amigo toca "Traer pesca de un amigo" y lo elige.</p>
-    <button type="button" class="btn prim grande" data-h="enviar-si" data-ids="${ids.join(',')}" style="width:100%;margin-top:10px">Enviar</button><p class="nota" id="env-msg"></p>`);
+    <button type="button" class="btn prim grande" data-h="enviar-link" data-ids="${ids.join(',')}" style="width:100%;margin-top:10px">Enviar enlace</button>
+    <small class="ayuda">Lo más fácil: tu amigo toca el enlace en WhatsApp y ve tu pesca al tiro, con fotos y detalles. Las fotos van en tamaño reducido.</small>
+    <button type="button" class="btn" data-h="enviar-si" data-ids="${ids.join(',')}" style="width:100%;margin-top:10px">Enviar archivo (fotos en alta)</button>
+    <small class="ayuda">Tu amigo lo abre en Diario, Amigos, con "Traer pesca de un amigo".</small>
+    <p class="nota" id="env-msg"></p>`);
 }
 async function enviarAmigo(ids) {
   const nombre = ($('#env-nombre').value || '').trim(), modoL = $('#env-lugar').value, msg = $('#env-msg');
@@ -2448,15 +2468,109 @@ async function traerAmigo(data) {
   }
   return { de, n };
 }
+/* ---------- Compartir por enlace (sin servidor: los datos viajan dentro del enlace) ---------- */
+const BASE_APP = 'https://app.alpique.cl/';
+const MAX_ENLACE = 60000;
+async function aEnlace(obj) {
+  const t = JSON.stringify(obj); let bytes, pre;
+  if (window.CompressionStream) { bytes = new Uint8Array(await new Response(new Blob([t]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()); pre = 'g'; }
+  else { bytes = new TextEncoder().encode(t); pre = 'j'; }
+  let bin = ''; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return pre + btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+async function deEnlace(z) {
+  const pre = z[0], b64 = z.slice(1).replace(/-/g, '+').replace(/_/g, '/');
+  const bin = atob(b64 + '==='.slice((b64.length + 3) % 4)), bytes = Uint8Array.from(bin, ch => ch.charCodeAt(0));
+  if (pre === 'g') { if (!window.DecompressionStream) throw new Error('nogzip'); return JSON.parse(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text()); }
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+async function miniFoto(src, max = 340, q = .55) {
+  try { const b = src instanceof Blob ? src : await (await fetch(src)).blob(); return await blobA64(await comprimir(b, max, q)); } catch (e) { return null; }
+}
+async function compartirEnlace(url, texto, msg) {
+  try { if (navigator.share) { await navigator.share({ text: texto, url }); if (msg) msg.textContent = 'Listo.'; return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(texto + '\n' + url); if (msg) msg.textContent = 'Enlace copiado. Pégalo en el chat de tu amigo.'; } catch (e) { if (msg) msg.textContent = 'No se pudo copiar el enlace.'; }
+}
+async function enviarEnlace(ids) {
+  const nombre = ($('#env-nombre').value || '').trim(), modoL = $('#env-lugar').value, msg = $('#env-msg');
+  if (!nombre) { msg.textContent = 'Escribe tu nombre para que tu amigo sepa de quién es.'; return; }
+  store.set('pescador', nombre); store.set('envLugar', modoL); msg.textContent = 'Preparando el enlace…';
+  const recs = D.lista.filter(r => ids.includes(r.id) && !r.sin).sort((a, b) => b.t - a.t);
+  const caps = [];
+  for (const r of recs) {
+    const c = r.cond && !r.cond.sinDatos ? { pts: r.cond.pts, sube: r.cond.sube, viento: r.cond.viento, ola: r.cond.ola, agua: r.cond.agua, fase: r.cond.fase } : null;
+    caps.push({ id: r.id, t: r.t, especie: r.especie, cantidad: r.cantidad, devuelto: r.devuelto, modo: r.modo, cm: r.cm, kg: r.kg, carnada: r.carnada, armado: r.armado || '', nota: r.nota,
+      lugarTxt: modoL === 'nada' ? '' : modoL === 'zona' ? zonaPublica(r) : r.lugar.nombre, pos: modoL === 'exacto' ? { lat: r.lugar.lat, lng: r.lugar.lng } : null, cond: c,
+      foto: r.fotos && r.fotos[0] ? await miniFoto(r.fotos[0]) : null });
+  }
+  const datos = { app: 'Pique', tipo: 'compartido', version: 2, de: firmaPescador(nombre), codigo: codigoPescador(), enviado: new Date().toISOString(), capturas: caps };
+  let z = await aEnlace(datos), sinFoto = 0;
+  for (let i = caps.length - 1; z.length > MAX_ENLACE && i >= 0; i--) { if (caps[i].foto) { caps[i].foto = null; sinFoto++; z = await aEnlace(datos); } }
+  if (z.length > MAX_ENLACE) { msg.textContent = 'Son demasiadas capturas para un enlace. Envía menos, o usa "Enviar archivo".'; return; }
+  await compartirEnlace(`${BASE_APP}#c=${z}`, `Pesca de ${firmaPescador(nombre)} en Pique (${caps.length} ${caps.length === 1 ? 'captura' : 'capturas'})`, msg);
+  if (sinFoto && msg) msg.textContent += ` ${sinFoto} ${sinFoto === 1 ? 'foto no cupo' : 'fotos no cupieron'} en el enlace; para mandarlas todas usa "Enviar archivo".`;
+}
+let compartidoActual = null;
+async function abrirDesdeEnlace(hash) {
+  const m = String(hash).match(/#([cs])=([A-Za-z0-9_-]+)/); if (!m) return false;
+  try { const data = await deEnlace(m[2]); compartidoActual = { data, url: `${BASE_APP}#${m[1]}=${m[2]}` }; abrirCompartido(); return true; }
+  catch (e) { abrirHoja(`<div class="sos-cab"><h2 id="hoja-tit" style="color:var(--texto)">Enlace dañado</h2><button type="button" class="sos-cerrar" data-h="comp-cerrar">Cerrar</button></div><p>No se pudo abrir lo que te enviaron. Pídele a tu amigo que te lo mande de nuevo.${window.DecompressionStream ? '' : ' Si el problema sigue, actualiza tu teléfono o pídele el archivo.'}</p>`); return true; }
+}
+function listaCompartida(caps) {
+  return `<ul class="capturas">${caps.map((r, i) => `<li><button type="button" class="cap-amigo cap-boton" data-comp-ver="${i}">${r.foto ? `<img src="${r.foto}" alt="">` : `<span class="sin-foto">${PEZ(true)}</span>`}<span class="cap-txt"><b>${escH(r.especie || '')}${r.cantidad > 1 ? ` ×${r.cantidad}` : ''}${r.devuelto ? ' <span class="dev">devuelto</span>' : ''}</b>
+    <small>${mayus(fmtFH.format(new Date(r.t)))}</small><small>${[escH(r.lugarTxt), r.modo, escH(textoCarnada(r.carnada))].filter(Boolean).join(', ')}</small>
+    <span class="chips">${chipsCond(r.cond)}</span></span></button></li>`).join('')}</ul>`;
+}
+function abrirCompartido() {
+  const c = compartidoActual; if (!c) return; const d = c.data, P = plataforma();
+  const avisoIOS = P.ios && !P.standalone ? `<p class="inst-alerta"><b>¿Tienes Pique instalada?</b> En iPhone los enlaces se abren en Safari. Para guardarlo en tu app: toca "Copiar enlace", abre Pique y en Diario, Amigos, toca "Pegar enlace".</p>` : '';
+  const sinNombre = !(store.get('pescador', '') || '').trim();
+  if (d.tipo === 'senuelo' && d.item) {
+    abrirHoja(`<div class="sos-cab"><h2 id="hoja-tit" style="color:var(--texto)">Te recomiendan un señuelo</h2><button type="button" class="sos-cerrar" data-h="comp-cerrar">Cerrar</button></div><p class="nota" style="margin-top:0">De ${escH(d.de || 'un amigo')}</p>
+      <div class="comp-foto">${d.item.foto ? `<img src="${d.item.foto}" alt="">` : `<span class="reco-img ico">${ICO_SEN[tipoIcono(d.item)]}</span>`}</div>
+      <h3 style="margin:12px 0 4px">${escH(textoItem(d.item))}</h3>
+      <dl class="filas det-filas">${[d.para ? ['Para', escH(d.para)] : null, d.peces ? ['Con él sacó', `${d.peces} ${d.peces === 1 ? 'pez' : 'peces'}`] : null, d.nota ? ['Cómo usarlo', escH(d.nota)] : null, d.donde ? ['Dónde conseguirlo', escH(d.donde)] : null].filter(Boolean).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
+      ${avisoIOS}<div class="cal-btns"><button type="button" class="btn prim" data-h="comp-guardar">Agregar a mi caja</button><button type="button" class="btn" data-h="comp-copiar">Copiar enlace</button></div>
+      ${sinNombre ? '<button type="button" class="btn" data-h="comp-cerrar" style="width:100%;margin-top:8px">Conocer Pique</button>' : ''}<p class="nota" id="comp-msg"></p>`);
+    return;
+  }
+  const caps = d.capturas || [];
+  abrirHoja(`<div class="sos-cab"><h2 id="hoja-tit" style="color:var(--texto)">Pesca de ${escH(String(d.de || 'un amigo').split(' · ')[0])}</h2><button type="button" class="sos-cerrar" data-h="comp-cerrar">Cerrar</button></div>
+    <p class="nota" style="margin-top:0">${escH(d.de || '')}. ${caps.length} ${caps.length === 1 ? 'captura' : 'capturas'}. Toca una para ver la foto y los detalles.</p>
+    ${listaCompartida(caps)}${avisoIOS}
+    <div class="cal-btns"><button type="button" class="btn prim" data-h="comp-guardar">Guardar en mis amigos</button><button type="button" class="btn" data-h="comp-copiar">Copiar enlace</button></div>
+    ${sinNombre ? '<button type="button" class="btn" data-h="comp-cerrar" style="width:100%;margin-top:8px">Conocer Pique</button>' : ''}<p class="nota" id="comp-msg"></p>`);
+}
+function detalleAmigo(r, volver) {
+  const c = r.cond;
+  const datos = [['Fecha y hora', mayus(fmtFH.format(new Date(r.t)))], r.lugarTxt ? ['Lugar', escH(r.lugarTxt)] : null, r.modo ? ['Modalidad', mayus(r.modo)] : null,
+    ['Cantidad', r.cantidad || 1], r.cm ? ['Medida', `${dec1(r.cm)} cm`] : null, r.kg ? ['Peso', `${String(r.kg).replace('.', ',')} kg`] : null,
+    ['Devolución', r.devuelto ? 'Sí, devuelto al agua' : 'No'], r.carnada && r.carnada.cual ? [r.carnada.tipo === 'artificial' ? 'Señuelo' : 'Carnada', escH(textoCarnada(r.carnada))] : null,
+    r.armado ? ['Armado', (ARMADOS.find(a => a.id === r.armado) || { nombre: 'Otro' }).nombre] : null, r.nota ? ['Comentario', `"${escH(r.nota)}"`] : null,
+    c && c.pts != null ? ['Índice Pique', c.pts] : null, c && c.ola != null ? ['Olas', `${dec1(c.ola)} m`] : null, c && c.viento != null ? ['Viento', `${Math.round(c.viento)} km/h`] : null,
+    c && c.agua != null ? ['Agua', `${dec1(c.agua)} °C`] : null, c && c.fase != null ? ['Luna', nombreFase(c.fase)] : null].filter(Boolean);
+  const src = r.foto ? (r.foto instanceof Blob ? urlDe('a' + r.key, r.foto) : r.foto) : null;
+  abrirHoja(`<div class="sos-cab"><h2 id="hoja-tit" style="color:var(--texto)">${escH(r.especie || 'Captura')}</h2><button type="button" class="sos-cerrar" data-h="${volver ? 'comp-volver' : 'cerrar'}">${volver ? 'Volver' : 'Cerrar'}</button></div>
+    ${src ? `<div class="comp-foto"><img src="${src}" alt="${escH(r.especie || '')}"></div>` : ''}
+    ${r.de ? `<p class="nota">De ${escH(r.de)}</p>` : ''}
+    <dl class="filas det-filas">${datos.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
+    ${r.pos ? `<a class="btn" href="https://www.google.com/maps?q=${r.pos.lat},${r.pos.lng}" target="_blank" rel="noopener" style="margin-top:10px">Ver el punto en el mapa</a>` : ''}`);
+}
+async function abrirPegado(txt) {
+  const msg = $('#am-msg');
+  if (!/#[cs]=/.test(txt || '')) { if (msg) msg.textContent = 'Eso no parece un enlace de Pique. Copia el enlace completo que te mandaron.'; return; }
+  await abrirDesdeEnlace(txt);
+}
 function panelAmigos() {
   const lista = D.amigos || [], por = {};
   lista.forEach(r => { (por[r.de] = por[r.de] || []).push(r); });
   const nombres = Object.keys(por).sort((a, b) => a.localeCompare(b, 'es'));
   return `<div class="panel"><h3>Pesca de mis amigos</h3>
     <p class="nota" style="margin:0 0 10px">Lo que tus amigos te envían desde Pique. No se mezcla con tu diario ni con tus estadísticas.</p>
-    <label class="btn prim"><input type="file" accept="application/json,.json" class="sr" id="d-amigo">Traer pesca de un amigo</label><p class="nota" id="am-msg"></p></div>
+    <div class="pegar"><input id="am-enlace" type="url" inputmode="url" autocomplete="off" placeholder="Pega aquí el enlace que te mandaron" aria-label="Enlace de un amigo"><button type="button" class="btn prim" data-d="pegar-enlace">Pegar enlace</button></div>
+    <label class="btn" style="margin-top:8px"><input type="file" accept="application/json,.json" class="sr" id="d-amigo">Traer archivo de un amigo</label><p class="nota" id="am-msg"></p></div>
     ${nombres.length ? nombres.map(nm => { const rs = por[nm].sort((a, b) => b.t - a.t); return `<div class="amigo"><div class="amigo-cab"><b>${escH(nm)}</b><span>${rs.length} ${rs.length === 1 ? 'captura' : 'capturas'}</span><button type="button" class="quitar" data-d="amigo-quitar" data-de="${escH(nm)}">Quitar</button></div>
-      <ul class="capturas">${rs.map(r => `<li><div class="cap-amigo">${r.foto ? `<img src="${urlDe('a' + r.key, r.foto)}" alt="">` : `<span class="sin-foto">${PEZ(true)}</span>`}<span class="cap-txt"><b>${escH(r.especie || '')}${r.cantidad > 1 ? ` ×${r.cantidad}` : ''}${r.devuelto ? ' <em class="dev">↩ devuelto</em>' : ''}</b>
+      <ul class="capturas">${rs.map(r => `<li><div class="cap-amigo cap-boton" role="button" tabindex="0" data-am-ver="${escH(r.key)}" aria-label="Ver ${escH(r.especie || 'captura')} en grande">${r.foto ? `<img src="${urlDe('a' + r.key, r.foto)}" alt="">` : `<span class="sin-foto">${PEZ(true)}</span>`}<span class="cap-txt"><b>${escH(r.especie || '')}${r.cantidad > 1 ? ` ×${r.cantidad}` : ''}${r.devuelto ? ' <em class="dev">↩ devuelto</em>' : ''}</b>
         <small>${mayus(fmtFH.format(new Date(r.t)))}</small>
         <small>${[escH(r.lugarTxt), r.modo, escH(textoCarnada(r.carnada))].filter(Boolean).join(', ')}</small>
         ${r.nota ? `<small class="nota-amigo">"${escH(r.nota)}"</small>` : ''}
@@ -2685,8 +2799,8 @@ function abrirRecomendar(id) {
       <label>Tu nombre<input name="nombre" maxlength="30" autocomplete="name" value="${escH(store.get('pescador', '') || '')}" placeholder="Ej. Nicolás"></label>
       <button type="button" class="btn prim grande" data-h="reco-img" data-id="${it.id}">Compartir como imagen</button>
       <small class="ayuda">Para WhatsApp o Instagram: la ve cualquiera, tenga o no Pique.</small>
-      <button type="button" class="btn grande" data-h="reco-env" data-id="${it.id}">Enviar a Pique de un amigo</button>
-      <small class="ayuda">Tu amigo lo trae en Diario, Amigos, y lo agrega a su caja con un toque.</small>
+      <button type="button" class="btn grande" data-h="reco-env" data-id="${it.id}">Enviar enlace a un amigo</button>
+      <small class="ayuda">Tu amigo toca el enlace, ve el señuelo con foto y lo agrega a su caja con un toque.</small>
       <p class="nota" id="reco-msg"></p>
     </form>`);
 }
@@ -2725,7 +2839,10 @@ async function recoImagen(id) {
 async function recoEnviar(id) {
   const d = datosReco(id); if (!d) return; const msg = $('#reco-msg');
   if (!d.nombre) { msg.textContent = 'Escribe tu nombre para que tu amigo sepa quién lo recomienda.'; return; }
-  const { k, cual, color, peso, foto } = d.it;
+  const { k, cual, color, peso, foto } = d.it; msg.textContent = 'Preparando el enlace…';
+  const datos = { app: 'Pique', tipo: 'senuelo', version: 2, de: firmaPescador(d.nombre), enviado: new Date().toISOString(), item: { k, cual, color, peso, foto: foto ? await miniFoto(foto, 480, .6) : null }, para: d.para, nota: d.nota, donde: d.donde, peces: d.peces };
+  const z = await aEnlace(datos);
+  if (z.length <= MAX_ENLACE) { await compartirEnlace(`${BASE_APP}#s=${z}`, `${firmaPescador(d.nombre)} te recomienda ${textoItem(d.it)} en Pique`, msg); return; }
   const json = JSON.stringify({ app: 'Pique', tipo: 'senuelo', version: 1, de: d.nombre, enviado: new Date().toISOString(), item: { k, cual, color, peso, foto: foto || null }, para: d.para, nota: d.nota, donde: d.donde, peces: d.peces });
   const file = new File([json], `pique-recomienda-${cual}`.replace(/\s+/g, '-').toLowerCase() + '.json', { type: 'application/json' });
   await compartirArchivo(file, msg, 'Listo.', `Se descargó "${file.name}". Envíalo por WhatsApp a tu amigo.`);
@@ -2741,7 +2858,7 @@ function panelRecos() {
 }
 
 /* ---------- Instalar Pique ---------- */
-const ENLACE = 'https://app.alpique.cl/#instalar';
+const ENLACE = 'https://app.alpique.cl/instalar';
 let promptInstalar = null;
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); promptInstalar = e; renderAvisoInstalar(); });
 window.addEventListener('appinstalled', () => { promptInstalar = null; renderAvisoInstalar(); if (!$('#hoja').hidden && $('#inst-tit')) abrirInstalar(); });
@@ -2799,7 +2916,7 @@ function abrirInstalar(intro = '') {
   if (intro && P.standalone) { abrirHoja(intro + `<button type="button" class="btn prim grande" data-h="bienv-fin" style="width:100%;margin-top:16px">Empezar a usar Pique</button>`); return; }
   const fin = intro ? `<button type="button" class="btn prim grande" data-h="bienv-fin" style="width:100%;margin-top:16px">${P.standalone ? 'Empezar a usar Pique' : 'Listo, empezar a usar Pique'}</button>` : '';
   const avisoDatos = P.ios && !P.standalone ? `<div class="inst-alerta"><b>Si ya registraste capturas en Safari:</b> en iPhone la app instalada guarda sus datos aparte y empieza vacía. Antes de instalar, ve a Diario, toca "Guardar mis datos" y elige "Guardar en Archivos". Después, en la app instalada, toca "Traer mis datos" en Diario.</div>` : '';
-  const compartir = `<h3>Pásala al grupo</h3><div class="inst-enlace"><code>${ENLACE}</code><button type="button" class="btn" data-inst="copiar">Copiar enlace</button>${navigator.share ? '<button type="button" class="btn" data-inst="compartir">Compartir</button>' : ''}</div><p class="nota" id="inst-msg"></p>`;
+  const compartir = `<h3>Pásala al grupo</h3><div class="qr-inst"><img src="icons/qr-instalar.png" alt="Código QR para instalar Pique" width="180" height="180"><p>Muéstrale este código a otro pescador: lo escanea con la cámara y abre Pique.</p></div><div class="inst-enlace"><code>${ENLACE}</code><button type="button" class="btn" data-inst="copiar">Copiar enlace</button>${navigator.share ? '<button type="button" class="btn" data-inst="compartir">Compartir</button>' : ''}</div><p class="nota" id="inst-msg"></p>`;
   let cuerpo;
   if (P.standalone) {
     cuerpo = `<p class="inst-ok">Pique ya está instalada en este teléfono.</p><p class="nota" style="font-size:14px">Ábrela siempre desde su ícono. Se actualiza sola cuando hay internet.</p>`;
@@ -3469,6 +3586,7 @@ function elegirLugar(id, irHoy) {
   cargar();
 }
 function ruta() {
+  if (/^#[cs]=/.test(location.hash)) { const h = location.hash; history.replaceState(null, '', location.pathname + location.search + '#diario'); S.enlace = true; ruta(); abrirDesdeEnlace(h); return; }
   if (location.hash === '#instalar') { S.instalar = true; history.replaceState(null, '', location.pathname + location.search + '#hoy'); ruta(); if ((store.get('pescador', '') || '').trim()) setTimeout(abrirInstalar, 300); return; }
   const subG = ['#nudos', '#armados', '#mar', '#cuidar'].find(h => location.hash === h);
   if (subG) S.guia = subG.slice(1);
@@ -3509,7 +3627,10 @@ function init() {
   window.addEventListener('hashchange', ruta);
   // Diario del pescador
   const vd = $('#v-diario');
-  vd.addEventListener('click', e => {
+  vd.addEventListener('click', async e => {
+    const av = e.target.closest('[data-am-ver]'); if (av) { const r = (D.amigos || []).find(x => x.key === av.dataset.amVer); if (r) detalleAmigo(r); return; }
+    const pg = e.target.closest('[data-d="pegar-enlace"]');
+    if (pg) { const inp = $('#am-enlace'); let t = (inp && inp.value || '').trim(); if (!t) { try { t = (await navigator.clipboard.readText() || '').trim(); } catch (er) {} } await abrirPegado(t); return; }
     const b = e.target.closest('[data-d]'); const k = b && b.dataset.d;
     if (k === 'nueva') abrirFormulario();
     if (k === 'exportar') exportarDiario();
@@ -3555,6 +3676,7 @@ function init() {
   });
   const hoja = $('#hoja');
   hoja.addEventListener('click', async e => {
+    const cv = e.target.closest('[data-comp-ver]'); if (cv && compartidoActual) { const r = (compartidoActual.data.capturas || [])[+cv.dataset.compVer]; if (r) detalleAmigo({ ...r, de: compartidoActual.data.de }, true); return; }
     const cj = e.target.closest('[data-caja]'); if (cj) { usarDeCaja(cj.dataset.caja); return; }
     const ce = e.target.closest('[data-caja-eq]'); if (ce) { const x = miCaja().find(i => i.id === ce.dataset.cajaEq); const f = $('#f-cap'); if (x && f) f.equipo.value = x.cual; return; }
     const bm = e.target.closest('[data-bq-modo]'); if (bm) { S.modo = bm.dataset.bqModo; store.set('modo', S.modo); document.querySelectorAll('[data-bq-modo]').forEach(x => x.setAttribute('aria-pressed', x === bm)); return; }
@@ -3583,6 +3705,15 @@ function init() {
     if (k === 'enviar') abrirEnviar([id]);
     if (k === 'editar') { const r = D.lista.find(x => x.id === id); if (r) abrirFormulario(r); }
     if (k === 'enviar-si') enviarAmigo(b.dataset.ids.split(','));
+    if (k === 'enviar-link') enviarEnlace(b.dataset.ids.split(','));
+    if (k === 'comp-cerrar') { cerrarHoja(); if (!(store.get('pescador', '') || '').trim()) setTimeout(abrirBienvenida, 200); return; }
+    if (k === 'comp-volver') { abrirCompartido(); return; }
+    if (k === 'comp-copiar' && compartidoActual) { try { await navigator.clipboard.writeText(compartidoActual.url); $('#comp-msg').textContent = 'Enlace copiado. Ahora abre Pique y pégalo en Diario, Amigos.'; } catch (e) { $('#comp-msg').textContent = 'No se pudo copiar.'; } return; }
+    if (k === 'comp-guardar' && compartidoActual) {
+      const d = compartidoActual.data, m = $('#comp-msg');
+      if (d.tipo === 'senuelo') { const r = traerReco(d); const ok = agregarACaja({ k: r.item.k, cual: r.item.cual, color: r.item.color || '', peso: r.item.peso || null, foto: r.item.foto || null }); m.textContent = ok ? 'Agregado a tu caja.' : 'Ya lo tenías en tu caja.'; return; }
+      const r = await traerAmigo(d); await cargarDiario(); D.sub = 'amigos'; renderDiario(); m.textContent = `Guardado: ${r.n} ${r.n === 1 ? 'captura' : 'capturas'} de ${r.de} en Diario, Amigos.`; return;
+    }
     if (k === 'reco-img') recoImagen(b.dataset.id);
     if (k === 'ced-sinfoto') { F.cajaFoto = null; const it = miCaja().find(x => x.id === F.cajaEd); const f = $('#ced-foto .reco-img'); if (f && it) f.outerHTML = `<span class="reco-img ico">${ICO_SEN[tipoIcono(it)]}</span>`; b.remove(); }
     if (k === 'ced-borrar') { store.set('caja', miCaja().filter(x => x.id !== F.cajaEd)); cerrarHoja(); D.sub = 'caja'; renderDiario(); }
@@ -3624,7 +3755,8 @@ function init() {
     const lr = e.target.closest('[data-licrec]'); if (lr) { store.set('licRecVisto', Date.now()); const x = $('#lic-rec'); if (x) x.remove(); }
     const fr = e.target.closest('[data-fragata]'); if (fr) { store.set('fragataVisto', Math.floor(Date.now() / (7 * dayMs))); const x = $('#fragata-av'); if (x) x.remove(); }
     const ig = e.target.closest('[data-ir-guia]'); if (ig) { S.guia = ig.dataset.irGuia; if (!$('#hoja').hidden) cerrarHoja(); if (location.hash === '#especies') aplicarGuia(); else location.hash = '#especies'; } const g = e.target.closest('[data-d="limpieza"]'); if (g && !e.target.closest('#v-diario')) abrirLimpieza(); const rc = e.target.closest('[data-hoy="registrar"]'); if (rc) { location.hash = '#diario'; setTimeout(abrirFormulario, 50); } });
-  if (!(store.get('pescador', '') || '').trim()) setTimeout(abrirBienvenida, 600);
+  renderFirmaCab();
+  if (!(store.get('pescador', '') || '').trim() && !S.enlace && !/^#[cs]=/.test(location.hash)) setTimeout(abrirBienvenida, 600);
   // Nudos
   document.addEventListener('click', e => {
     const n = e.target.closest('[data-nudo]'); if (n) { abrirNudo(n.dataset.nudo); return; }
