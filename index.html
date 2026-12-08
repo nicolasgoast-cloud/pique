@@ -720,7 +720,7 @@ const ZONAS = [
   { id: 'centro', nombre: 'Centro' },
   { id: 'centrosur', nombre: 'Centro sur' },
   { id: 'sur', nombre: 'Sur y Chiloé' },
-  { id: 'austral', nombre: 'Austral' }
+  { id: 'austral', nombre: 'Aysén y Magallanes' }
 ];
 const LUGARES = [
   { id: 'arica', zona: 'norte', nombre: 'Arica', lat: -18.480, lng: -70.330 },
@@ -763,11 +763,21 @@ const LUGARES = [
   { id: 'niebla', zona: 'sur', nombre: 'Niebla (Valdivia)', corto: 'Niebla', lat: -39.870, lng: -73.400 },
   { id: 'bahiamansa', zona: 'sur', nombre: 'Bahía Mansa', lat: -40.580, lng: -73.740 },
   { id: 'maullin', zona: 'sur', nombre: 'Maullín', lat: -41.620, lng: -73.600 },
+  { id: 'puertomontt', zona: 'sur', nombre: 'Puerto Montt', lat: -41.472, lng: -72.937, mar: [-41.520, -72.950] },
+  { id: 'calbuco', zona: 'sur', nombre: 'Calbuco', lat: -41.773, lng: -73.131, mar: [-41.800, -73.160] },
   { id: 'ancud', zona: 'sur', nombre: 'Ancud', lat: -41.870, lng: -73.830 },
+  { id: 'hornopiren', zona: 'sur', nombre: 'Hornopirén', lat: -41.966, lng: -72.471, mar: [-42.000, -72.600] },
   { id: 'castro', zona: 'sur', nombre: 'Castro', lat: -42.480, lng: -73.760, mar: [-42.480, -73.700] },
+  { id: 'chaiten', zona: 'sur', nombre: 'Chaitén', lat: -42.917, lng: -72.700, mar: [-42.920, -72.800] },
   { id: 'quellon', zona: 'sur', nombre: 'Quellón', lat: -43.120, lng: -73.620, mar: [-43.150, -73.580] },
+  { id: 'melinka', zona: 'austral', nombre: 'Melinka', lat: -43.898, lng: -73.744, mar: [-43.900, -73.800] },
+  { id: 'puertocisnes', zona: 'austral', nombre: 'Puerto Cisnes', lat: -44.750, lng: -72.700, mar: [-44.750, -72.800] },
+  { id: 'puertoaysen', zona: 'austral', nombre: 'Puerto Aysén (Chacabuco)', corto: 'Puerto Aysén', lat: -45.403, lng: -72.692, mar: [-45.350, -73.000] },
+  { id: 'tortel', zona: 'austral', nombre: 'Caleta Tortel', corto: 'Tortel', lat: -47.797, lng: -73.533, mar: [-47.800, -73.750] },
+  { id: 'natales', zona: 'austral', nombre: 'Puerto Natales', lat: -51.730, lng: -72.506, mar: [-51.720, -72.600] },
   { id: 'puntaarenas', zona: 'austral', nombre: 'Punta Arenas', lat: -53.160, lng: -70.910, mar: [-53.160, -70.850] },
-  { id: 'porvenir', zona: 'austral', nombre: 'Porvenir', lat: -53.300, lng: -70.370, mar: [-53.290, -70.450] }
+  { id: 'porvenir', zona: 'austral', nombre: 'Porvenir', lat: -53.300, lng: -70.370, mar: [-53.290, -70.450] },
+  { id: 'puertowilliams', zona: 'austral', nombre: 'Puerto Williams', lat: -54.934, lng: -67.610, mar: [-54.900, -67.620] }
 ];
 const MODOS = {
   orilla: { nombre: 'orilla', viento: [10, 30], ola: { plano: .3, lo: .5, hi: 1.5, malo: 2.5 }, peligro: { ola: 3.2, viento: 45 } },
@@ -1838,7 +1848,7 @@ function pito() {
 }
 
 /* ---------- Diario del pescador ---------- */
-const VERSION = '15.2, diciembre 2026';
+const VERSION = '15.3, diciembre 2026';
 const DB = { p: null };
 function abrirDB() {
   if (DB.p) return DB.p;
