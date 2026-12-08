@@ -310,6 +310,7 @@ button,select{font:inherit;color:inherit}
 .peces{display:flex;gap:3px;margin-top:6px}
 .peces svg{width:24px;height:14px}
 .reloj-cen .act{font-size:12px;font-weight:600;margin-top:2px}
+.reloj-ley{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;font-size:13px;color:var(--suave);margin:4px 0 10px}.reloj-ley span{display:inline-flex;align-items:center;gap:6px}.reloj-ley i{width:14px;height:10px;border-radius:3px;display:inline-block}
 .reloj-ctrl{display:flex;align-items:center;gap:8px;margin:8px 0 4px}
 .reloj-ctrl input{flex:1;accent-color:var(--acento)}
 .reloj-ctrl button{width:34px;height:34px;border-radius:10px;border:1px solid var(--linea);background:var(--panel-2);color:var(--texto);cursor:pointer;font-size:16px}
@@ -1472,6 +1473,8 @@ function horaInicial(d) {
   if (claveDia(d.fecha) === hoyClave) return new Date().getHours();
   return d.ventanas[0] ? d.ventanas[0].h : 6;
 }
+const COL_HORA = [[75, '#12C46A', 'Buena'], [50, '#F2C230', 'Media'], [0, '#2F6FE0', 'Baja, no recomendada']];
+const colorHora = v => COL_HORA.find(c => v >= c[0])[1];
 function arcoSeg(i, r0, r1) {
   const a0 = (i * 15 + .9 - 90) * Math.PI / 180, a1 = ((i + 1) * 15 - .9 - 90) * Math.PI / 180, c = 150;
   const p = (r, a) => `${(c + r * Math.cos(a)).toFixed(2)} ${(c + r * Math.sin(a)).toFixed(2)}`;
@@ -1484,7 +1487,8 @@ function renderReloj(d) {
   let segs = '', etiq = '';
   d.horas.forEach(x => {
     const sm = d.a.solAlt[Math.min(d.a.solAlt.length - 1, Math.round((x.h + .5) * 6))];
-    segs += `<path class="seg-h" data-h="${x.h}" d="${arcoSeg(x.h, 112, 138)}" fill="${color(ESC_PTS, Math.round(x.puntaje * 100))}" opacity="${sm < -6 ? .5 : 1}"/>`;
+    segs += `<path class="seg-h" data-h="${x.h}" d="${arcoSeg(x.h, 112, 138)}" fill="${colorHora(Math.round(x.puntaje * 100))}"/>`;
+    if (sm < -6) segs += `<path d="${arcoSeg(x.h, 104, 108)}" fill="#5D7686" opacity=".7"/>`;
   });
   [[0, '0'], [6, '6'], [12, '12'], [18, '18']].forEach(([h, t]) => {
     const a = (h * 15 - 90) * Math.PI / 180;
@@ -1504,6 +1508,7 @@ function renderReloj(d) {
       </svg>
       <div class="reloj-cen" id="reloj-cen"></div>
     </div>
+    <div class="reloj-ley">${COL_HORA.map(c => `<span><i style="background:${c[1]}"></i>${c[2]} ${c[0] ? (c[0] === 75 ? '(75 o más)' : '(50 a 74)') : '(menos de 50)'}</span>`).join('')}<span><i style="background:#5D7686;height:4px"></i>Noche</span></div>
     <div class="reloj-ctrl"><button type="button" data-rh="-1" aria-label="Hora anterior">‹</button><input type="range" min="0" max="23" step="1" id="reloj-rango" aria-label="Hora del día"><button type="button" data-rh="1" aria-label="Hora siguiente">›</button></div>
     <div class="rdatos" id="reloj-datos"></div>
     <div class="cal-btns" id="reloj-cal"></div>`;
@@ -1525,7 +1530,7 @@ function actualizarReloj() {
     <span class="temp">${r.temp != null ? Math.round(r.temp) + '°' : '–'}</span>
     <span class="sens">${r.sens != null ? `sensación ${Math.round(r.sens)}°` : ''}</span>
     <div class="peces" aria-label="Actividad de peces ${act} de 4">${[1, 2, 3, 4].map(i => PEZ(i <= act)).join('')}</div>
-    <span class="act" style="color:${color(ESC_PTS, Math.round(x.puntaje * 100))}">Actividad ${TXT_ACT[act].toLowerCase()}, ${Math.round(x.puntaje * 100)}</span>`;
+    <span class="act" style="color:${colorHora(Math.round(x.puntaje * 100))}">Actividad ${TXT_ACT[act].toLowerCase()}, ${Math.round(x.puntaje * 100)}</span>`;
   const t = x.t, sig = (ctx.mareas || []).find(m => m.t > t);
   const rAnt = regEn(ctx, t - 3 * H);
   const tendP = r.presion != null && rAnt && rAnt.presion != null ? (r.presion - rAnt.presion > .6 ? '↑ subiendo' : r.presion - rAnt.presion < -.6 ? '↓ bajando' : '→ estable') : '';
@@ -1774,7 +1779,7 @@ function pito() {
 }
 
 /* ---------- Diario del pescador ---------- */
-const VERSION = '14.6, diciembre 2026';
+const VERSION = '14.7, diciembre 2026';
 const DB = { p: null };
 function abrirDB() {
   if (DB.p) return DB.p;
