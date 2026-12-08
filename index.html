@@ -574,9 +574,9 @@ html[data-tema="claro"] .subtabs button[aria-pressed="true"]{color:#fff}
 .bienv-logo{width:56px;height:56px;border-radius:16px;background:rgba(79,182,240,.12);display:grid;place-items:center;color:var(--acento)}
 .bienv-logo svg{width:32px;height:32px}
 .bienv h2{font-size:30px;font-weight:800;font-stretch:85%;margin:12px 0 6px}
-.fondo-curvas{position:fixed;inset:-12%;z-index:0;pointer-events:none;background:url(img/fondo-curvas.svg) center/cover no-repeat;opacity:.34;animation:olas 48s ease-in-out infinite alternate;will-change:transform}
+.fondo-curvas{position:fixed;inset:-12%;z-index:0;pointer-events:none;background:url(img/fondo-curvas.svg) center/cover no-repeat;opacity:.24;animation:olas 48s ease-in-out infinite alternate;will-change:transform}
 main.wrap{position:relative;z-index:1}
-.fondo-curvas.f2{opacity:.1;animation-duration:31s;animation-direction:alternate-reverse}
+.fondo-curvas.f2{opacity:.07;animation-duration:31s;animation-direction:alternate-reverse}
 @keyframes olas{0%{transform:translate3d(-2.5%,-1.5%,0) scale(1.04) rotate(-1deg)}50%{transform:translate3d(2%,1.5%,0) scale(1.09) rotate(.7deg)}100%{transform:translate3d(-1%,2.5%,0) scale(1.05) rotate(1.4deg)}}
 html[data-tema="claro"] .fondo-curvas{filter:invert(1) hue-rotate(180deg);opacity:.14}html[data-tema="claro"] .fondo-curvas.f2{opacity:.06}
 @media (prefers-reduced-motion:reduce){.fondo-curvas{animation:none}}
@@ -618,6 +618,8 @@ html[data-tema="claro"] .bienv-error{color:#B3261E}
 .checklist{list-style:none;margin:0;padding:0;display:grid;gap:6px}.checklist li{padding-left:26px;position:relative;font-size:15px}.checklist li::before{content:"";position:absolute;left:0;top:2px;width:16px;height:16px;border:2px solid var(--acento);border-radius:4px}
 .fauna{display:grid;gap:12px;margin:0 0 12px}.fauna-f{margin:0;border-radius:16px;overflow:hidden;background:var(--panel);border:1px solid var(--linea)}.fauna-f img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}.fauna-f figcaption{padding:12px 14px;font-size:14.5px;line-height:1.45;color:var(--suave)}.fauna-f b{color:var(--texto)}
 @media (min-width:700px){.fauna{grid-template-columns:repeat(3,1fr)}}
+main.wrap>p,main.wrap .estado,.vista>.compromisos,#g-cuidar>.compromisos,.esp-intro,.frase-mom,.st-tit,#g-nudos>p,#g-armados>p,.diario-cab,.vista>h2,.vista p.nota{text-shadow:0 0 6px var(--fondo),0 0 14px var(--fondo)}
+.fauna-f{margin:0 0 12px;border:0;background:var(--panel-2)}
 /* Foto pendiente */
 .foto-pend{display:grid;place-items:center;text-align:center;aspect-ratio:16/9;background:var(--panel-2);border:1px dashed var(--linea);border-radius:12px;color:var(--suave);font-size:13.5px;padding:14px;margin:0 0 10px}
 .foto-pend b{display:block;color:var(--texto);font-size:14.5px}
@@ -2521,9 +2523,8 @@ const FAUNA = [
 ];
 function renderCuidar() {
   const el = $('#g-cuidar'); if (!el) return;
-  el.innerHTML = `<div class="cuidar-cab">${ICO_HOJA}<div><h2>Pesca y cuida</h2><p>Podemos pescar y también proteger el mar. Estos son los tres compromisos de Pique.</p></div></div>
+  el.innerHTML = `<div class="mar-foto" style="background-image:url(img/fotos/cueva.jpg)"><h2>Pesca y cuida</h2><p>Podemos pescar y también proteger el mar. Estos son los tres compromisos de Pique.</p></div>
     <ol class="compromisos"><li><b>Devuelvo bien</b> lo que no voy a consumir, y siempre lo que está bajo talla o en veda.</li><li><b>Respeto tallas, vedas y límites</b> de la normativa.</li><li><b>No dejo nada en el lugar:</b> ni basura, ni línea, ni anzuelos.</li></ol>
-    <div class="fauna">${FAUNA.map(f => `<figure class="fauna-f"><img src="${f.foto}" alt="${f.alt}" loading="lazy"><figcaption><b>${f.tit}</b>${f.txt}</figcaption></figure>`).join('')}</div>
     <div class="panel"><h3>Cómo devolver un pez</h3><ol class="nudo-tips">
       <li>Mójate las manos antes de tocarlo, para no quitarle la mucosa que lo protege.</li>
       <li>Saca el anzuelo con el pez en el agua o en la orilla cercana, con un alicate.</li>
@@ -2533,13 +2534,13 @@ function renderCuidar() {
       <li>Suéltalo en el agua, mirando hacia la corriente, hasta que nade solo.</li></ol>
       <p class="st-tit" style="margin-top:12px">Equipo que daña menos</p><ul class="nudo-tips">
       <li>Aplasta la rebaba del anzuelo con el alicate.</li><li>Con carnada, usa anzuelos circulares: suelen clavar en la boca y no en la garganta.</li><li>En señuelos, cambia los triples por anzuelos simples.</li></ul></div>
-    <div class="panel"><h3>Cuidar el lugar</h3><ul class="nudo-tips">
+    <div class="panel"><h3>Cuidar el lugar</h3><figure class="fauna-f"><img src="${FAUNA[0].foto}" alt="${FAUNA[0].alt}" loading="lazy"><figcaption><b>${FAUNA[0].tit}</b>${FAUNA[0].txt}</figcaption></figure><ul class="nudo-tips">
       <li>Llévate toda tu basura y, si puedes, algo de la que encuentres.</li>
       <li>Los restos de línea y los anzuelos atrapan aves, lobos marinos y pingüinos: guárdalos en un frasco y bótalos en casa.</li>
       <li>Cierra y guarda las bolsas de carnada: el viento las lleva al mar.</li>
       <li>Marca en el mapa los basureros o puntos de reciclaje de línea, como lugar útil.</li></ul>
       <button type="button" class="btn prim" data-d="limpieza" style="margin-top:10px">+ Registrar jornada de limpieza</button></div>
-    <div class="panel"><h3>Proteger la fauna</h3><ul class="nudo-tips">
+    <div class="panel"><h3>Proteger la fauna</h3><figure class="fauna-f"><img src="${FAUNA[1].foto}" alt="${FAUNA[1].alt}" loading="lazy"><figcaption><b>${FAUNA[1].tit}</b>${FAUNA[1].txt}</figcaption></figure><ul class="nudo-tips">
       <li>No alimentes a lobos marinos ni aves con restos de pescado: se acostumbran, se acercan a los anzuelos y salen heridos.</li>
       <li>Si un ave o lobo marino queda enganchado, no tires de la línea. Si es seguro, córtala lo más cerca posible y avisa a Sernapesca. No intentes tomar un lobo marino: muerde.</li>
       <li>Si ves un animal varado o herido, no lo toques, no lo devuelvas al mar y aleja a los perros. Avisa y espera a los especialistas.</li>
