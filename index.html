@@ -1987,7 +1987,7 @@ function pito() {
 }
 
 /* ---------- Diario del pescador ---------- */
-const VERSION = '18.3, diciembre 2026';
+const VERSION = '18.4, diciembre 2026';
 const DB = { p: null };
 function abrirDB() {
   if (DB.p) return DB.p;
@@ -2275,7 +2275,8 @@ function accionConsejo(k) {
 const consejoAzar = c => { const l = CONSEJOS.filter(x => x.c === c); return l[Math.floor(Math.random() * l.length)].t; };
 
 // Novedades de la versión: se muestran una vez a quien ya usaba Pique
-const NOVEDADES = { v: '18.3', items: [
+const NOVEDADES = { v: '18.4', items: [
+  ['Escríbenos', 'En Diario, Respaldo, toca "Enviar sugerencia o error" para mandarnos una idea o avisar si algo falla.'],
   ['Comparte tu pesca con un enlace', 'En Diario, elige capturas y toca "Enviar a un amigo". Tu amigo toca el enlace en WhatsApp y ve fotos y detalles.'],
   ['Pesca de tus amigos', 'En Diario, Amigos: toca una captura para verla en grande. Si te llega un enlace y usas iPhone, pégalo ahí con "Pegar enlace".'],
   ['Recomienda señuelos', 'En Mi caja, toca un señuelo y "Recomendar": tu amigo lo agrega a su caja con un toque.'],
@@ -2294,6 +2295,12 @@ function revisarNovedades() {
   if (!yaUsa) { store.set('novedades', NOVEDADES.v); return; }
   if (store.get('novedades', '') === NOVEDADES.v || S.enlace || S.instalar || /^#[cs]=/.test(location.hash)) return;
   setTimeout(() => { if ($('#hoja').hidden) abrirNovedades(); }, 1200);
+}
+// Correo de contacto con versión y equipo, para entender el problema
+function enlaceContacto() {
+  const P = plataforma(), eq = P.ios ? 'iPhone' : /Android/.test(navigator.userAgent) ? 'Android' : 'Computador';
+  const cuerpo = `\n\n---\nPique ${VERSION}. ${eq}${P.standalone ? ', app instalada' : ', navegador'}.`;
+  return `mailto:contacto@alpique.cl?subject=${encodeURIComponent('Pique: sugerencia o error')}&body=${encodeURIComponent(cuerpo)}`;
 }
 // Nombre del pescador bajo el logo
 function renderFirmaCab() {
@@ -3488,6 +3495,8 @@ function panelLicencia() {
       <p class="nota" id="lic-msg">El aviso aparece dentro de Pique al abrirla. Para que te llegue aunque no abras la app, agrega el recordatorio al calendario del teléfono.</p>
     </form></div>
     <div class="inst-fila"><button type="button" class="btn" data-inst="abrir">${plataforma().standalone ? 'Pique está instalada: compartir enlace' : 'Cómo instalar Pique (todos los equipos)'}</button></div>
+    <div class="panel"><h3>¿Una idea o algo que no funciona?</h3><p class="nota" style="margin-top:0">Escríbenos. Cuéntanos qué pasó y, si puedes, adjunta una captura de pantalla.</p>
+      <a class="btn prim" href="${enlaceContacto()}">Enviar sugerencia o error</a><p class="nota">contacto@alpique.cl</p></div>
     <p class="nota version">Pique versión ${VERSION}. <button type="button" class="enlace-nudo" data-novedades>Ver novedades</button></p>`;
 }
 function abrirICS(ics, nombre, msgEl, msgDescarga) {
