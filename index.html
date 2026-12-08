@@ -645,6 +645,9 @@ main.wrap>p,main.wrap .estado,.cuidar-intro,.vista>.compromisos,#g-cuidar>.compr
 .ig-txt{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}.ig-txt b{font-size:16px}.ig-txt small{color:var(--suave);font-size:13px}
 .ig-seguir{flex:none;background:var(--acento);color:#0C1A24;font-weight:700;font-size:14px;padding:9px 16px;border-radius:10px}
 html[data-tema="claro"] .ig-seguir{color:#fff}
+.ig-pie{display:flex;align-items:center;gap:12px;margin:18px 0 6px;padding:10px 14px;border:1px solid var(--linea);border-radius:14px;background:var(--panel);text-decoration:none;color:var(--texto)}
+.ig-logo-s{width:38px;height:38px;border-radius:11px}.ig-logo-s svg{width:22px;height:22px}
+.ig-pie .ig-seguir{padding:7px 14px}
 .ig-comp{display:block;width:100%;border:0;border-top:1px solid var(--linea);background:none;color:var(--acento);font:inherit;font-size:14px;font-weight:600;padding:11px;cursor:pointer}
 .ig-main:focus-visible,.ig-comp:focus-visible{outline:2px solid var(--acento);outline-offset:-2px}
 /* Foto pendiente */
@@ -703,6 +706,7 @@ html[data-tema="claro"] .ig-seguir{color:#fff}
       <div class="panel ancho" id="p-especies"></div>
       <div class="panel ancho" id="p-norma"></div>
     </div>
+    <a class="ig-pie" href="https://www.instagram.com/al_pique_/" target="_blank" rel="noopener" aria-label="Seguir a Pique en Instagram"><span class="ig-logo ig-logo-s"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></span><span class="ig-txt"><b>@al_pique_</b><small>Consejos, normativa y nudos</small></span><span class="ig-seguir">Seguir</span></a>
   </section>
 
   <section class="vista" id="v-calendario" aria-label="Calendario">
@@ -726,6 +730,7 @@ html[data-tema="claro"] .ig-seguir{color:#fff}
     <ul class="spots" id="spots"></ul>
     <div id="senderos"></div>
     <div id="utiles"></div>
+    <a class="ig-pie" href="https://www.instagram.com/al_pique_/" target="_blank" rel="noopener" aria-label="Seguir a Pique en Instagram"><span class="ig-logo ig-logo-s"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></span><span class="ig-txt"><b>@al_pique_</b><small>Consejos, normativa y nudos</small></span><span class="ig-seguir">Seguir</span></a>
   </section>
 
   <section class="vista" id="v-diario" aria-label="Diario del pescador">
@@ -1996,7 +2001,7 @@ function pito() {
 }
 
 /* ---------- Diario del pescador ---------- */
-const VERSION = '18.7, diciembre 2026';
+const VERSION = '18.8, diciembre 2026';
 const DB = { p: null };
 function abrirDB() {
   if (DB.p) return DB.p;
