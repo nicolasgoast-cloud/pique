@@ -664,6 +664,9 @@ html[data-tema="claro"] .ig-seguir{color:#fff}
 .arco{transition:stroke-dashoffset 1s cubic-bezier(.2,.7,.2,1)}
 @media (prefers-reduced-motion:reduce){.arco{transition:none}}
 </style>
+<!-- Contador anónimo (GoatCounter): sin cookies ni datos personales -->
+<script>window.goatcounter = { no_onload: true };</script>
+<script data-goatcounter="https://alpique.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
 <div class="fondo-curvas" aria-hidden="true"></div><div class="fondo-curvas f2" aria-hidden="true"></div>
@@ -2001,7 +2004,7 @@ function pito() {
 }
 
 /* ---------- Diario del pescador ---------- */
-const VERSION = '18.8, diciembre 2026';
+const VERSION = '18.9, diciembre 2026';
 const DB = { p: null };
 function abrirDB() {
   if (DB.p) return DB.p;
@@ -2316,6 +2319,17 @@ function enlaceContacto() {
   const cuerpo = `\n\n---\nPique ${VERSION}. ${eq}${P.standalone ? ', app instalada' : ', navegador'}.`;
   return `mailto:contacto@alpique.cl?subject=${encodeURIComponent('Pique: sugerencia o error')}&body=${encodeURIComponent(cuerpo)}`;
 }
+// Contador anónimo: solo cuenta aperturas y algunos hitos, nunca nombres, lugares ni capturas
+const colaGC = [];
+function contar(path, title, evento = false) {
+  const enviar = () => { try { window.goatcounter.count({ path, title, event: evento }); } catch (e) {} };
+  if (window.goatcounter && typeof window.goatcounter.count === 'function') enviar(); else colaGC.push(enviar);
+}
+(function esperarGC(n = 0) {
+  if (window.goatcounter && typeof window.goatcounter.count === 'function') { colaGC.splice(0).forEach(f => f()); return; }
+  if (n < 40) setTimeout(() => esperarGC(n + 1), 500);
+})();
+function contarUnaVez(clave, path, title) { if (store.get('gc.' + clave, false)) return; store.set('gc.' + clave, true); contar(path, title, true); }
 // Nombre del pescador bajo el logo
 function renderFirmaCab() {
   const el = document.getElementById('firma-cab'); if (!el) return;
@@ -2609,11 +2623,13 @@ function enviarEnlace() {
   const msg = $('#env-msg'), nombre = ($('#env-nombre').value || '').trim();
   if (!nombre) { msg.textContent = 'Escribe tu nombre para que tu amigo sepa de quién es.'; $('#env-nombre').focus(); return; }
   if (!ENL.listo) { msg.textContent = 'Espera un segundo, el enlace se está preparando.'; return; }
+  contar('enlace-pesca-enviado', 'Compartió pesca por enlace', true);
   compartirYa(ENL.url, ENL.texto, msg);
 }
 let compartidoActual = null;
 async function abrirDesdeEnlace(hash) {
   const m = String(hash).match(/#([cs])=([A-Za-z0-9_-]+)/); if (!m) return false;
+  contar(m[1] === 'c' ? 'enlace-pesca-abierto' : 'enlace-senuelo-abierto', 'Abrió un enlace compartido', true);
   try { const data = await deEnlace(m[2]); compartidoActual = { data, url: `${BASE_APP}#${m[1]}=${m[2]}` }; abrirCompartido(); return true; }
   catch (e) { abrirHoja(`<div class="sos-cab"><h2 id="hoja-tit" style="color:var(--texto)">Enlace dañado</h2><button type="button" class="sos-cerrar" data-h="comp-cerrar">Cerrar</button></div><p>No se pudo abrir lo que te enviaron. Pídele a tu amigo que te lo mande de nuevo.${window.DecompressionStream ? '' : ' Si el problema sigue, actualiza tu teléfono o pídele el archivo.'}</p>`); return true; }
 }
@@ -3205,7 +3221,7 @@ async function guardarCaptura(form) {
   if (v.aCaja && rec.carnada.cual) agregarACaja({ k: v.ctipo === 'artificial' ? 'senuelo' : 'carnada', cual: rec.carnada.cual, color: rec.carnada.color, peso: rec.carnada.peso || null });
   rec.avisos = sin ? [] : revisarNorma({ especie, cantidad: rec.cantidad, cm: rec.cm, devuelto: rec.devuelto, t, zona: lugar.zona }).filter(a => a.nivel !== 'ok');
   F.guardando = true; $('#f-guardar').textContent = 'Guardando…';
-  try { await dbGuardar(rec); }
+  try { await dbGuardar(rec); if (!editando) contar('captura-registrada', 'Registró una captura', true); }
   catch (e) { F.guardando = false; $('#f-guardar').textContent = editando ? 'Guardar cambios' : 'Guardar en el diario'; err.textContent = 'No se pudo guardar. Revisa que el teléfono tenga espacio y que no estés en modo privado.'; return; }
   cerrarHoja();
   await cargarDiario();
@@ -3346,7 +3362,8 @@ function renderDiario() {
       <div class="cal-btns" style="margin:0"><button type="button" class="btn" data-d="exportar">Guardar mis datos</button><label class="btn"><input type="file" accept="application/json,.json" class="sr" id="d-importar">Traer mis datos</label></div><p class="nota" id="d-msg"></p></div>
       <div class="panel"><h3>Tu nombre de pescador</h3><form id="f-nombre" class="caja-form"><label class="ancho">Nombre<input name="nombre" maxlength="30" autocomplete="given-name" value="${escH(store.get('pescador', '') || '')}" placeholder="Ej. Sebastián"></label><label class="ancho">Apodo (opcional)<input name="apodo" maxlength="24" autocomplete="off" value="${escH(store.get('apodo', '') || '')}" placeholder="Ej. El Corvinero"></label><p class="nota ancho" style="margin:0">Así apareces al compartir: <b>${escH(firmaPescador() || 'escribe tu nombre')}</b>. El código #${codigoPescador()} lo crea tu teléfono y viaja en tu respaldo.</p><button type="submit" class="btn ancho">Guardar</button></form></div>
       <div class="panel"><h3>Privacidad y datos</h3><ul class="priv">
-        <li><b>Tus datos quedan en este teléfono.</b> Capturas, fotos, puntos, caja, limpiezas y tu nombre se guardan solo aquí. Pique no tiene cuentas, publicidad ni contador de visitas.</li>
+        <li><b>Tus datos quedan en este teléfono.</b> Capturas, fotos, puntos, caja, limpiezas y tu nombre se guardan solo aquí. Pique no tiene cuentas ni publicidad.</li>
+        <li><b>Contador anónimo.</b> Para saber a cuántos pescadores llegamos, Pique cuenta las aperturas y algunos hitos (instalarla, completar la bienvenida, registrar o compartir una captura) con GoatCounter, sin cookies y sin tu nombre, ubicación, fotos ni datos de tus capturas.</li>
         <li><b>Compartir lo decides tú.</b> Solo sale información cuando tú envías un archivo o una imagen a alguien.</li>
         <li><b>Servicios que usa Pique:</b> el pronóstico viene de Open-Meteo (recibe la ubicación del lugar que consultas, no la tuya), el mapa de Esri, las letras de Google Fonts y algunas fotos de especies de Wikimedia. Como cualquier página web, esos servicios ven la dirección de internet de tu teléfono.</li>
         <li><b>Tu ubicación GPS</b> solo se usa en el teléfono, cuando tú la pides (seguirte en el mapa, registrar una captura o el SOS).</li>
@@ -3801,7 +3818,7 @@ function init() {
     if (k === 'bienv-ok') {
       const inp = $('#bienv-nombre'), n = (inp.value || '').trim().replace(/\s+/g, ' ');
       if (n.replace(/[^\p{L}]/gu, '').length < 2) { $('#bienv-error').hidden = false; inp.focus(); return; }
-      store.set('pescador', n); store.set('apodo', limpiarApodo($('#bienv-apodo').value)); store.set('bienvenida', true); abrirBienvPreguntas();
+      store.set('pescador', n); store.set('apodo', limpiarApodo($('#bienv-apodo').value)); store.set('bienvenida', true); contarUnaVez('bienvenida', 'bienvenida-completada', 'Completó la bienvenida'); abrirBienvPreguntas();
       return;
     }
     if (k === 'bienv-preg' || k === 'bienv-saltar-preg') {
@@ -3876,6 +3893,8 @@ function init() {
     const fr = e.target.closest('[data-fragata]'); if (fr) { store.set('fragataVisto', Math.floor(Date.now() / (7 * dayMs))); const x = $('#fragata-av'); if (x) x.remove(); }
     const ig = e.target.closest('[data-ir-guia]'); if (ig) { S.guia = ig.dataset.irGuia; if (!$('#hoja').hidden) cerrarHoja(); if (location.hash === '#especies') aplicarGuia(); else location.hash = '#especies'; } const g = e.target.closest('[data-d="limpieza"]'); if (g && !e.target.closest('#v-diario')) abrirLimpieza(); const rc = e.target.closest('[data-hoy="registrar"]'); if (rc) { location.hash = '#diario'; setTimeout(abrirFormulario, 50); } });
   renderFirmaCab(); revisarNovedades();
+  { const P0 = plataforma(); contar(P0.standalone ? '/app-instalada' : '/navegador', P0.standalone ? 'Abrió Pique instalada' : 'Abrió Pique en el navegador');
+    if (P0.standalone) contarUnaVez('instalada', 'instalada', 'Primera apertura de la app instalada'); }
   if (!(store.get('pescador', '') || '').trim() && !S.enlace && !/^#[cs]=/.test(location.hash)) {
     const vieneInstalar = location.hash === '#instalar';
     if (debeInstalarPrimero()) { if (!vieneInstalar && !store.get('instPrimeroVisto', false)) setTimeout(abrirInstalarPrimero, 600); }
