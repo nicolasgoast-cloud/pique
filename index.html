@@ -1979,7 +1979,7 @@ function pito() {
 }
 
 /* ---------- Diario del pescador ---------- */
-const VERSION = '18, diciembre 2026';
+const VERSION = '18.1, diciembre 2026';
 const DB = { p: null };
 function abrirDB() {
   if (DB.p) return DB.p;
@@ -2431,13 +2431,15 @@ function abrirEnviar(ids) {
   const n = ids.length;
   abrirHoja(`<div class="sos-cab"><h2 id="hoja-tit" style="color:var(--texto)">Enviar a un amigo</h2><button type="button" class="sos-cerrar" data-h="cerrar">Cancelar</button></div>
     <p>${n === 1 ? 'Vas a enviar esta captura' : `Vas a enviar ${n} capturas`} con su foto, especie, señuelo, comentario y condiciones.</p>
-    <label class="lugar-op">Tu nombre<input id="env-nombre" maxlength="30" autocomplete="name" value="${escH(store.get('pescador', '') || '')}" placeholder="Ej. Nicolás"></label>
-    <label class="lugar-op">Lugar<select id="env-lugar">${[['nada', 'No mostrar el lugar'], ['zona', 'Solo la playa o zona'], ['exacto', 'Punto exacto (con coordenadas)']].map(([v, t]) => `<option value="${v}" ${store.get('envLugar', 'zona') === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
-    <button type="button" class="btn prim grande" data-h="enviar-link" data-ids="${ids.join(',')}" style="width:100%;margin-top:10px">Enviar enlace</button>
-    <small class="ayuda">Lo más fácil: tu amigo toca el enlace en WhatsApp y ve tu pesca al tiro, con fotos y detalles. Las fotos van en tamaño reducido.</small>
+    <div class="form-cap"><label>Tu nombre<input id="env-nombre" maxlength="30" autocomplete="name" value="${escH(store.get('pescador', '') || '')}" placeholder="Ej. Nicolás"></label>
+    <label>Qué lugar mostrar<select id="env-lugar">${[['nada', 'No mostrar el lugar'], ['zona', 'Solo la playa o zona'], ['exacto', 'Punto exacto (con coordenadas)']].map(([v, t]) => `<option value="${v}" ${store.get('envLugar', 'zona') === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label></div>
+    <button type="button" class="btn prim grande" data-h="enviar-link" data-ids="${ids.join(',')}" style="width:100%;margin-top:14px" disabled>Enviar enlace</button>
+    <small class="ayuda" id="env-estado">Preparando el enlace…</small>
+    <small class="ayuda">Tu amigo toca el enlace en WhatsApp y ve tu pesca con detalles. Las fotos van chicas para que el enlace funcione.</small>
     <button type="button" class="btn" data-h="enviar-si" data-ids="${ids.join(',')}" style="width:100%;margin-top:10px">Enviar archivo (fotos en alta)</button>
-    <small class="ayuda">Tu amigo lo abre en Diario, Amigos, con "Traer pesca de un amigo".</small>
-    <p class="nota" id="env-msg"></p>`);
+    <small class="ayuda">Fotos completas. Tu amigo lo abre en Pique, en Diario, Amigos, con "Traer archivo de un amigo".</small>
+    <p class="nota" id="env-msg" role="status"></p>`);
+  F.recoId = null; F.envIds = ids; prepararEnlaceCapturas(ids);
 }
 async function enviarAmigo(ids) {
   const nombre = ($('#env-nombre').value || '').trim(), modoL = $('#env-lugar').value, msg = $('#env-msg');
@@ -2470,7 +2472,7 @@ async function traerAmigo(data) {
 }
 /* ---------- Compartir por enlace (sin servidor: los datos viajan dentro del enlace) ---------- */
 const BASE_APP = 'https://app.alpique.cl/';
-const MAX_ENLACE = 60000;
+const MAX_ENLACE = 16000;
 async function aEnlace(obj) {
   const t = JSON.stringify(obj); let bytes, pre;
   if (window.CompressionStream) { bytes = new Uint8Array(await new Response(new Blob([t]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()); pre = 'g'; }
@@ -2487,28 +2489,48 @@ async function deEnlace(z) {
 async function miniFoto(src, max = 340, q = .55) {
   try { const b = src instanceof Blob ? src : await (await fetch(src)).blob(); return await blobA64(await comprimir(b, max, q)); } catch (e) { return null; }
 }
-async function compartirEnlace(url, texto, msg) {
-  try { if (navigator.share) { await navigator.share({ text: texto, url }); if (msg) msg.textContent = 'Listo.'; return; } } catch (e) { if (e && e.name === 'AbortError') return; }
-  try { await navigator.clipboard.writeText(texto + '\n' + url); if (msg) msg.textContent = 'Enlace copiado. Pégalo en el chat de tu amigo.'; } catch (e) { if (msg) msg.textContent = 'No se pudo copiar el enlace.'; }
+/* El enlace se prepara apenas se abre la hoja: en iPhone, si se demora después del toque, Safari ya no deja abrir el menú de compartir. */
+const ENL = { url: '', texto: '', listo: false, gen: 0 };
+function compartirYa(url, texto, msg) {
+  if (navigator.share) {
+    navigator.share({ text: texto, url }).then(() => { if (msg) msg.textContent = 'Listo. Tu amigo toca el enlace y ve tu pesca.'; })
+      .catch(e => { if (e && e.name === 'AbortError') return; copiarEnlaceTxt(url, texto, msg); });
+    return;
+  }
+  copiarEnlaceTxt(url, texto, msg);
 }
-async function enviarEnlace(ids) {
-  const nombre = ($('#env-nombre').value || '').trim(), modoL = $('#env-lugar').value, msg = $('#env-msg');
-  if (!nombre) { msg.textContent = 'Escribe tu nombre para que tu amigo sepa de quién es.'; return; }
-  store.set('pescador', nombre); store.set('envLugar', modoL); msg.textContent = 'Preparando el enlace…';
-  const recs = D.lista.filter(r => ids.includes(r.id) && !r.sin).sort((a, b) => b.t - a.t);
+function copiarEnlaceTxt(url, texto, msg) {
+  const t = texto + '\n' + url;
+  (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => { if (msg) msg.textContent = 'Enlace copiado. Pégalo en el chat de tu amigo.'; })
+    .catch(() => { if (msg) msg.textContent = 'No se pudo abrir el menú para compartir. Prueba de nuevo o usa "Enviar archivo".'; });
+}
+async function prepararEnlaceCapturas(ids) {
+  const gen = ++ENL.gen; ENL.listo = false;
+  const btn = $('[data-h="enviar-link"]'), est = $('#env-estado'); if (btn) btn.disabled = true; if (est) est.textContent = 'Preparando el enlace…';
+  const nombre = (($('#env-nombre') || {}).value || store.get('pescador', '') || '').trim(), modoL = ($('#env-lugar') || {}).value || 'zona';
+  const recs = D.lista.filter(r => ids.includes(r.id) && !r.sin).sort((x, y) => y.t - x.t);
   const caps = [];
   for (const r of recs) {
     const c = r.cond && !r.cond.sinDatos ? { pts: r.cond.pts, sube: r.cond.sube, viento: r.cond.viento, ola: r.cond.ola, agua: r.cond.agua, fase: r.cond.fase } : null;
     caps.push({ id: r.id, t: r.t, especie: r.especie, cantidad: r.cantidad, devuelto: r.devuelto, modo: r.modo, cm: r.cm, kg: r.kg, carnada: r.carnada, armado: r.armado || '', nota: r.nota,
       lugarTxt: modoL === 'nada' ? '' : modoL === 'zona' ? zonaPublica(r) : r.lugar.nombre, pos: modoL === 'exacto' ? { lat: r.lugar.lat, lng: r.lugar.lng } : null, cond: c,
-      foto: r.fotos && r.fotos[0] ? await miniFoto(r.fotos[0]) : null });
+      foto: r.fotos && r.fotos[0] ? await miniFoto(r.fotos[0], 200, .5) : null });
   }
-  const datos = { app: 'Pique', tipo: 'compartido', version: 2, de: firmaPescador(nombre), codigo: codigoPescador(), enviado: new Date().toISOString(), capturas: caps };
+  const datos = { app: 'Pique', tipo: 'compartido', version: 2, de: firmaPescador(nombre || 'Un amigo'), codigo: codigoPescador(), enviado: new Date().toISOString(), capturas: caps };
   let z = await aEnlace(datos), sinFoto = 0;
   for (let i = caps.length - 1; z.length > MAX_ENLACE && i >= 0; i--) { if (caps[i].foto) { caps[i].foto = null; sinFoto++; z = await aEnlace(datos); } }
-  if (z.length > MAX_ENLACE) { msg.textContent = 'Son demasiadas capturas para un enlace. Envía menos, o usa "Enviar archivo".'; return; }
-  await compartirEnlace(`${BASE_APP}#c=${z}`, `Pesca de ${firmaPescador(nombre)} en Pique (${caps.length} ${caps.length === 1 ? 'captura' : 'capturas'})`, msg);
-  if (sinFoto && msg) msg.textContent += ` ${sinFoto} ${sinFoto === 1 ? 'foto no cupo' : 'fotos no cupieron'} en el enlace; para mandarlas todas usa "Enviar archivo".`;
+  if (gen !== ENL.gen) return;
+  if (z.length > MAX_ENLACE) { if (est) est.textContent = 'Son demasiadas capturas para un enlace. Elige menos o usa "Enviar archivo".'; return; }
+  const conFoto = caps.filter(x => x.foto).length;
+  ENL.url = `${BASE_APP}#c=${z}`; ENL.texto = `🎣 Pesca de ${nombre || 'un amigo'} en Pique (${caps.length} ${caps.length === 1 ? 'captura' : 'capturas'}). Toca el enlace para verla:`; ENL.listo = true;
+  if (btn) btn.disabled = false;
+  if (est) est.textContent = `Enlace listo: ${caps.length} ${caps.length === 1 ? 'captura' : 'capturas'}${conFoto ? `, ${conFoto} con foto chica` : ''}.${sinFoto ? ` ${sinFoto === 1 ? 'Una foto no cabe' : `${sinFoto} fotos no caben`} en el enlace; para enviarlas todas usa "Enviar archivo".` : ''}`;
+}
+function enviarEnlace() {
+  const msg = $('#env-msg'), nombre = ($('#env-nombre').value || '').trim();
+  if (!nombre) { msg.textContent = 'Escribe tu nombre para que tu amigo sepa de quién es.'; $('#env-nombre').focus(); return; }
+  if (!ENL.listo) { msg.textContent = 'Espera un segundo, el enlace se está preparando.'; return; }
+  compartirYa(ENL.url, ENL.texto, msg);
 }
 let compartidoActual = null;
 async function abrirDesdeEnlace(hash) {
@@ -2801,8 +2823,9 @@ function abrirRecomendar(id) {
       <small class="ayuda">Para WhatsApp o Instagram: la ve cualquiera, tenga o no Pique.</small>
       <button type="button" class="btn grande" data-h="reco-env" data-id="${it.id}">Enviar enlace a un amigo</button>
       <small class="ayuda">Tu amigo toca el enlace, ve el señuelo con foto y lo agrega a su caja con un toque.</small>
-      <p class="nota" id="reco-msg"></p>
+      <p class="nota" id="reco-msg" role="status"></p>
     </form>`);
+  F.envIds = null; F.recoId = id; F.recoMini = undefined; prepararEnlaceReco(id);
 }
 function datosReco(id) {
   const it = miCaja().find(x => x.id === id), f = $('#f-reco'); if (!it || !f) return null;
@@ -2836,16 +2859,20 @@ async function recoImagen(id) {
   const blob = await new Promise(ok => cv.toBlob(ok, 'image/jpeg', .9));
   await compartirArchivo(new File([blob], `recomendado-${d.it.cual}`.replace(/\s+/g, '-').toLowerCase() + '.jpg', { type: 'image/jpeg' }), msg, 'Listo.', 'Se descargó la imagen. Compártela por WhatsApp o Instagram.');
 }
-async function recoEnviar(id) {
+async function prepararEnlaceReco(id) {
+  const gen = ++ENL.gen; ENL.listo = false; const d = datosReco(id); if (!d) return;
+  const { k, cual, color, peso, foto } = d.it;
+  if (F.recoMini === undefined || F.recoMiniDe !== id) { F.recoMiniDe = id; F.recoMini = foto ? await miniFoto(foto, 240, .5) : null; }
+  const datos = { app: 'Pique', tipo: 'senuelo', version: 2, de: firmaPescador(d.nombre || 'Un amigo'), enviado: new Date().toISOString(), item: { k, cual, color, peso, foto: F.recoMini }, para: d.para, nota: d.nota, donde: d.donde, peces: d.peces };
+  let z = await aEnlace(datos); if (z.length > MAX_ENLACE) { datos.item.foto = null; z = await aEnlace(datos); }
+  if (gen !== ENL.gen) return;
+  ENL.url = `${BASE_APP}#s=${z}`; ENL.texto = `🎣 ${d.nombre || 'Un amigo'} te recomienda ${textoItem(d.it)} en Pique. Toca el enlace para verlo:`; ENL.listo = true;
+}
+function recoEnviar(id) {
   const d = datosReco(id); if (!d) return; const msg = $('#reco-msg');
   if (!d.nombre) { msg.textContent = 'Escribe tu nombre para que tu amigo sepa quién lo recomienda.'; return; }
-  const { k, cual, color, peso, foto } = d.it; msg.textContent = 'Preparando el enlace…';
-  const datos = { app: 'Pique', tipo: 'senuelo', version: 2, de: firmaPescador(d.nombre), enviado: new Date().toISOString(), item: { k, cual, color, peso, foto: foto ? await miniFoto(foto, 480, .6) : null }, para: d.para, nota: d.nota, donde: d.donde, peces: d.peces };
-  const z = await aEnlace(datos);
-  if (z.length <= MAX_ENLACE) { await compartirEnlace(`${BASE_APP}#s=${z}`, `${firmaPescador(d.nombre)} te recomienda ${textoItem(d.it)} en Pique`, msg); return; }
-  const json = JSON.stringify({ app: 'Pique', tipo: 'senuelo', version: 1, de: d.nombre, enviado: new Date().toISOString(), item: { k, cual, color, peso, foto: foto || null }, para: d.para, nota: d.nota, donde: d.donde, peces: d.peces });
-  const file = new File([json], `pique-recomienda-${cual}`.replace(/\s+/g, '-').toLowerCase() + '.json', { type: 'application/json' });
-  await compartirArchivo(file, msg, 'Listo.', `Se descargó "${file.name}". Envíalo por WhatsApp a tu amigo.`);
+  if (!ENL.listo) { msg.textContent = 'Espera un segundo, el enlace se está preparando.'; prepararEnlaceReco(id); return; }
+  compartirYa(ENL.url, ENL.texto, msg);
 }
 function traerReco(data) {
   const r = { id: 'r' + Date.now().toString(36), de: String(data.de || 'Amigo').slice(0, 30), item: data.item, para: data.para || '', nota: data.nota || '', donde: data.donde || '', peces: data.peces || 0, recibido: Date.now() };
@@ -3705,7 +3732,7 @@ function init() {
     if (k === 'enviar') abrirEnviar([id]);
     if (k === 'editar') { const r = D.lista.find(x => x.id === id); if (r) abrirFormulario(r); }
     if (k === 'enviar-si') enviarAmigo(b.dataset.ids.split(','));
-    if (k === 'enviar-link') enviarEnlace(b.dataset.ids.split(','));
+    if (k === 'enviar-link') { enviarEnlace(); return; }
     if (k === 'comp-cerrar') { cerrarHoja(); if (!(store.get('pescador', '') || '').trim()) setTimeout(abrirBienvenida, 200); return; }
     if (k === 'comp-volver') { abrirCompartido(); return; }
     if (k === 'comp-copiar' && compartidoActual) { try { await navigator.clipboard.writeText(compartidoActual.url); $('#comp-msg').textContent = 'Enlace copiado. Ahora abre Pique y pégalo en Diario, Amigos.'; } catch (e) { $('#comp-msg').textContent = 'No se pudo copiar.'; } return; }
@@ -3743,7 +3770,12 @@ function init() {
   });
   hoja.addEventListener('submit', e => { if (e.target.id === 'f-cap') { e.preventDefault(); guardarCaptura(e.target); } if (e.target.id === 'f-limp') { e.preventDefault(); guardarLimpieza(e.target); } if (e.target.id === 'f-caja-ed') { e.preventDefault(); guardarEditarCaja(e.target); } if (e.target.id === 'f-plan') { e.preventDefault(); guardarPlan(e.target); } });
   hoja.addEventListener('input', e => { if (e.target.closest('#f-cap')) renderAvisoNormaForm(); if (e.target.id === 'bienv-nombre' || e.target.id === 'bienv-apodo') { const fp = $('#firma-prev'); if (fp) fp.innerHTML = `Así te verán tus amigos: <b>${escH(firmaPescador($('#bienv-nombre').value || 'Sebastián', $('#bienv-apodo').value))}</b>`; } });
-  hoja.addEventListener('change', e => { if (e.target.closest('#f-cap')) setTimeout(renderAvisoNormaForm, 0); });
+  hoja.addEventListener('change', e => { if (e.target.closest('#f-cap')) setTimeout(renderAvisoNormaForm, 0); if (e.target.id === 'env-lugar' && F.envIds) prepararEnlaceCapturas(F.envIds); });
+  let tEnl = null;
+  hoja.addEventListener('input', e => {
+    if (e.target.id === 'env-nombre' && F.envIds) { clearTimeout(tEnl); tEnl = setTimeout(() => prepararEnlaceCapturas(F.envIds), 400); }
+    if (e.target.closest('#f-reco') && F.recoId) { clearTimeout(tEnl); tEnl = setTimeout(() => prepararEnlaceReco(F.recoId), 400); }
+  });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#hoja').hidden && !$('#bienv-nombre') && !$('#bienv-intro') && !$('#bq-lugar')) cerrarHoja(); });
   window.addEventListener('online', completarPendientes);
   cargarDiario().then(() => { if (S.vista === 'diario') renderDiario(); if (S.vista === 'hoy') renderEspDia(analizarDia(deClave(S.sel))); if (mapa) dibujarCapturas(); completarPendientes(); });
