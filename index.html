@@ -427,6 +427,7 @@ button,select{font:inherit;color:inherit}
 .inst-enlace{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
 .inst-enlace code{flex:1 1 100%;background:var(--panel);border:1px solid var(--linea);border-radius:10px;padding:9px 10px;font-size:12px;word-break:break-all;color:var(--texto)}
 .inst-grande{width:100%;padding:13px!important;font-size:16px!important;margin:4px 0 12px}
+.inst-otro{background:var(--panel);border:1px solid var(--linea);border-radius:12px;margin:8px 0;padding:0 12px}.inst-otro summary{cursor:pointer;padding:12px 0;font-weight:700;font-size:15px}.inst-otro[open]{padding-bottom:12px}.inst-otro .inst-pasos li{background:var(--panel-2)}.inst-opc li{grid-template-columns:1fr}.inst-opc li::before{display:none}
 .inst-fila{display:flex;justify-content:center;margin-top:6px}
 
 /* Guía de nudos */
@@ -1770,7 +1771,7 @@ function pito() {
 }
 
 /* ---------- Diario del pescador ---------- */
-const VERSION = '14.3, diciembre 2026';
+const VERSION = '14.4, diciembre 2026';
 const DB = { p: null };
 function abrirDB() {
   if (DB.p) return DB.p;
@@ -2380,7 +2381,7 @@ function panelRecos() {
 }
 
 /* ---------- Instalar Pique ---------- */
-const ENLACE = 'https://nicolasgoast-cloud.github.io/pique/';
+const ENLACE = 'https://nicolasgoast-cloud.github.io/pique/#instalar';
 let promptInstalar = null;
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); promptInstalar = e; renderAvisoInstalar(); });
 window.addEventListener('appinstalled', () => { promptInstalar = null; renderAvisoInstalar(); if (!$('#hoja').hidden && $('#inst-tit')) abrirInstalar(); });
@@ -2394,7 +2395,9 @@ function plataforma() {
   const nombreApp = /WhatsApp/.test(app) ? 'WhatsApp' : /Instagram/.test(app) ? 'Instagram' : /FB|Messenger/.test(app) ? 'Facebook' : /Telegram/.test(app) ? 'Telegram' : /TikTok|musical/.test(app) ? 'TikTok' : 'otra app';
   const otroNav = ios && /CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
   const samsung = /SamsungBrowser/.test(ua);
-  return { ios, android, movil: ios || android, standalone, enApp, nombreApp, otroNav, samsung };
+  const nav = /Edg\//.test(ua) ? 'edge' : /Firefox\//.test(ua) ? 'firefox' : /Chrome\//.test(ua) ? 'chrome' : /Safari\//.test(ua) ? 'safari' : 'otro';
+  const mac = /Macintosh/.test(ua) && !ios;
+  return { ios, android, movil: ios || android, standalone, enApp, nombreApp, otroNav, samsung, nav, mac };
 }
 const ICONO_INSTALAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7.5v7M9 11.5l3 3 3-3M10 18.5h4"/></svg>';
 const ICO_COMPARTIR = '<span class="ico-ios" role="img" aria-label="ícono Compartir"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 1.5v9M5 4.3L8 1.5l3 2.8"/><path d="M5.5 6.5H4a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-6a1 1 0 0 0-1-1h-1.5"/></svg></span>';
@@ -2410,6 +2413,26 @@ function renderAvisoInstalar() {
     <button type="button" class="x" data-inst="ocultar" aria-label="Ocultar aviso">×</button></div>`;
 }
 const cabInst = () => `<div class="sos-cab"><h2 id="inst-tit" style="color:var(--texto)">Instalar Pique</h2><button type="button" class="sos-cerrar" data-h="cerrar">Cerrar</button></div>`;
+function pasosPC(P) {
+  if (promptInstalar) return `<button type="button" class="btn prim inst-grande" data-inst="prompt">Instalar Pique en este computador</button>`;
+  if (P.nav === 'edge') return `<ol class="inst-pasos"><li><span>Toca el menú <b>⋯</b> arriba a la derecha de Edge.</span></li><li><span>Elige <b>"Aplicaciones"</b> y luego <b>"Instalar este sitio como una aplicación"</b>.</span></li></ol>`;
+  if (P.nav === 'chrome') return `<ol class="inst-pasos"><li><span>Busca el ícono de instalar (una pantalla con flecha) al lado derecho de la barra de direcciones.<small>Si no está, abre el menú <b>⋮</b> y elige "Transmitir, guardar y compartir" y luego "Instalar página como app".</small></span></li><li><span>Confirma con <b>"Instalar"</b>.</span></li></ol>`;
+  if (P.nav === 'safari' && P.mac) return `<ol class="inst-pasos"><li><span>En el menú de arriba, toca <b>Archivo</b> y elige <b>"Agregar al Dock"</b>.<small>Necesita macOS Sonoma (14) o más nuevo.</small></span></li><li><span>Confirma con <b>"Agregar"</b>.</span></li></ol>`;
+  if (P.nav === 'firefox') return `<p class="nota" style="font-size:14px">Firefox en computador no permite instalar páginas como app. Úsala como página normal (guárdala en marcadores) o ábrela en Chrome o Edge para instalarla.</p>`;
+  return `<p class="nota" style="font-size:14px">Ábrela en Chrome o Edge para instalarla en el computador.</p>`;
+}
+function guiaTodos() {
+  const g = (t, pasos, nota = '', opc = false) => `<details class="inst-otro"><summary>${t}</summary><ol class="inst-pasos${opc ? ' inst-opc' : ''}">${pasos.map(x => `<li><span>${x}</span></li>`).join('')}</ol>${nota ? `<p class="nota">${nota}</p>` : ''}</details>`;
+  return `<h3>Instrucciones para cada equipo</h3><p class="nota" style="margin-top:0">Para ayudar a alguien del grupo con otro teléfono o en el computador.</p>
+  ${g('iPhone con Safari', [`Abre el enlace en <b>Safari</b>.`, `Toca <b>Compartir</b> ${ICO_COMPARTIR} en la barra de abajo.<small>En iOS 26, primero toca ${ICO_PUNTOS} y luego Compartir.</small>`, `Baja y toca <b>"Agregar a pantalla de inicio"</b> ${ICO_MAS}. Deja activado "Abrir como app web" si aparece y toca <b>"Agregar"</b>.`, `Abre Pique desde el ícono nuevo.`], 'Si el enlace se abrió dentro de WhatsApp o Instagram, primero elige "Abrir en Safari".')}
+  ${g('iPhone con Chrome o Edge', [`Toca <b>Compartir</b> ${ICO_COMPARTIR} en la barra de direcciones.`, `Toca <b>"Agregar a pantalla de inicio"</b> y luego <b>"Agregar"</b>.<small>Necesita iOS 16.4 o más nuevo. Si no aparece, usa Safari.</small>`])}
+  ${g('iPad', [`Abre el enlace en <b>Safari</b>.`, `Toca <b>Compartir</b> ${ICO_COMPARTIR} arriba a la derecha.`, `Toca <b>"Agregar a pantalla de inicio"</b> y luego <b>"Agregar"</b>.`])}
+  ${g('Android con Chrome', [`Abre el enlace en <b>Chrome</b>.`, `Si aparece el aviso <b>"Instalar"</b> en Pique, tócalo. Si no, toca el menú <b>⋮</b> arriba a la derecha.`, `Elige <b>"Instalar app"</b> o <b>"Agregar a la pantalla principal"</b> y confirma.`])}
+  ${g('Samsung (Samsung Internet)', [`Toca el menú <b>≡</b> abajo a la derecha.`, `Elige <b>"Agregar página a"</b> y luego <b>"Pantalla de inicio"</b>.`])}
+  ${g('Android con Firefox', [`Toca el menú <b>⋮</b>.`, `Elige <b>"Instalar"</b> o <b>"Agregar a la pantalla de inicio"</b> y confirma.`])}
+  ${g('Otros Android (Huawei, Xiaomi, Motorola u otro navegador)', [`Abre el menú del navegador (⋮ o ≡).`, `Busca <b>"Instalar"</b> o <b>"Agregar a pantalla de inicio"</b>.<small>Si tu navegador no tiene esa opción, instala Chrome o Firefox desde la tienda de tu teléfono y repite.</small>`])}
+  ${g('Computador (Windows, Mac o Linux)', [`<b>Chrome:</b> ícono de instalar al lado derecho de la barra de direcciones, o menú ⋮ › "Transmitir, guardar y compartir" › "Instalar página como app".`, `<b>Edge:</b> menú ⋯ › "Aplicaciones" › "Instalar este sitio como una aplicación".`, `<b>Safari en Mac</b> (macOS 14 o más nuevo): Archivo › "Agregar al Dock".`, `<b>Firefox:</b> no permite instalar; úsala como página normal.`], '', true)}`;
+}
 function abrirInstalar() {
   const P = plataforma();
   const avisoDatos = P.ios && !P.standalone ? `<div class="inst-alerta"><b>Si ya registraste capturas en Safari:</b> en iPhone la app instalada guarda sus datos aparte y empieza vacía. Antes de instalar, ve a Diario, toca "Guardar mis datos" y elige "Guardar en Archivos". Después, en la app instalada, toca "Traer mis datos" en Diario.</div>` : '';
@@ -2426,7 +2449,7 @@ function abrirInstalar() {
         <li><span>Ya en ${nav}, toca <b>"Instalar"</b> en el aviso de arriba de Pique y sigue los pasos.</span></li>
       </ol>
       <div class="inst-enlace"><code>${ENLACE}</code><button type="button" class="btn prim" data-inst="copiar">Copiar enlace</button></div><p class="nota" id="inst-msg"></p>`;
-    abrirHoja(cabInst() + cuerpo + avisoDatos); return;
+    abrirHoja(cabInst() + cuerpo + avisoDatos + guiaTodos()); return;
   } else if (P.ios) {
     cuerpo = `<ol class="inst-pasos">
         <li><span>Toca <b>Compartir</b> ${ICO_COMPARTIR}${P.otroNav ? ' en la barra de direcciones.' : ' en la barra de Safari.'}<small>${P.otroNav ? 'Si tu navegador no muestra la opción del paso 2, abre el enlace en Safari.' : `En iOS 26, primero toca ${ICO_PUNTOS} en la barra de abajo y luego Compartir.`}</small></span></li>
@@ -2444,9 +2467,9 @@ function abrirInstalar() {
         <li><span>Abre Pique desde el ícono nuevo en tu pantalla de inicio.</span></li>
       </ol>`;
   } else {
-    cuerpo = `<p>Pique está pensada para el teléfono. Abre este enlace en tu celular (en iPhone, con Safari) y toca "Instalar" en el aviso de arriba.</p>`;
+    cuerpo = `<p style="margin-top:0">Pique está pensada para el teléfono: abre el enlace de abajo en tu celular. En el computador también puedes instalarla:</p>${pasosPC(P)}`;
   }
-  abrirHoja(cabInst() + cuerpo + avisoDatos + compartir);
+  abrirHoja(cabInst() + cuerpo + avisoDatos + compartir + guiaTodos());
 }
 async function accionInstalar(k, b) {
   if (k === 'abrir') abrirInstalar();
@@ -2462,7 +2485,7 @@ async function accionInstalar(k, b) {
     try { await navigator.clipboard.writeText(ENLACE); b.textContent = 'Copiado'; if (m) m.textContent = 'Enlace copiado. Pégalo en Safari o en el chat del grupo.'; }
     catch (e) { if (m) m.textContent = 'No se pudo copiar. Mantén el dedo sobre el enlace para copiarlo.'; }
   }
-  if (k === 'compartir') { try { await navigator.share({ title: 'Pique', text: 'Pique: calendario de pesca con luna, mareas, viento y oleaje.', url: ENLACE }); } catch (e) {} }
+  if (k === 'compartir') { try { await navigator.share({ title: 'Pique', text: 'Pique: calendario de pesca con luna, mareas, viento y oleaje. Abre el enlace y sigue los pasos para instalarla en tu teléfono.', url: ENLACE }); } catch (e) {} }
 }
 function abrirHoja(html) { const h = $('#hoja'); h.innerHTML = `<div class="sos-in">${html}</div>`; h.hidden = false; document.body.style.overflow = 'hidden'; h.scrollTop = 0; }
 function cerrarHoja() { const h = $('#hoja'); h.hidden = true; h.innerHTML = ''; document.body.style.overflow = ''; }
@@ -2898,7 +2921,7 @@ function panelLicencia() {
       <div class="cal-btns" style="margin-top:8px"><button type="submit" class="btn prim">Guardar</button>${l.vence ? '<button type="button" class="btn" data-d="lic-cal">Recordatorio en el calendario</button>' : ''}</div>
       <p class="nota" id="lic-msg">El aviso aparece dentro de Pique al abrirla. Para que te llegue aunque no abras la app, agrega el recordatorio al calendario del teléfono.</p>
     </form></div>
-    <div class="inst-fila"><button type="button" class="btn" data-inst="abrir">${plataforma().standalone ? 'Pique está instalada: compartir enlace' : 'Instalar Pique en el teléfono'}</button></div>
+    <div class="inst-fila"><button type="button" class="btn" data-inst="abrir">${plataforma().standalone ? 'Pique está instalada: compartir enlace' : 'Cómo instalar Pique (todos los equipos)'}</button></div>
     <p class="nota version">Pique versión ${VERSION}.</p>`;
 }
 function abrirICS(ics, nombre, msgEl, msgDescarga) {
@@ -3071,6 +3094,7 @@ function elegirLugar(id, irHoy) {
   cargar();
 }
 function ruta() {
+  if (location.hash === '#instalar') { S.instalar = true; history.replaceState(null, '', location.pathname + location.search + '#hoy'); ruta(); setTimeout(abrirInstalar, 300); return; }
   const subG = ['#nudos', '#armados', '#cuidar'].find(h => location.hash === h);
   if (subG) S.guia = subG.slice(1);
   const v = subG ? 'especies' : ['hoy', 'calendario', 'mapa', 'diario', 'especies'].find(n => location.hash === '#' + n) || 'mapa';
@@ -3201,7 +3225,7 @@ function init() {
   aplicarTema(); setInterval(() => { if (store.get('tema', 'auto') === 'auto') aplicarTema(); }, 10 * 60e3);
   $('#tema-btn').addEventListener('click', cambiarTema);
   document.addEventListener('click', e => { const c = e.target.closest('[data-consejo]'); if (c) accionConsejo(c.dataset.consejo); const g = e.target.closest('[data-d="limpieza"]'); if (g && !e.target.closest('#v-diario')) abrirLimpieza(); const rc = e.target.closest('[data-hoy="registrar"]'); if (rc) { location.hash = '#diario'; setTimeout(abrirFormulario, 50); } });
-  if (!store.get('bienvenida', false)) setTimeout(abrirBienvenida, 600);
+  if (!store.get('bienvenida', false)) setTimeout(() => { if (!S.instalar) abrirBienvenida(); }, 600);
   // Nudos
   document.addEventListener('click', e => {
     const n = e.target.closest('[data-nudo]'); if (n) { abrirNudo(n.dataset.nudo); return; }
