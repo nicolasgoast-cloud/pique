@@ -27,7 +27,7 @@
   --tenue:#6F8899;
   --cab-bg:rgba(12,24,34,.92);
   --tabs-bg:rgba(12,24,34,.96);
-  --acento:#2FD3A6;
+  --acento:#4FB6F0;
   --ambar:#F2B33D;
   --alerta:#E5533D;
   --f:'Archivo', system-ui, -apple-system, sans-serif;
@@ -106,7 +106,7 @@ button,select{font:inherit;color:inherit}
 .factor i em{display:block;height:100%;border-radius:3px}
 .ventanas{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;align-items:center}
 .ventanas .lbl{font-size:12.5px;color:var(--suave);margin-right:2px}
-.pill{background:rgba(47,211,166,.13);color:var(--acento);border:1px solid rgba(47,211,166,.35);border-radius:999px;padding:4px 10px;font-size:13px;font-weight:600}
+.pill{background:rgba(79,182,240,.13);color:var(--acento);border:1px solid rgba(79,182,240,.35);border-radius:999px;padding:4px 10px;font-size:13px;font-weight:600}
 .peligro{display:flex;gap:10px;align-items:flex-start;background:rgba(229,83,61,.14);border:1px solid rgba(229,83,61,.5);color:#FFB3A6;border-radius:12px;padding:10px 12px;font-size:13.5px;margin-top:12px}
 .peligro svg{flex:0 0 18px;height:18px;color:var(--alerta);margin-top:1px}
 .nota{font-size:12.5px;color:var(--tenue);margin:10px 0 0}
@@ -126,7 +126,7 @@ button,select{font:inherit;color:inherit}
 .col div{display:flex;align-items:center;justify-content:center;gap:2px;font-weight:600}
 .col .h{color:var(--suave);font-weight:500}
 .col.ahora .h{color:var(--acento);font-weight:700}
-.col.mejor .h{background:rgba(47,211,166,.12);border-radius:6px 6px 0 0}
+.col.mejor .h{background:rgba(79,182,240,.12);border-radius:6px 6px 0 0}
 .col .c{margin:1px 0;color:#0B1620}
 .col .c.os{color:#F2F7FA}
 .col .tn{color:var(--suave);font-weight:500}
@@ -181,7 +181,7 @@ button,select{font:inherit;color:inherit}
 #mapa[data-fondo="mar"] .leaflet-tile-pane{filter:saturate(.9)}
 .leaflet-tile-container img{width:256.5px!important;height:256.5px!important}
 .sombra{mix-blend-mode:multiply;opacity:.6}
-.marca-temp{width:22px;height:22px;border-radius:50%;border:3px solid #fff;background:rgba(47,211,166,.55);box-shadow:0 0 0 4px rgba(47,211,166,.35),0 2px 8px rgba(0,0,0,.5)}
+.marca-temp{width:22px;height:22px;border-radius:50%;border:3px solid #fff;background:rgba(79,182,240,.55);box-shadow:0 0 0 4px rgba(79,182,240,.35),0 2px 8px rgba(0,0,0,.5)}
 .punto-box{position:absolute;left:8px;right:8px;bottom:8px;z-index:1100;background:rgba(19,35,47,.97);border:1px solid var(--linea);border-radius:14px;padding:12px;box-shadow:0 8px 24px rgba(0,0,0,.45);max-height:calc(100% - 60px);overflow:auto}
 .punto-box[hidden]{display:none}
 .pt-cab{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
@@ -212,7 +212,7 @@ button,select{font:inherit;color:inherit}
 .zonas{display:flex;gap:6px;overflow-x:auto;padding-bottom:10px;scrollbar-width:none}
 .zonas::-webkit-scrollbar{display:none}
 .zonas button{flex:0 0 auto;border:1px solid var(--linea);background:var(--panel);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;color:var(--suave);cursor:pointer}
-.zonas button[aria-pressed="true"]{background:rgba(47,211,166,.14);border-color:var(--acento);color:var(--acento)}
+.zonas button[aria-pressed="true"]{background:rgba(79,182,240,.14);border-color:var(--acento);color:var(--acento)}
 .marca-spot{display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;font-weight:800;font-stretch:85%;font-size:12.5px;color:#0B1620;border:2px solid rgba(255,255,255,.9);box-shadow:0 2px 10px rgba(0,0,0,.5)}
 .marca-spot.sel{outline:3px solid var(--acento);outline-offset:2px}
 .punto{width:10px;height:10px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 2px rgba(0,0,0,.35)}
@@ -221,6 +221,8 @@ button,select{font:inherit;color:inherit}
 .et{position:absolute;pointer-events:auto;display:flex;align-items:center;gap:6px;height:26px;padding:0 9px 0 3px;border-radius:13px;background:rgba(19,35,47,.94);
   border:1px solid var(--linea);cursor:pointer;white-space:nowrap;font-size:12px;font-weight:600;color:var(--texto);transform:translateY(-50%)}
 .et b{display:grid;place-items:center;min-width:22px;height:20px;padding:0 4px;border-radius:10px;font-size:12px;font-weight:800;font-stretch:85%;color:#0B1620}
+.et{touch-action:none}.et.arrastrando{opacity:.85;box-shadow:0 6px 18px rgba(0,0,0,.45);z-index:2}
+.et-ctrl{position:absolute;left:8px;bottom:8px;display:flex;gap:6px;pointer-events:auto}.et-ctrl button{height:30px;padding:0 10px;border-radius:15px;border:1px solid var(--linea);background:rgba(19,35,47,.94);color:var(--texto);font:600 12px/1 inherit;font-family:inherit;cursor:pointer}
 .et.sel{border-color:var(--acento);box-shadow:0 0 0 1px var(--acento)}
 .spots{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px}
 .spots button{width:100%;display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--linea);border-radius:12px;padding:8px 12px;text-align:left;cursor:pointer}
@@ -245,7 +247,7 @@ button,select{font:inherit;color:inherit}
 .ficha dd{margin:0}
 .meses{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;margin-top:12px}
 .meses span{font-size:10px;text-align:center;padding:4px 0;border-radius:4px;background:var(--panel-2);color:var(--tenue)}
-.meses span.si{background:rgba(47,211,166,.25);color:var(--acento)}
+.meses span.si{background:rgba(79,182,240,.25);color:var(--acento)}
 .meses span.ahora{box-shadow:inset 0 0 0 1.5px var(--ambar)}
 .aviso-legal{font-size:12.5px;color:var(--tenue);max-width:70ch;margin:16px 0}
 
@@ -381,7 +383,7 @@ button,select{font:inherit;color:inherit}
 .det-filas{margin:0 0 6px;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:15px}
 .det-filas dt{color:var(--suave)}
 .det-filas dd{margin:0}
-.marca-cap{width:26px;height:26px;border-radius:50%;background:#0C1822;border:2px solid #2FD3A6;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+.marca-cap{width:26px;height:26px;border-radius:50%;background:#0C1822;border:2px solid #4FB6F0;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.5)}
 .marca-cap svg{width:16px;height:10px}
 .mini-caps{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
 .mini-caps button{flex:0 0 76px;border:0;background:none;padding:0;color:var(--suave);cursor:pointer;text-align:center}
@@ -396,7 +398,7 @@ button,select{font:inherit;color:inherit}
 .norma svg{flex:0 0 16px;height:16px;margin-top:1px}
 .norma.rojo{background:rgba(229,83,61,.14);border-color:rgba(229,83,61,.5);color:#FFB3A6}
 .norma.ambar{background:rgba(242,179,61,.12);border-color:rgba(242,179,61,.45);color:#FFD27A}
-.norma.ok{background:rgba(47,211,166,.1);border-color:rgba(47,211,166,.35);color:var(--acento)}
+.norma.ok{background:rgba(79,182,240,.1);border-color:rgba(79,182,240,.35);color:var(--acento)}
 .norma-tit{font-size:12.5px;color:var(--suave);margin:0}
 .senuelos{display:grid;gap:8px}
 @media (min-width:760px){.senuelos{grid-template-columns:repeat(3,1fr)}}
@@ -415,7 +417,7 @@ button,select{font:inherit;color:inherit}
 .tabs a[aria-current="page"]{color:var(--acento)}
 
 /* Instalar Pique */
-.aviso-inst{display:flex;gap:10px;align-items:center;background:var(--panel);border:1px solid rgba(47,211,166,.4);border-radius:12px;padding:9px 10px 9px 12px;margin:8px 0 0;font-size:13.5px}
+.aviso-inst{display:flex;gap:10px;align-items:center;background:var(--panel);border:1px solid rgba(79,182,240,.4);border-radius:12px;padding:9px 10px 9px 12px;margin:8px 0 0;font-size:13.5px}
 .aviso-inst>svg{flex:0 0 22px;height:22px;color:var(--acento)}
 .aviso-inst span{flex:1;line-height:1.3}
 .aviso-inst .btn{padding:6px 12px;font-size:13px}
@@ -427,7 +429,7 @@ button,select{font:inherit;color:inherit}
 .ico-ios{display:inline-flex;vertical-align:-6px;width:24px;height:24px;border:1px solid var(--linea);border-radius:6px;background:var(--panel-2);align-items:center;justify-content:center;margin:0 2px;color:#5AB0FF}
 .ico-ios svg{width:16px;height:16px}
 .inst-alerta{background:rgba(242,179,61,.12);border:1px solid rgba(242,179,61,.45);color:#FFD27A;border-radius:12px;padding:10px 12px;font-size:14px;margin:12px 0}
-.inst-ok{background:rgba(47,211,166,.12);border:1px solid rgba(47,211,166,.4);color:var(--acento);border-radius:12px;padding:10px 12px;font-size:15px;font-weight:600;margin:0 0 12px}
+.inst-ok{background:rgba(79,182,240,.12);border:1px solid rgba(79,182,240,.4);color:var(--acento);border-radius:12px;padding:10px 12px;font-size:15px;font-weight:600;margin:0 0 12px}
 .inst-enlace{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
 .inst-enlace code{flex:1 1 100%;background:var(--panel);border:1px solid var(--linea);border-radius:10px;padding:9px 10px;font-size:12px;word-break:break-all;color:var(--texto)}
 .inst-grande{width:100%;padding:13px!important;font-size:16px!important;margin:4px 0 12px}
@@ -444,7 +446,7 @@ button,select{font:inherit;color:inherit}
 .nd .gp{fill:none;stroke:#0E1D28;stroke-width:8;stroke-linecap:butt}
 .nd .dbo{fill:none;stroke:#E7EFF4;stroke-width:9;stroke-linecap:round;stroke-linejoin:round}
 .nd .dbi{fill:none;stroke:#0E1D28;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
-.nd .fl{fill:none;stroke:#2FD3A6;stroke-width:2;stroke-dasharray:5 4;marker-end:url(#nfl)}
+.nd .fl{fill:none;stroke:#4FB6F0;stroke-width:2;stroke-dasharray:5 4;marker-end:url(#nfl)}
 .nd .kn{fill:#1A2E3C;stroke:#E7EFF4;stroke-width:2.5}
 .nd .kn2{fill:#1A2E3C;stroke:#5AB0FF;stroke-width:2.5}
 .nd .knl{fill:none;stroke:#8DA3B3;stroke-width:1.6;stroke-linecap:round}
@@ -483,7 +485,7 @@ button,select{font:inherit;color:inherit}
 .st-resumen div{background:var(--panel-2);border-radius:10px;padding:8px 6px;text-align:center}
 .st-resumen b{display:block;font-size:20px;color:var(--texto)}
 .st-resumen span{font-size:11.5px;color:var(--suave)}
-.st-patron{background:rgba(47,211,166,.1);border:1px solid rgba(47,211,166,.35);border-radius:12px;padding:10px 12px;margin:0 0 14px;font-size:14.5px}
+.st-patron{background:rgba(79,182,240,.1);border:1px solid rgba(79,182,240,.35);border-radius:12px;padding:10px 12px;margin:0 0 14px;font-size:14.5px}
 .st-patron b{color:var(--acento)}
 .st-patron small{display:block;color:var(--suave);font-size:12px;margin-top:4px}
 .marca-util{width:30px;height:30px;border-radius:50%;background:#0C1822;border:2px solid #F2B33D;display:grid;place-items:center;font-size:15px;box-shadow:0 2px 6px rgba(0,0,0,.5)}
@@ -492,7 +494,7 @@ button,select{font:inherit;color:inherit}
 .lugar-op{margin-top:8px}
 
 /* ---------- v14: modo playa (claro) ---------- */
-html[data-tema="claro"]{--fondo:#F2F6F8;--panel:#FFFFFF;--panel-2:#E6EEF2;--linea:#CCD9E0;--texto:#0B1A24;--suave:#3E5565;--tenue:#5A7282;--acento:#0B8A6A;--ambar:#A86A08;--alerta:#C2412D;--cab-bg:rgba(242,246,248,.94);--tabs-bg:rgba(255,255,255,.97);color-scheme:light}
+html[data-tema="claro"]{--fondo:#F2F6F8;--panel:#FFFFFF;--panel-2:#E6EEF2;--linea:#CCD9E0;--texto:#0B1A24;--suave:#3E5565;--tenue:#5A7282;--acento:#1A6FC0;--ambar:#A86A08;--alerta:#C2412D;--cab-bg:rgba(242,246,248,.94);--tabs-bg:rgba(255,255,255,.97);color-scheme:light}
 html[data-tema="claro"] .btn.prim{color:#fff}
 html[data-tema="claro"] .marea svg,html[data-tema="claro"] #p-reloj svg{background:#10202B;border-radius:12px}
 html[data-tema="claro"] .panel{box-shadow:0 1px 2px rgba(11,26,36,.06)}
@@ -515,12 +517,12 @@ html[data-tema="claro"] .leaflet-control-attribution{background:rgba(255,255,255
 .hoy-res .btn{flex:0 0 auto}
 @media (max-width:480px){.hoy-res{flex-wrap:wrap}.hoy-res .btn{width:100%}}
 /* Consejos */
-.consejo{display:flex;gap:12px;align-items:flex-start;background:rgba(47,211,166,.08);border:1px solid rgba(47,211,166,.35);border-radius:14px;padding:12px 14px;margin:0 0 12px}
+.consejo{display:flex;gap:12px;align-items:flex-start;background:rgba(79,182,240,.08);border:1px solid rgba(79,182,240,.35);border-radius:14px;padding:12px 14px;margin:0 0 12px}
 .consejo>svg{flex:0 0 24px;width:24px;height:24px;color:var(--acento);margin-top:2px}
 .consejo p{margin:0;font-size:14.5px}
 .consejo-acc{display:flex;gap:16px;margin-top:6px;flex-wrap:wrap}
 .enlace-nudo.tenue{color:var(--tenue)}
-.guia-dev{background:rgba(47,211,166,.1);border-radius:10px;padding:9px 11px;font-size:14px}
+.guia-dev{background:rgba(79,182,240,.1);border-radius:10px;padding:9px 11px;font-size:14px}
 /* Diario por secciones */
 .subtabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 0 12px;padding-bottom:2px}
 .subtabs::-webkit-scrollbar{display:none}
@@ -569,7 +571,7 @@ html[data-tema="claro"] .subtabs button[aria-pressed="true"]{color:#fff}
 .contactos{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 /* Bienvenida */
 .bienv{max-width:480px;margin:10px auto 0;text-align:left}
-.bienv-logo{width:56px;height:56px;border-radius:16px;background:rgba(47,211,166,.12);display:grid;place-items:center;color:var(--acento)}
+.bienv-logo{width:56px;height:56px;border-radius:16px;background:rgba(79,182,240,.12);display:grid;place-items:center;color:var(--acento)}
 .bienv-logo svg{width:32px;height:32px}
 .bienv h2{font-size:30px;font-weight:800;font-stretch:85%;margin:12px 0 6px}
 .priv{margin:0;padding-left:18px;display:grid;gap:8px;font-size:14px;line-height:1.45;color:var(--suave)}.priv b{color:var(--texto)}
@@ -795,7 +797,7 @@ const FOTOS = {"Pez aguja":{"src":"img/aguja-pichidangui.jpg","autor":"Nicolás"
 /* ---------- Escalas de color ---------- */
 const ESC_VIENTO = [[0,'#3D6DB5'],[8,'#2C9AB7'],[15,'#2FB77A'],[22,'#8CC63F'],[30,'#E2C33B'],[40,'#E8892F'],[50,'#D9442E'],[65,'#A42A73']];
 const ESC_OLA = [[0,'#2D5AA8'],[.5,'#2C9AC4'],[1,'#2FB79A'],[1.5,'#8CC63F'],[2,'#E2C33B'],[2.5,'#E8892F'],[3.2,'#D9442E'],[4.5,'#A42A73']];
-const ESC_PTS = [[0,'#D9442E'],[35,'#E8892F'],[50,'#E2C33B'],[62,'#8CC63F'],[75,'#2FD3A6'],[100,'#3FE6D0']];
+const ESC_PTS = [[0,'#D9442E'],[35,'#E8892F'],[50,'#E2C33B'],[62,'#8CC6B8'],[75,'#4FB6F0'],[100,'#7FD0FF']];
 const ESC_TEMP = [[5,'#3D6DB5'],[10,'#2C9AB7'],[14,'#2FB77A'],[18,'#8CC63F'],[22,'#E2C33B'],[27,'#E8892F'],[32,'#D9442E']];
 const hex2 = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 function color(esc, v) {
@@ -1118,11 +1120,11 @@ function renderMarea(d) {
       const p0 = P[i - 2] || P[i - 1], p1 = P[i - 1], p2 = P[i], p3 = P[i + 1] || P[i];
       dd += ` C${(p1[0] + (p2[0] - p0[0]) / 6).toFixed(1)} ${(p1[1] + (p2[1] - p0[1]) / 6).toFixed(1)} ${(p2[0] - (p3[0] - p1[0]) / 6).toFixed(1)} ${(p2[1] - (p3[1] - p1[1]) / 6).toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
     }
-    curva = `<defs><linearGradient id="gm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2FD3A6" stop-opacity=".45"/><stop offset="1" stop-color="#2FD3A6" stop-opacity="0"/></linearGradient><clipPath id="cm"><rect x="0" y="0" width="${W}" height="${base}"/></clipPath></defs>
-      <g clip-path="url(#cm)"><path d="${dd} L${P[P.length - 1][0]} ${base} L${P[0][0]} ${base}Z" fill="url(#gm)"/><path d="${dd}" fill="none" stroke="#2FD3A6" stroke-width="2.2"/></g>`;
+    curva = `<defs><linearGradient id="gm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4FB6F0" stop-opacity=".45"/><stop offset="1" stop-color="#4FB6F0" stop-opacity="0"/></linearGradient><clipPath id="cm"><rect x="0" y="0" width="${W}" height="${base}"/></clipPath></defs>
+      <g clip-path="url(#cm)"><path d="${dd} L${P[P.length - 1][0]} ${base} L${P[0][0]} ${base}Z" fill="url(#gm)"/><path d="${dd}" fill="none" stroke="#4FB6F0" stroke-width="2.2"/></g>`;
     for (const m of ctx.mareas.filter(m => m.t >= a.t0 && m.t < a.t0 + 24 * H)) {
       const px = x(m.t), py = y(m.h), alta = m.tipo === 'Pleamar', tx = Math.min(W - 40, Math.max(2, px - 16));
-      marcas += `<circle cx="${px}" cy="${py}" r="3.5" fill="#0C1822" stroke="#2FD3A6" stroke-width="2"/><text x="${tx}" y="${alta ? py - 9 : py + 18}" font-size="11.5" font-weight="700" fill="#E7EFF4">${hhmm(m.t)}</text>`;
+      marcas += `<circle cx="${px}" cy="${py}" r="3.5" fill="#0C1822" stroke="#4FB6F0" stroke-width="2"/><text x="${tx}" y="${alta ? py - 9 : py + 18}" font-size="11.5" font-weight="700" fill="#E7EFF4">${hhmm(m.t)}</text>`;
     }
   } else {
     marcas = `<text x="${W / 2}" y="${base / 2 + 4}" text-anchor="middle" font-size="13" fill="#8DA3B3">Sin pronóstico de marea para este día</text>`;
@@ -1130,7 +1132,7 @@ function renderMarea(d) {
   const lista = ctx.mareas.filter(m => m.t >= a.t0 && m.t < a.t0 + 24 * H);
   $('#p-marea').innerHTML = `<h3>Marea y actividad<small>${lista.map(m => `${m.tipo === 'Pleamar' ? '▲' : '▼'} ${hhmm(m.t)}`).join('  ')}</small></h3>
     <svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Curva de marea con períodos solunares" font-family="Archivo, sans-serif">${fondo}${ejes}${curva}${ahora}${marcas}<line x1="0" x2="${W}" y1="${base}" y2="${base}" stroke="#243B4B"/></svg>
-    <div class="ley"><span><i style="background:rgba(242,179,61,.75)"></i>Período mayor</span><span><i style="background:repeating-linear-gradient(45deg,rgba(242,179,61,.9) 0 2px,transparent 2px 5px)"></i>Período menor</span><span><i style="background:#24356A"></i>Noche</span><span><i style="background:#2FD3A6"></i>Nivel del mar</span></div>`;
+    <div class="ley"><span><i style="background:rgba(242,179,61,.75)"></i>Período mayor</span><span><i style="background:repeating-linear-gradient(45deg,rgba(242,179,61,.9) 0 2px,transparent 2px 5px)"></i>Período menor</span><span><i style="background:#24356A"></i>Noche</span><span><i style="background:#4FB6F0"></i>Nivel del mar</span></div>`;
 }
 
 /* ---------- Render: tabla horaria ---------- */
@@ -1190,7 +1192,7 @@ function renderEspDia(d) {
   const lista = ESPECIES.filter(e => e.modos.includes(S.modo) && e.meses.includes(mes) && (!e.zonas || e.zonas.includes(zona)))
     .map(e => ({ e, ok: e.mar === 'any' || calma == null ? 1 : (e.mar === 'calma') === calma ? 2 : 0 }))
     .sort((p, q) => q.ok - p.ok).slice(0, 4);
-  const col = ok => ok === 2 ? '#2FD3A6' : ok === 1 ? '#8CC63F' : '#E2C33B';
+  const col = ok => ok === 2 ? '#4FB6F0' : ok === 1 ? '#8CC63F' : '#E2C33B';
   $('#p-especies').innerHTML = `<h3>Qué buscar desde ${MODOS[S.modo].nombre}<small>temporada de ${new Intl.DateTimeFormat('es-CL', { month: 'long' }).format(d.fecha)}</small></h3>
     ${lista.length ? `<ul class="esp-lista">${lista.map(({ e, ok }) => `<li>${FOTOS[e.nombre] ? `<img src="${FOTOS[e.nombre].src}" alt="" loading="lazy">` : ''}<span class="ok" style="background:${col(ok)}"></span><div><b>${e.nombre}</b><span>${e.cuando} ${e.carnada}</span></div></li>`).join('')}</ul>` : '<p class="nota">No hay especies en temporada para esta modalidad.</p>'}
     ${(() => { const cerca = capturasCerca(lugarActual()); return cerca.length ? `<p class="st-tit" style="margin-top:14px">Tus capturas cerca de aquí</p><div class="mini-caps">${cerca.slice(0, 8).map(r => `<button type="button" data-ver-cap="${r.id}" aria-label="${r.especie}">${r.fotos && r.fotos.length ? `<img src="${urlFoto(r)}" alt="">` : `<span class="sin-foto">${PEZ(true)}</span>`}<small>${r.especie}</small></button>`).join('')}</div>` : ''; })()}`;
@@ -1401,19 +1403,26 @@ function dibujarEtiquetas() {
   let capaEt = cont.querySelector('.capa-et');
   if (!capaEt) {
     capaEt = document.createElement('div'); capaEt.className = 'capa-et'; cont.appendChild(capaEt);
-    capaEt.addEventListener('click', e => { const b = e.target.closest('[data-lugar]'); if (b) elegirLugar(b.dataset.lugar, true); });
-    L.DomEvent.disableClickPropagation(capaEt);
+    capaEt.addEventListener('click', e => {
+      const c = e.target.closest('[data-et]');
+      if (c) { if (c.dataset.et === 'ocultar') store.set('etOcultas', !store.get('etOcultas', false)); if (c.dataset.et === 'ordenar') store.set('etPos', {}); dibujarEtiquetas(); return; }
+      const b = e.target.closest('[data-lugar]'); if (b && !ET.movio) elegirLugar(b.dataset.lugar, true); ET.movio = false;
+    });
+    capaEt.addEventListener('pointerdown', etInicio);
+    L.DomEvent.disableClickPropagation(capaEt); L.DomEvent.disableScrollPropagation(capaEt);
   }
   const W = cont.clientWidth, Hc = cont.clientHeight, ALTO = 30, ANCHO = 128;
   const items = S.resMapa.map(({ l, d }) => ({ l, d, p: mapa.latLngToContainerPoint([l.lat, l.lng]) }))
     .filter(o => o.p.y > -40 && o.p.y < Hc + 40 && o.p.x > -40 && o.p.x < W + 40)
     .sort((a, b) => a.p.y - b.p.y);
-  if (!items.length) { capaEt.innerHTML = ''; return; }
+  const ocultas = store.get('etOcultas', false), pos = store.get('etPos', {}), hayPos = Object.keys(pos).length > 0;
+  const ctrl = `<div class="et-ctrl"><button type="button" data-et="ocultar">${ocultas ? 'Mostrar etiquetas' : 'Ocultar etiquetas'}</button>${!ocultas && hayPos ? '<button type="button" data-et="ordenar">Ordenar</button>' : ''}</div>`;
+  if (!items.length || ocultas) { capaEt.innerHTML = items.length ? ctrl : ''; return; }
   // Columna en el mar, a la izquierda del punto más occidental
   const minX = Math.min(...items.map(o => o.p.x));
   const xDer = Math.max(ANCHO + 6, minX - 34);
   // Repartir en vertical sin traslape
-  const min0 = ALTO / 2 + 104, max0 = Hc - ALTO / 2 - 6, n = items.length;
+  const min0 = ALTO / 2 + 104, max0 = Hc - ALTO / 2 - 46, n = items.length;
   let ys = items.map(o => o.p.y);
   for (let i = 1; i < n; i++) ys[i] = Math.max(ys[i], ys[i - 1] + ALTO);
   if (ys[n - 1] > max0) { ys[n - 1] = max0; for (let i = n - 2; i >= 0; i--) ys[i] = Math.min(ys[i], ys[i + 1] - ALTO); }
@@ -1426,12 +1435,45 @@ function dibujarEtiquetas() {
   } else if (ys[0] < min0) { const d = min0 - ys[0]; ys = ys.map(v => v + d); }
   let lineas = '', etiquetas = '';
   items.forEach((o, i) => {
-    const c = color(ESC_PTS, o.d.pts), y = ys[i], xEt = Math.max(4, xDer - ANCHO);
-    lineas += `<path d="M${xDer} ${y} L${xDer + 10} ${y} L${o.p.x - 5} ${o.p.y}" fill="none" stroke="${c}" stroke-width="1.4" stroke-opacity=".85"/>`;
-    etiquetas += `<button type="button" class="et${o.l.id === S.lugar ? ' sel' : ''}" data-lugar="${o.l.id}" style="right:${W - xDer}px;top:${y}px" aria-label="${o.l.nombre}: ${o.d.pts} de 100">
+    const c = color(ESC_PTS, o.d.pts), m = pos[o.l.id];
+    const xR = m ? Math.max(40, Math.min(W - 4, o.p.x + m.rx)) : xDer, y = m ? Math.max(ALTO / 2, Math.min(Hc - ALTO / 2, o.p.y + m.ry)) : ys[i];
+    lineas += `<path data-ln="${o.l.id}" d="${m ? etLinea(xR, y, ANCHO, o.p) : `M${xDer} ${y} L${xDer + 10} ${y} L${o.p.x - 5} ${o.p.y}`}" fill="none" stroke="${c}" stroke-width="1.4" stroke-opacity=".85"/>`;
+    etiquetas += `<button type="button" class="et${o.l.id === S.lugar ? ' sel' : ''}${m ? ' movida' : ''}" data-lugar="${o.l.id}" data-px="${o.p.x}" data-py="${o.p.y}" style="right:${W - xR}px;top:${y}px" aria-label="${o.l.nombre}: ${o.d.pts} de 100. Mantén y arrastra para moverla">
       <b style="background:${c};color:${oscuro(c) ? '#fff' : '#0B1620'}">${o.d.pts}</b>${o.l.mio ? '★ ' : ''}${o.l.corto || o.l.nombre}</button>`;
   });
-  capaEt.innerHTML = `<svg aria-hidden="true">${lineas}</svg>${etiquetas}`;
+  capaEt.innerHTML = `<svg aria-hidden="true">${lineas}</svg>${etiquetas}${ctrl}`;
+}
+// Mover etiquetas con el dedo
+const ET = { el: null, movio: false };
+function etLinea(xR, y, w, p) {
+  const xL = xR - w, x = p.x < xL ? xL : p.x > xR ? xR : (p.x < (xL + xR) / 2 ? xL : xR);
+  return `M${x} ${y} L${p.x} ${p.y}`;
+}
+function etInicio(e) {
+  const b = e.target.closest('.et'); if (!b) return;
+  ET.el = b; ET.movio = false; ET.x0 = e.clientX; ET.y0 = e.clientY;
+  const cont = mapa.getContainer(), W = cont.clientWidth;
+  ET.r0 = W - parseFloat(b.style.right); ET.t0 = parseFloat(b.style.top); ET.W = W; ET.H = cont.clientHeight;
+  b.setPointerCapture && b.setPointerCapture(e.pointerId);
+  b.addEventListener('pointermove', etMover); b.addEventListener('pointerup', etFin); b.addEventListener('pointercancel', etFin);
+}
+function etMover(e) {
+  const b = ET.el; if (!b) return; const dx = e.clientX - ET.x0, dy = e.clientY - ET.y0;
+  if (!ET.movio && Math.hypot(dx, dy) < 7) return;
+  ET.movio = true; b.classList.add('arrastrando'); e.preventDefault();
+  const xR = Math.max(b.offsetWidth + 4, Math.min(ET.W - 4, ET.r0 + dx)), y = Math.max(15, Math.min(ET.H - 15, ET.t0 + dy));
+  b.style.right = (ET.W - xR) + 'px'; b.style.top = y + 'px';
+  const ln = b.parentNode.querySelector(`[data-ln="${b.dataset.lugar}"]`), p = { x: +b.dataset.px, y: +b.dataset.py };
+  if (ln) ln.setAttribute('d', etLinea(xR, y, b.offsetWidth, p));
+}
+function etFin() {
+  const b = ET.el; if (!b) return; ET.el = null;
+  b.removeEventListener('pointermove', etMover); b.removeEventListener('pointerup', etFin); b.removeEventListener('pointercancel', etFin);
+  b.classList.remove('arrastrando');
+  if (ET.movio) {
+    const pos = store.get('etPos', {}); pos[b.dataset.lugar] = { rx: (ET.W - parseFloat(b.style.right)) - +b.dataset.px, ry: parseFloat(b.style.top) - +b.dataset.py };
+    store.set('etPos', pos); setTimeout(dibujarEtiquetas, 0);
+  }
 }
 
 /* ---------- Render: especies ---------- */
@@ -1460,7 +1502,7 @@ function enlacesLlegar(l) {
 const UV_TXT = v => v < 3 ? 'bajo' : v < 6 ? 'moderado' : v < 8 ? 'alto' : v < 11 ? 'muy alto' : 'extremo';
 const actividad = p => p >= .8 ? 4 : p >= .65 ? 3 : p >= .5 ? 2 : p >= .35 ? 1 : 0;
 const TXT_ACT = ['Muy baja', 'Baja', 'Media', 'Alta', 'Muy alta'];
-const PEZ = on => `<svg viewBox="0 0 24 14" aria-hidden="true"><path d="M1 7c3-5 9-6 14-2l6-4v12l-6-4C10 13 4 12 1 7z" fill="${on ? '#2FD3A6' : 'none'}" stroke="${on ? '#2FD3A6' : '#5D7686'}" stroke-width="1.4"/></svg>`;
+const PEZ = on => `<svg viewBox="0 0 24 14" aria-hidden="true"><path d="M1 7c3-5 9-6 14-2l6-4v12l-6-4C10 13 4 12 1 7z" fill="${on ? '#4FB6F0' : 'none'}" stroke="${on ? '#4FB6F0' : '#5D7686'}" stroke-width="1.4"/></svg>`;
 function coefMarea(ctx, t0) {
   const ex = ctx.mareas || [];
   if (ex.length < 6) return null;
@@ -1476,7 +1518,7 @@ function horaInicial(d) {
   if (claveDia(d.fecha) === hoyClave) return new Date().getHours();
   return d.ventanas[0] ? d.ventanas[0].h : 6;
 }
-const COL_HORA = [[75, '#12C46A', 'Buena'], [50, '#F2C230', 'Media'], [0, '#2F6FE0', 'Baja, no recomendada']];
+const COL_HORA = [[75, '#4FB6F0', 'Buena'], [50, '#F2C230', 'Media'], [0, '#E8892F', 'Baja, no recomendada']];
 const colorHora = v => COL_HORA.find(c => v >= c[0])[1];
 function arcoSeg(i, r0, r1) {
   const a0 = (i * 15 + .9 - 90) * Math.PI / 180, a1 = ((i + 1) * 15 - .9 - 90) * Math.PI / 180, c = 150;
@@ -1584,7 +1626,7 @@ function renderBrujula() {
   const w = vientoAhora();
   const letras = [['N', 0, '#FF6B57'], ['E', 90, '#E7EFF4'], ['S', 180, '#E7EFF4'], ['O', 270, '#E7EFF4']].map(([t, g, c]) => { const a = (g - 90) * Math.PI / 180; return `<text x="${33 + 21 * Math.cos(a)}" y="${33 + 21 * Math.sin(a) + 3.5}" text-anchor="middle" font-size="10" font-weight="800" fill="${c}" font-family="Archivo, sans-serif">${t}</text>`; }).join('');
   let marcas = ''; for (let g = 0; g < 360; g += 30) { const a = (g - 90) * Math.PI / 180, r0 = g % 90 ? 28 : 27; marcas += `<line x1="${33 + r0 * Math.cos(a)}" y1="${33 + r0 * Math.sin(a)}" x2="${33 + 31 * Math.cos(a)}" y2="${33 + 31 * Math.sin(a)}" stroke="#8DA3B3" stroke-width="1"/>`; }
-  const flechaViento = w ? `<g transform="rotate(${(w.dir + 180) % 360} 33 33)"><path d="M33 47V22" stroke="#2FD3A6" stroke-width="2.4" stroke-linecap="round"/><path d="M28.5 26L33 19.5 37.5 26" fill="none" stroke="#2FD3A6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></g>` : '';
+  const flechaViento = w ? `<g transform="rotate(${(w.dir + 180) % 360} 33 33)"><path d="M33 47V22" stroke="#4FB6F0" stroke-width="2.4" stroke-linecap="round"/><path d="M28.5 26L33 19.5 37.5 26" fill="none" stroke="#4FB6F0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></g>` : '';
   const g = B.estado === 'activa' ? B.rumbo : 0;
   const pie = B.estado === 'activa' ? `${Math.round(B.rumbo)}° ${RUMBOS[Math.round(B.rumbo / 45) % 8]}` : B.estado === 'sin' ? 'sin brújula' : 'Toca: brújula';
   el.innerHTML = `<svg viewBox="0 0 66 66" aria-hidden="true"><circle cx="33" cy="33" r="31" fill="rgba(19,35,47,.92)" stroke="#243B4B"/>
@@ -1782,7 +1824,7 @@ function pito() {
 }
 
 /* ---------- Diario del pescador ---------- */
-const VERSION = '15, diciembre 2026';
+const VERSION = '15.1, diciembre 2026';
 const DB = { p: null };
 function abrirDB() {
   if (DB.p) return DB.p;
@@ -1897,7 +1939,7 @@ const aLocal = t => { const d = new Date(t); return `${d.getFullYear()}-${pad(d.
 /* Formulario */
 const F = { fotos: [], pos: null, gps: 'buscando', guardando: false, carnadaTipo: 'natural' };
 /* ---------- Guía de nudos ---------- */
-const NSVG = inner => `<svg viewBox="0 0 240 130" aria-hidden="true" focusable="false"><defs><marker id="nfl" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10z" fill="#2FD3A6"/></marker></defs>${inner}</svg>`;
+const NSVG = inner => `<svg viewBox="0 0 240 130" aria-hidden="true" focusable="false"><defs><marker id="nfl" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10z" fill="#4FB6F0"/></marker></defs>${inner}</svg>`;
 const NP = (c, d) => `<path class="${c}" d="${d}"/>`;
 const NDBL = d => `<path class="dbo" d="${d}"/><path class="dbi" d="${d}"/>`;
 const NFL = d => `<path class="fl" d="${d}"/>`;
@@ -1983,7 +2025,7 @@ const NUDOS = [
     pasos: [
       { t: 'Forma un lazo de unos 10 cm en la línea, donde quieras el anzuelo.', s: NP('ln', 'M5,90 H96 C150,90 150,24 120,24 C90,24 90,90 144,90 H235') },
       { t: 'Toma un lado del lazo y enróllalo sobre el otro de 5 a 7 vueltas. Queda un ojo pequeño al centro de las vueltas.', s: NP('ln', 'M5,90 H40') + NP('ln', 'M200,90 H235') + NP('ln', 'M40,90 C50,78 60,78 70,90 C80,102 90,102 100,90 C104,86 108,84 112,84') + NP('ln', 'M40,90 C50,102 60,102 70,90 C80,78 90,78 100,90 C104,94 108,96 110,96') + NP('ln', 'M200,90 C190,78 180,78 170,90 C160,102 150,102 140,90 C136,86 132,84 128,84') + NP('ln', 'M200,90 C190,102 180,102 170,90 C160,78 150,78 140,90 C136,94 132,96 130,96') + NP('ln', 'M112,84 C96,24 144,24 128,84') + NP('ln', 'M110,96 C116,98 124,98 130,96') },
-      { t: 'Abre el ojo del centro y pasa por ahí el lazo, empujándolo hacia el otro lado.', s: NP('ln', 'M5,90 H40') + NP('ln', 'M200,90 H235') + NP('ln', 'M40,90 C50,78 60,78 70,90 C80,102 90,102 100,90 C104,86 108,84 112,84') + NP('ln', 'M40,90 C50,102 60,102 70,90 C80,78 90,78 100,90 C104,94 108,96 110,96') + NP('ln', 'M200,90 C190,78 180,78 170,90 C160,102 150,102 140,90 C136,86 132,84 128,84') + NP('ln', 'M200,90 C190,102 180,102 170,90 C160,78 150,78 140,90 C136,94 132,96 130,96') + NP('ln', 'M112,84 C96,24 144,24 128,84') + NP('ln', 'M110,96 C116,98 124,98 130,96') + '<circle cx="120" cy="90" r="7" fill="none" stroke="#2FD3A6" stroke-width="1.5" stroke-dasharray="3 3"/>' + NFL('M120,36 C122,60 122,96 120,122') },
+      { t: 'Abre el ojo del centro y pasa por ahí el lazo, empujándolo hacia el otro lado.', s: NP('ln', 'M5,90 H40') + NP('ln', 'M200,90 H235') + NP('ln', 'M40,90 C50,78 60,78 70,90 C80,102 90,102 100,90 C104,86 108,84 112,84') + NP('ln', 'M40,90 C50,102 60,102 70,90 C80,78 90,78 100,90 C104,94 108,96 110,96') + NP('ln', 'M200,90 C190,78 180,78 170,90 C160,102 150,102 140,90 C136,86 132,84 128,84') + NP('ln', 'M200,90 C190,102 180,102 170,90 C160,78 150,78 140,90 C136,94 132,96 130,96') + NP('ln', 'M112,84 C96,24 144,24 128,84') + NP('ln', 'M110,96 C116,98 124,98 130,96') + '<circle cx="120" cy="90" r="7" fill="none" stroke="#4FB6F0" stroke-width="1.5" stroke-dasharray="3 3"/>' + NFL('M120,36 C122,60 122,96 120,122') },
       { t: 'Sujeta el lazo con un dedo, moja y tira de los dos extremos de la línea. Las vueltas se juntan y el lazo queda saliendo de lado.', s: NP('ln', 'M5,52 H100') + NP('ln', 'M140,52 H235') + NBLOQUE(98, 43, 44, 18) + NP('ln', 'M113,61 C96,118 144,118 127,61') + NFL('M70,24 H20') + NFL('M170,24 H220') },
       { t: 'Para el anzuelo: pasa el lazo por el ojo del anzuelo y luego el anzuelo por dentro del lazo.', s: NP('ln', 'M5,30 H100') + NP('ln', 'M140,30 H235') + NBLOQUE(98, 21, 44, 18) + NP('ln', 'M113,39 C108,60 108,70 116,74 M127,39 C132,60 132,70 124,74') + '<g transform="translate(84,50) scale(.6)">' + ANZ_A + '</g>' + NP('ln', 'M116,74 C110,80 130,80 124,74') }],
     ojo: ['No hagas el lazo muy largo: se enreda con la línea al lanzar.', 'Para dos anzuelos, haz dos lazos separados unos 40 cm.'] }
@@ -2011,7 +2053,7 @@ function abrirNudo(id) {
     <p class="nota" style="margin:0 0 12px"><b style="color:var(--suave)">Línea:</b> ${n.linea}</p>
     <ol class="nudo-pasos">${n.pasos.map((p, k) => `<li><span class="nd">${NSVG(p.s)}</span><p><b>${k + 1}.</b> ${p.t}</p></li>`).join('')}</ol>
     <h3>Ojo</h3><ul>${n.ojo.map(t => `<li>${t}</li>`).join('')}</ul>
-    <p class="nota">En los dibujos: <span style="color:#F2B33D">amarillo</span> es la punta que mueves, <span style="color:#2FD3A6">verde punteado</span> es hacia dónde va${n.pasos.some(p => p.s.includes('class="ld"')) ? ', <span style="color:#5AB0FF">azul</span> es la segunda línea' : ''}.</p>
+    <p class="nota">En los dibujos: <span style="color:#F2B33D">amarillo</span> es la punta que mueves, <span style="color:#4FB6F0">celeste punteado</span> es hacia dónde va${n.pasos.some(p => p.s.includes('class="ld"')) ? ', <span style="color:#5AB0FF">azul</span> es la segunda línea' : ''}.</p>
     <div class="nudo-nav"><button type="button" class="btn" data-nudo="${ant.id}">‹ ${ant.nombre}</button><button type="button" class="btn" data-nudo="${sig.id}">${sig.nombre} ›</button></div>`);
 }
 /* ---------- v14: tema, conservación, amigos, armados ---------- */
@@ -2126,10 +2168,10 @@ async function limpImagen(id) {
   const FH = 760; g.fillStyle = '#16231B'; g.fillRect(0, 0, W, FH);
   const cargar = src => new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
   if (r.foto) { const img = await cargar(urlDe('l' + r.id, r.foto)); if (img) { const k = Math.max(W / img.width, FH / img.height), w = img.width * k, h = img.height * k; g.save(); g.beginPath(); g.rect(0, 0, W, FH); g.clip(); g.drawImage(img, (W - w) / 2, (FH - h) / 2, w, h); g.restore(); } }
-  else { const ico = await cargar('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(ICO_HOJA.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="420" height="420" ').replace(/currentColor/g, '#2FD3A6'))); if (ico) g.drawImage(ico, (W - 420) / 2, (FH - 420) / 2, 420, 420); }
+  else { const ico = await cargar('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(ICO_HOJA.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="420" height="420" ').replace(/currentColor/g, '#4FB6F0'))); if (ico) g.drawImage(ico, (W - 420) / 2, (FH - 420) / 2, 420, 420); }
   const linea = (t, font, color, maxL, sep) => { g.font = font; g.fillStyle = color; const pal = String(t).split(/\s+/), ls = []; let ln = ''; for (const p of pal) { const pr = ln ? ln + ' ' + p : p; if (g.measureText(pr).width > W - 112 && ln) { ls.push(ln); ln = p; } else ln = pr; } if (ln) ls.push(ln); ls.slice(0, maxL).forEach(l => { y += sep; g.fillText(l, 56, y); }); };
   let y = FH + 20;
-  linea('JORNADA DE LIMPIEZA', '700 28px Archivo, sans-serif', '#2FD3A6', 1, 46);
+  linea('JORNADA DE LIMPIEZA', '700 28px Archivo, sans-serif', '#4FB6F0', 1, 46);
   linea(`${r.lugar.nombre}, ${new Date(r.t).toLocaleDateString('es-CL', { day: 'numeric', month: 'long', year: 'numeric' })}`, '800 56px Archivo, sans-serif', '#EDE6D6', 2, 64);
   if (r.que && r.que.length) linea(`Recogí: ${r.que.join(', ').toLowerCase()}`, '500 32px Archivo, sans-serif', '#C9D6DE', 3, 46);
   if (r.bolsas) linea(`${String(r.bolsas).replace('.', ',')} ${r.bolsas === 1 ? 'bolsa' : 'bolsas'} de basura fuera del mar`, '600 34px Archivo, sans-serif', '#C9D6DE', 1, 50);
@@ -2393,7 +2435,7 @@ async function recoImagen(id) {
   if (img) { if (d.it.foto) { const k = Math.max(W / img.width, FH / img.height), w = img.width * k, h = img.height * k; g.save(); g.beginPath(); g.rect(0, 0, W, FH); g.clip(); g.drawImage(img, (W - w) / 2, (FH - h) / 2, w, h); g.restore(); } else g.drawImage(img, (W - 520) / 2, (FH - 520) / 2, 520, 520); }
   const linea = (t, font, color, maxL, sep) => { g.font = font; g.fillStyle = color; const pal = t.split(/\s+/), ls = []; let ln = ''; for (const p of pal) { const pr = ln ? ln + ' ' + p : p; if (g.measureText(pr).width > W - 112 && ln) { ls.push(ln); ln = p; } else ln = pr; } if (ln) ls.push(ln); ls.slice(0, maxL).forEach(l => { y += sep; g.fillText(l, 56, y); }); };
   let y = FH + 20;
-  linea(d.it.k === 'senuelo' ? 'SEÑUELO RECOMENDADO' : `${TIPO_CAJA[d.it.k].toUpperCase()} RECOMENDADO`, '700 28px Archivo, sans-serif', '#2FD3A6', 1, 46);
+  linea(d.it.k === 'senuelo' ? 'SEÑUELO RECOMENDADO' : `${TIPO_CAJA[d.it.k].toUpperCase()} RECOMENDADO`, '700 28px Archivo, sans-serif', '#4FB6F0', 1, 46);
   linea(textoItem(d.it), '800 60px Archivo, sans-serif', '#E7EFF4', 2, 66);
   if (d.para) linea(`Para ${d.para}`, '600 34px Archivo, sans-serif', '#C9D6DE', 1, 50);
   if (d.peces) linea(`Con él saqué ${d.peces} ${d.peces === 1 ? 'pez' : 'peces'}`, '500 30px Archivo, sans-serif', '#8DA3B3', 1, 44);
@@ -2866,7 +2908,7 @@ async function compartirCaptura(id) {
   }
   // Solo lo que el pescador quiere contar: especie, su nombre y su comentario
   let y = FH + 78;
-  g.fillStyle = '#2FD3A6'; g.font = '800 62px Archivo, sans-serif';
+  g.fillStyle = '#4FB6F0'; g.font = '800 62px Archivo, sans-serif';
   g.fillText(`${r.especie}${r.cantidad > 1 ? ' ×' + r.cantidad : ''}`, 56, y);
   if (nombre) { y += 50; g.fillStyle = '#E7EFF4'; g.font = '600 36px Archivo, sans-serif'; g.fillText(`Pescado por ${nombre}`, 56, y); }
   const modoLugar = store.get('compLugar', 'nada');
