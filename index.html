@@ -599,6 +599,7 @@ html[data-tema="claro"] .bienv-error{color:#B3261E}
 .con-foto .bienv p,.con-foto .compromisos{color:#E3DDD0}
 .con-foto .bienv-paso{color:#8FD0F5}
 .con-foto .bienv-nombre{color:#D3CDBF}.con-foto .bienv-nombre input,.con-foto .bienv-nombre select{background:rgba(18,24,30,.82);border:1px solid rgba(255,255,255,.22);color:#F3EEE3}
+.bienv-nombre input[type=date]{min-height:48px;-webkit-appearance:none;appearance:none;text-align:left}
 .bienv-nombre select{border-radius:10px;padding:11px 12px;font:inherit;font-size:16px}
 .bienv-dots{display:flex;gap:7px;margin:14px 0 4px}.bienv-dots i{width:8px;height:8px;border-radius:4px;background:rgba(255,255,255,.35)}.bienv-dots i.si{width:22px;background:#4FB6F0}
 .bienv-acc{display:flex;gap:10px;align-items:center;margin-top:16px}.bienv-acc .btn.prim{flex:1}
@@ -2307,7 +2308,7 @@ function abrirBienvPreguntas() {
     <p>Tres preguntas rápidas. Puedes saltarlas y cambiarlas cuando quieras.</p>
     <div class="bienv-q"><span>¿Cómo pescas más?</span><div class="bienv-seg" role="group" aria-label="Modalidad" id="bq-modo">${['orilla', 'roca', 'bote'].map(m => `<button type="button" data-bq-modo="${m}" aria-pressed="${S.modo === m}">${mayus(MODOS[m].nombre)}</button>`).join('')}</div></div>
     <label class="bienv-nombre bienv-q">¿Dónde pescas más seguido?<select id="bq-lugar">${lugares.map(l => `<option value="${l.id}" ${l.id === S.lugar ? 'selected' : ''}>${escH(l.nombre)}</option>`).join('')}</select></label>
-    <label class="bienv-nombre bienv-q">¿Cuándo vence tu licencia de pesca?<input type="date" id="bq-lic" value="${lic.vence || ''}"></label>
+    <label class="bienv-nombre bienv-q">¿Cuándo vence tu licencia de pesca? <small style="opacity:.75">(toca el recuadro para elegir la fecha)</small><input type="date" id="bq-lic" value="${lic.vence || ''}"></label>
     <small class="ayuda" style="color:#D3CDBF">Pique te avisa antes de que venza. ¿No tienes? Se saca en línea en <a href="https://pescarecreativa.sernapesca.cl/" target="_blank" rel="noopener">Sernapesca</a>.</small>
     <div class="bienv-acc"><button type="button" class="btn prim grande" data-h="bienv-preg">Guardar y continuar</button><button type="button" class="bienv-saltar" data-h="bienv-saltar-preg">Saltar</button></div>
   </div>`);
