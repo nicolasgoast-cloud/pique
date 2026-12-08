@@ -1979,7 +1979,7 @@ function pito() {
 }
 
 /* ---------- Diario del pescador ---------- */
-const VERSION = '18.1, diciembre 2026';
+const VERSION = '18.2, diciembre 2026';
 const DB = { p: null };
 function abrirDB() {
   if (DB.p) return DB.p;
@@ -2486,8 +2486,23 @@ async function deEnlace(z) {
   if (pre === 'g') { if (!window.DecompressionStream) throw new Error('nogzip'); return JSON.parse(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text()); }
   return JSON.parse(new TextDecoder().decode(bytes));
 }
-async function miniFoto(src, max = 340, q = .55) {
-  try { const b = src instanceof Blob ? src : await (await fetch(src)).blob(); return await blobA64(await comprimir(b, max, q)); } catch (e) { return null; }
+/* Achica una foto para el enlace. Tres caminos, porque en iPhone a veces falla uno. */
+function aImg(src) { return new Promise((ok, mal) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => mal(new Error('img')); i.src = src; }); }
+async function fuenteFoto(b) {
+  if (window.createImageBitmap) { try { return await createImageBitmap(b); } catch (e) {} }
+  try { const u = URL.createObjectURL(b); try { return await aImg(u); } finally { setTimeout(() => URL.revokeObjectURL(u), 3000); } } catch (e) {}
+  return aImg(await blobA64(b));
+}
+async function miniFoto(src, max = 200, q = .5) {
+  try {
+    const b = src instanceof Blob ? src : (typeof src === 'string' && src.startsWith('data:') ? null : await (await fetch(src)).blob());
+    const im = b ? await fuenteFoto(b) : await aImg(src);
+    const w = im.naturalWidth || im.width, h = im.naturalHeight || im.height; if (!w || !h) return null;
+    const k = Math.min(1, max / Math.max(w, h)), c = document.createElement('canvas');
+    c.width = Math.round(w * k); c.height = Math.round(h * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+    if (im.close) im.close();
+    const d = c.toDataURL('image/jpeg', q); return d && d.length > 100 ? d : null;
+  } catch (e) { return null; }
 }
 /* El enlace se prepara apenas se abre la hoja: en iPhone, si se demora después del toque, Safari ya no deja abrir el menú de compartir. */
 const ENL = { url: '', texto: '', listo: false, gen: 0 };
@@ -2509,12 +2524,13 @@ async function prepararEnlaceCapturas(ids) {
   const btn = $('[data-h="enviar-link"]'), est = $('#env-estado'); if (btn) btn.disabled = true; if (est) est.textContent = 'Preparando el enlace…';
   const nombre = (($('#env-nombre') || {}).value || store.get('pescador', '') || '').trim(), modoL = ($('#env-lugar') || {}).value || 'zona';
   const recs = D.lista.filter(r => ids.includes(r.id) && !r.sin).sort((x, y) => y.t - x.t);
-  const caps = [];
+  const caps = []; let fallidas = 0;
   for (const r of recs) {
     const c = r.cond && !r.cond.sinDatos ? { pts: r.cond.pts, sube: r.cond.sube, viento: r.cond.viento, ola: r.cond.ola, agua: r.cond.agua, fase: r.cond.fase } : null;
     caps.push({ id: r.id, t: r.t, especie: r.especie, cantidad: r.cantidad, devuelto: r.devuelto, modo: r.modo, cm: r.cm, kg: r.kg, carnada: r.carnada, armado: r.armado || '', nota: r.nota,
       lugarTxt: modoL === 'nada' ? '' : modoL === 'zona' ? zonaPublica(r) : r.lugar.nombre, pos: modoL === 'exacto' ? { lat: r.lugar.lat, lng: r.lugar.lng } : null, cond: c,
       foto: r.fotos && r.fotos[0] ? await miniFoto(r.fotos[0], 200, .5) : null });
+    if (r.fotos && r.fotos[0] && !caps[caps.length - 1].foto) fallidas++;
   }
   const datos = { app: 'Pique', tipo: 'compartido', version: 2, de: firmaPescador(nombre || 'Un amigo'), codigo: codigoPescador(), enviado: new Date().toISOString(), capturas: caps };
   let z = await aEnlace(datos), sinFoto = 0;
@@ -2524,7 +2540,7 @@ async function prepararEnlaceCapturas(ids) {
   const conFoto = caps.filter(x => x.foto).length;
   ENL.url = `${BASE_APP}#c=${z}`; ENL.texto = `🎣 Pesca de ${nombre || 'un amigo'} en Pique (${caps.length} ${caps.length === 1 ? 'captura' : 'capturas'}). Toca el enlace para verla:`; ENL.listo = true;
   if (btn) btn.disabled = false;
-  if (est) est.textContent = `Enlace listo: ${caps.length} ${caps.length === 1 ? 'captura' : 'capturas'}${conFoto ? `, ${conFoto} con foto chica` : ''}.${sinFoto ? ` ${sinFoto === 1 ? 'Una foto no cabe' : `${sinFoto} fotos no caben`} en el enlace; para enviarlas todas usa "Enviar archivo".` : ''}`;
+  if (est) est.textContent = `Enlace listo: ${caps.length} ${caps.length === 1 ? 'captura' : 'capturas'}${conFoto ? `, ${conFoto} con foto chica` : ''}.${sinFoto ? ` ${sinFoto === 1 ? 'Una foto no cabe' : `${sinFoto} fotos no caben`} en el enlace; para enviarlas todas usa "Enviar archivo".` : ''}${fallidas ? ` ${fallidas === 1 ? 'Una foto no se pudo preparar' : `${fallidas} fotos no se pudieron preparar`}; usa "Enviar archivo" para mandarlas.` : ''}`;
 }
 function enviarEnlace() {
   const msg = $('#env-msg'), nombre = ($('#env-nombre').value || '').trim();
