@@ -638,6 +638,15 @@ main.wrap>p,main.wrap .estado,.cuidar-intro,.vista>.compromisos,#g-cuidar>.compr
 .cap-boton:focus-visible{outline:2px solid var(--acento);outline-offset:3px;border-radius:12px}
 .comp-foto{border-radius:14px;overflow:hidden;background:var(--panel-2);display:grid;place-items:center}.comp-foto img{width:100%;max-height:62vh;object-fit:contain;display:block}
 .dev{font-size:12px;color:var(--acento);font-weight:600}
+.ig-card{border:1px solid var(--linea);border-radius:16px;background:var(--panel-2);overflow:hidden}
+.ig-main{display:flex;align-items:center;gap:12px;padding:12px 14px;text-decoration:none;color:var(--texto)}
+.ig-logo{flex:none;width:46px;height:46px;border-radius:13px;display:grid;place-items:center;color:#fff;background:radial-gradient(circle at 30% 107%,#fdf497 0%,#fdf497 5%,#fd5949 45%,#d6249f 60%,#285AEB 90%)}
+.ig-logo svg{width:26px;height:26px}
+.ig-txt{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}.ig-txt b{font-size:16px}.ig-txt small{color:var(--suave);font-size:13px}
+.ig-seguir{flex:none;background:var(--acento);color:#0C1A24;font-weight:700;font-size:14px;padding:9px 16px;border-radius:10px}
+html[data-tema="claro"] .ig-seguir{color:#fff}
+.ig-comp{display:block;width:100%;border:0;border-top:1px solid var(--linea);background:none;color:var(--acento);font:inherit;font-size:14px;font-weight:600;padding:11px;cursor:pointer}
+.ig-main:focus-visible,.ig-comp:focus-visible{outline:2px solid var(--acento);outline-offset:-2px}
 /* Foto pendiente */
 .foto-pend{display:grid;place-items:center;text-align:center;aspect-ratio:16/9;background:var(--panel-2);border:1px dashed var(--linea);border-radius:12px;color:var(--suave);font-size:13.5px;padding:14px;margin:0 0 10px}
 .foto-pend b{display:block;color:var(--texto);font-size:14.5px}
@@ -1987,7 +1996,7 @@ function pito() {
 }
 
 /* ---------- Diario del pescador ---------- */
-const VERSION = '18.6, diciembre 2026';
+const VERSION = '18.7, diciembre 2026';
 const DB = { p: null };
 function abrirDB() {
   if (DB.p) return DB.p;
@@ -2518,6 +2527,9 @@ async function traerAmigo(data) {
 }
 /* ---------- Compartir por enlace (sin servidor: los datos viajan dentro del enlace) ---------- */
 const BASE_APP = 'https://app.alpique.cl/';
+const INSTAGRAM = 'https://www.instagram.com/al_pique_/';
+const ICO_IG = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>';
+const bloqueIG = (compartir = false) => `<div class="ig-card"><a class="ig-main" href="${INSTAGRAM}" target="_blank" rel="noopener" aria-label="Abrir Pique en Instagram"><span class="ig-logo">${ICO_IG}</span><span class="ig-txt"><b>@al_pique_</b><small>Síguenos en Instagram</small></span><span class="ig-seguir">Seguir</span></a>${compartir ? '<button type="button" class="ig-comp" data-ig="compartir">Compartir la cuenta con un amigo</button>' : ''}</div>`;
 const MAX_ENLACE = 16000;
 async function aEnlace(obj) {
   const t = JSON.stringify(obj); let bytes, pre;
@@ -3006,7 +3018,7 @@ function abrirInstalar(intro = '', finPropio = '') {
   if (intro && P.standalone) { abrirHoja(intro + `<button type="button" class="btn prim grande" data-h="bienv-fin" style="width:100%;margin-top:16px">Empezar a usar Pique</button>`); return; }
   const fin = finPropio ? finPropio : intro ? `<button type="button" class="btn prim grande" data-h="bienv-fin" style="width:100%;margin-top:16px">${P.standalone ? 'Empezar a usar Pique' : 'Listo, empezar a usar Pique'}</button>` : '';
   const avisoDatos = P.ios && !P.standalone && !finPropio ? `<div class="inst-alerta"><b>Si ya registraste capturas en Safari:</b> en iPhone la app instalada guarda sus datos aparte y empieza vacía. Antes de instalar, ve a Diario, toca "Guardar mis datos" y elige "Guardar en Archivos". Después, en la app instalada, toca "Traer mis datos" en Diario.</div>` : '';
-  const compartir = `<h3>Pásala al grupo</h3><div class="qr-inst"><img src="icons/qr-instalar.png" alt="Código QR para instalar Pique" width="180" height="180"><p>Muéstrale este código a otro pescador: lo escanea con la cámara y abre Pique.</p></div><div class="inst-enlace"><code>${ENLACE}</code><button type="button" class="btn" data-inst="copiar">Copiar enlace</button>${navigator.share ? '<button type="button" class="btn" data-inst="compartir">Compartir</button>' : ''}</div><p class="nota" id="inst-msg"></p>`;
+  const compartir = `<h3>Pásala al grupo</h3><div class="qr-inst"><img src="icons/qr-instalar.png" alt="Código QR para instalar Pique" width="180" height="180"><p>Muéstrale este código a otro pescador: lo escanea con la cámara y abre Pique.</p></div><div class="inst-enlace"><code>${ENLACE}</code><button type="button" class="btn" data-inst="copiar">Copiar enlace</button>${navigator.share ? '<button type="button" class="btn" data-inst="compartir">Compartir</button>' : ''}</div><p class="nota" id="inst-msg"></p><div style="margin-top:12px">${bloqueIG()}</div>`;
   let cuerpo;
   if (P.standalone) {
     cuerpo = `<p class="inst-ok">Pique ya está instalada en este teléfono.</p><p class="nota" style="font-size:14px">Ábrela siempre desde su ícono. Se actualiza sola cuando hay internet.</p>`;
@@ -3507,6 +3519,7 @@ function panelLicencia() {
     <div class="inst-fila"><button type="button" class="btn" data-inst="abrir">${plataforma().standalone ? 'Pique está instalada: compartir enlace' : 'Cómo instalar Pique (todos los equipos)'}</button></div>
     ${CONTACTO_VISIBLE ? `<div class="panel"><h3>¿Una idea o algo que no funciona?</h3><p class="nota" style="margin-top:0">Escríbenos. Cuéntanos qué pasó y, si puedes, adjunta una captura de pantalla.</p>
       <a class="btn prim" href="${enlaceContacto()}">Enviar sugerencia o error</a><p class="nota">contacto@alpique.cl</p></div>` : ''}
+    <div class="panel"><h3>Pique en Instagram</h3><p class="nota" style="margin-top:0">Consejos, normativa, nudos y fotos del grupo.</p>${bloqueIG(true)}<p class="nota" id="ig-msg"></p></div>
     <p class="nota version">Pique versión ${VERSION}. <button type="button" class="enlace-nudo" data-novedades>Ver novedades</button></p>`;
 }
 function abrirICS(ics, nombre, msgEl, msgDescarga) {
@@ -3852,6 +3865,7 @@ function init() {
   document.addEventListener('click', e => { const c = e.target.closest('[data-consejo]'); if (c) accionConsejo(c.dataset.consejo);
     const pl = e.target.closest('[data-plan="abrir"]'); if (pl) abrirPlan();
     if (e.target.closest('[data-novedades]')) { abrirNovedades(); return; }
+    if (e.target.closest('[data-ig="compartir"]')) { const m = $('#ig-msg'); const t = '🎣 Sigue a Pique en Instagram: consejos, normativa y nudos para pescar en el mar'; if (navigator.share) navigator.share({ text: t, url: INSTAGRAM }).catch(() => {}); else navigator.clipboard.writeText(t + '\n' + INSTAGRAM).then(() => { if (m) m.textContent = 'Enlace copiado.'; }).catch(() => {}); return; }
     const rp = e.target.closest('[data-respaldo]'); if (rp) { store.set('respaldoVisto', Date.now()); const x = $('#resp-av'); if (x) x.remove(); if (rp.dataset.respaldo === 'guardar') exportarDiario(); }
     const lr = e.target.closest('[data-licrec]'); if (lr) { store.set('licRecVisto', Date.now()); const x = $('#lic-rec'); if (x) x.remove(); }
     const fr = e.target.closest('[data-fragata]'); if (fr) { store.set('fragataVisto', Math.floor(Date.now() / (7 * dayMs))); const x = $('#fragata-av'); if (x) x.remove(); }
