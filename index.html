@@ -1848,7 +1848,7 @@ function pito() {
 }
 
 /* ---------- Diario del pescador ---------- */
-const VERSION = '15.3, diciembre 2026';
+const VERSION = '16, diciembre 2026';
 const DB = { p: null };
 function abrirDB() {
   if (DB.p) return DB.p;
@@ -2500,7 +2500,7 @@ function panelRecos() {
 }
 
 /* ---------- Instalar Pique ---------- */
-const ENLACE = 'https://nicolasgoast-cloud.github.io/pique/#instalar';
+const ENLACE = 'https://app.alpique.cl/#instalar';
 let promptInstalar = null;
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); promptInstalar = e; renderAvisoInstalar(); });
 window.addEventListener('appinstalled', () => { promptInstalar = null; renderAvisoInstalar(); if (!$('#hoja').hidden && $('#inst-tit')) abrirInstalar(); });

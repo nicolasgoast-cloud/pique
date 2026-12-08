@@ -1,5 +1,5 @@
 // Pique: guarda la app para usarla sin señal. El pronóstico se guarda aparte, en la propia app.
-const VERSION = 'pique-v29';
+const VERSION = 'pique-v30';
 const BASE = ['./', 'index.html', 'manifest.webmanifest', 'icons/pique-48.png', 'icons/pique-180.png', 'icons/pique-192.png', 'icons/pique-512.png', 'icons/pique-maskable-512.png', 'img/fondo-curvas.svg'];
 
 self.addEventListener('install', e => {
