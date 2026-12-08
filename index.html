@@ -1164,7 +1164,7 @@ function renderHoyRes(d) {
   const txt = d.peligro ? 'No salgas: condiciones peligrosas' : `${veredicto(d.pts)} para pescar`;
   const frase = hoy && !d.peligro ? fraseMomento(d) : '';
   el.innerHTML = `${frase ? `<p class="frase-mom">${frase}</p>` : ''}<div class="hoy-res"><span class="num" style="color:${c}">${d.pts}</span><div class="txt"><b>${cuando}: ${txt}</b><span>${escH(l.corto || l.nombre)}, desde ${MODOS[S.modo].nombre}${d.ventanas.length && !d.peligro ? `. Mejor horario ${d.ventanas.map(textoVentana).join(' y ')}` : ''}</span></div><button type="button" class="btn prim" data-hoy="registrar">+ Registrar captura</button></div>`;
-  const hc = $('#hoy-consejo'); if (hc) hc.innerHTML = avisoTemporada() + avisoSalida() + recordatorioLicencia() + consejoDelDia();
+  const hc = $('#hoy-consejo'); if (hc) hc.innerHTML = avisoTemporada() + avisoSalida() + recordatorioLicencia() + recordatorioRespaldo() + consejoDelDia();
 }
 /* Frase corta del momento (solo para hoy) */
 function fraseMomento(d) {
@@ -1179,6 +1179,13 @@ function fraseMomento(d) {
 function recordatorioLicencia() {
   const visto = store.get('licRecVisto', 0); if (Date.now() - visto < 7 * dayMs) return '';
   return `<div class="consejo lic-rec" id="lic-rec">${ICONO_ALERTA}<div><p><b>¿Llevas tu licencia de pesca y tu cédula?</b> Son obligatorias al pescar y la Armada y Sernapesca las piden en terreno.</p><div class="consejo-acc"><button type="button" class="enlace-nudo" data-licrec="ok">Sí, las llevo</button><a class="enlace-nudo" href="https://pescarecreativa.sernapesca.cl/" target="_blank" rel="noopener">Sacar o renovar</a></div></div></div>`;
+}
+/* Respaldo: una vez al mes, si ya hay capturas */
+function recordatorioRespaldo() {
+  const n = (D.lista || []).length; if (n < 1) return '';
+  const visto = store.get('respaldoVisto', 0); if (!visto) { store.set('respaldoVisto', Date.now()); return ''; }
+  if (Date.now() - visto < 30 * dayMs) return '';
+  return `<div class="consejo" id="resp-av">${ICONO_ALERTA}<div><p><b>Guarda una copia de tu diario.</b> Tus ${n} ${n === 1 ? 'captura vive' : 'capturas viven'} solo en este teléfono: si lo cambias o lo pierdes, se pierden. Guárdala en Archivos, en tu correo o en Drive.</p><div class="consejo-acc"><button type="button" class="enlace-nudo" data-respaldo="guardar">Guardar mis datos</button><button type="button" class="enlace-nudo" data-respaldo="luego">Más tarde</button></div></div></div>`;
 }
 /* Fragata portuguesa: aviso de temporada (diciembre a marzo), una vez por semana */
 function avisoTemporada() {
@@ -1750,7 +1757,7 @@ function guardarPlan(form) {
     'BEGIN:VALARM', 'TRIGGER:-PT60M', 'ACTION:DISPLAY', 'DESCRIPTION:En 1 hora: ¿llevas tu licencia y tu cédula?', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
   store.set('salida', { lugar: l.nombre, t: ini.getTime() });
   abrirICS(ics, 'pique-salida.ics', $('#plan-msg'), 'Se descargó "pique-salida.ics". Ábrelo para agregarlo a tu calendario.');
-  const hc = $('#hoy-consejo'); if (hc) hc.innerHTML = avisoTemporada() + avisoSalida() + recordatorioLicencia() + consejoDelDia();
+  const hc = $('#hoy-consejo'); if (hc) hc.innerHTML = avisoTemporada() + avisoSalida() + recordatorioLicencia() + recordatorioRespaldo() + consejoDelDia();
 }
 function avisoSalida() {
   const sa = store.get('salida', null); if (!sa || sa.t < Date.now() - 6 * H || sa.t - Date.now() > 10 * dayMs) return '';
@@ -1944,6 +1951,7 @@ function renderSOS() {
       <h3>Qué decir al llamar</h3>
       <ol><li>Dónde estás: nombre del lugar y las coordenadas de arriba.</li><li>Qué pasó.</li><li>Cuántas personas y cómo están.</li><li>Tu número de teléfono. No cortes hasta que te lo indiquen.</li></ol>`}
     <p class="nota">Esta pantalla funciona sin internet. Las llamadas y los SMS necesitan señal celular.</p>
+    <p class="nota">Pique es una ayuda y no reemplaza a la Armada ni a los servicios de emergencia. Ante cualquier peligro, llama al 137.</p>
   </div>`;
 }
 function buscarGPS() {
@@ -1979,7 +1987,7 @@ function pito() {
 }
 
 /* ---------- Diario del pescador ---------- */
-const VERSION = '18.2, diciembre 2026';
+const VERSION = '18.3, diciembre 2026';
 const DB = { p: null };
 function abrirDB() {
   if (DB.p) return DB.p;
@@ -2266,6 +2274,27 @@ function accionConsejo(k) {
 }
 const consejoAzar = c => { const l = CONSEJOS.filter(x => x.c === c); return l[Math.floor(Math.random() * l.length)].t; };
 
+// Novedades de la versión: se muestran una vez a quien ya usaba Pique
+const NOVEDADES = { v: '18.3', items: [
+  ['Comparte tu pesca con un enlace', 'En Diario, elige capturas y toca "Enviar a un amigo". Tu amigo toca el enlace en WhatsApp y ve fotos y detalles.'],
+  ['Pesca de tus amigos', 'En Diario, Amigos: toca una captura para verla en grande. Si te llega un enlace y usas iPhone, pégalo ahí con "Pegar enlace".'],
+  ['Recomienda señuelos', 'En Mi caja, toca un señuelo y "Recomendar": tu amigo lo agrega a su caja con un toque.'],
+  ['Tu nombre arriba', 'Tu nombre, apodo y código se ven bajo el logo.'],
+  ['QR para invitar', 'En Instalar, "Pásala al grupo", hay un código QR para que otro pescador abra Pique con la cámara.'],
+  ['Copia de tu diario', 'Una vez al mes Pique te recuerda guardar una copia, porque tus capturas viven solo en tu teléfono.']] };
+function abrirNovedades() {
+  store.set('novedades', NOVEDADES.v);
+  abrirHoja(`<div class="sos-cab"><h2 id="hoja-tit" style="color:var(--texto)">Novedades de Pique</h2><button type="button" class="sos-cerrar" data-h="cerrar">Cerrar</button></div>
+    <p class="nota" style="margin-top:0">Versión ${NOVEDADES.v}</p>
+    <ul class="nudo-tips">${NOVEDADES.items.map(([t, d]) => `<li><b>${t}.</b> ${d}</li>`).join('')}</ul>
+    <button type="button" class="btn prim grande" data-h="cerrar" style="width:100%;margin-top:12px">Entendido</button>`);
+}
+function revisarNovedades() {
+  const yaUsa = (store.get('pescador', '') || '').trim();
+  if (!yaUsa) { store.set('novedades', NOVEDADES.v); return; }
+  if (store.get('novedades', '') === NOVEDADES.v || S.enlace || S.instalar || /^#[cs]=/.test(location.hash)) return;
+  setTimeout(() => { if ($('#hoja').hidden) abrirNovedades(); }, 1200);
+}
 // Nombre del pescador bajo el logo
 function renderFirmaCab() {
   const el = document.getElementById('firma-cab'); if (!el) return;
@@ -2659,6 +2688,7 @@ function renderMar() {
       <li>La roca mojada o con algas resbala: usa calzado con buen agarre.</li>
       <li>Si el puerto está cerrado por marejadas, no se pesca desde roca ni en bote.</li>
       <li>Avisa a alguien dónde vas y a qué hora vuelves.</li></ul>
+      <p class="nota"><b>Ojo:</b> el índice y los pronósticos de Pique son una estimación y pueden fallar. No garantizan que sea seguro salir: lo que ves en el lugar y los avisos de la Armada siempre mandan.</p>
       <div class="contactos"><a class="btn" href="tel:137">Armada 137</a></div></div>
     <div class="panel" id="fragata"><h3>Fragata portuguesa</h3>
       <p style="margin-top:0">Parece una bolsa o globo transparente azul o morado flotando, con tentáculos largos. Llega a la costa en verano y sus tentáculos pican aunque esté muerta o varada en la arena.</p>
@@ -3378,6 +3408,7 @@ async function compartirCaptura(id) {
 }
 const blobA64 = b => new Promise(ok => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.readAsDataURL(b); });
 async function exportarDiario() {
+  store.set('respaldoVisto', Date.now());
   const msg = $('#d-msg'); if (msg) msg.textContent = 'Preparando respaldo…';
   const recs = await Promise.all(D.lista.map(async r => ({ ...r, fotos: await Promise.all((r.fotos || []).map(blobA64)) })));
   const json = JSON.stringify({ app: 'Pique', tipo: 'diario', version: 2, exportado: new Date().toISOString(), puntos: misPuntos(), senderos: misSenderos(), utiles: misUtiles(), caja: miCaja(), limpiezas: await Promise.all((D.limpiezas || []).map(async r => ({ ...r, foto: r.foto ? await blobA64(r.foto) : null }))), licencia: licencia(), pescador: store.get('pescador', ''), apodo: store.get('apodo', ''), codigo: codigoPescador(), capturas: recs });
@@ -3457,7 +3488,7 @@ function panelLicencia() {
       <p class="nota" id="lic-msg">El aviso aparece dentro de Pique al abrirla. Para que te llegue aunque no abras la app, agrega el recordatorio al calendario del teléfono.</p>
     </form></div>
     <div class="inst-fila"><button type="button" class="btn" data-inst="abrir">${plataforma().standalone ? 'Pique está instalada: compartir enlace' : 'Cómo instalar Pique (todos los equipos)'}</button></div>
-    <p class="nota version">Pique versión ${VERSION}.</p>`;
+    <p class="nota version">Pique versión ${VERSION}. <button type="button" class="enlace-nudo" data-novedades>Ver novedades</button></p>`;
 }
 function abrirICS(ics, nombre, msgEl, msgDescarga) {
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -3800,10 +3831,12 @@ function init() {
   $('#tema-btn').addEventListener('click', cambiarTema);
   document.addEventListener('click', e => { const c = e.target.closest('[data-consejo]'); if (c) accionConsejo(c.dataset.consejo);
     const pl = e.target.closest('[data-plan="abrir"]'); if (pl) abrirPlan();
+    if (e.target.closest('[data-novedades]')) { abrirNovedades(); return; }
+    const rp = e.target.closest('[data-respaldo]'); if (rp) { store.set('respaldoVisto', Date.now()); const x = $('#resp-av'); if (x) x.remove(); if (rp.dataset.respaldo === 'guardar') exportarDiario(); }
     const lr = e.target.closest('[data-licrec]'); if (lr) { store.set('licRecVisto', Date.now()); const x = $('#lic-rec'); if (x) x.remove(); }
     const fr = e.target.closest('[data-fragata]'); if (fr) { store.set('fragataVisto', Math.floor(Date.now() / (7 * dayMs))); const x = $('#fragata-av'); if (x) x.remove(); }
     const ig = e.target.closest('[data-ir-guia]'); if (ig) { S.guia = ig.dataset.irGuia; if (!$('#hoja').hidden) cerrarHoja(); if (location.hash === '#especies') aplicarGuia(); else location.hash = '#especies'; } const g = e.target.closest('[data-d="limpieza"]'); if (g && !e.target.closest('#v-diario')) abrirLimpieza(); const rc = e.target.closest('[data-hoy="registrar"]'); if (rc) { location.hash = '#diario'; setTimeout(abrirFormulario, 50); } });
-  renderFirmaCab();
+  renderFirmaCab(); revisarNovedades();
   if (!(store.get('pescador', '') || '').trim() && !S.enlace && !/^#[cs]=/.test(location.hash)) setTimeout(abrirBienvenida, 600);
   // Nudos
   document.addEventListener('click', e => {
