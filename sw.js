@@ -1,6 +1,6 @@
 // Pique: guarda la app para usarla sin señal. El pronóstico se guarda aparte, en la propia app.
-const VERSION = 'pique-v25';
-const BASE = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
+const VERSION = 'pique-v26';
+const BASE = ['./', 'index.html', 'manifest.webmanifest', 'icons/pique-48.png', 'icons/pique-180.png', 'icons/pique-192.png', 'icons/pique-512.png', 'icons/pique-maskable-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(BASE)).then(() => self.skipWaiting()));

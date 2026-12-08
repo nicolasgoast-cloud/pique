@@ -10,8 +10,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Pique">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/pique-180.png">
+<link rel="icon" type="image/png" sizes="48x48" href="icons/pique-48.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/pique-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..800&display=swap" rel="stylesheet">
@@ -50,6 +51,7 @@ button,select{font:inherit;color:inherit}
 .cab-fila{display:flex;align-items:center;gap:10px;padding:10px 0 8px}
 .logo{display:flex;align-items:center;gap:7px;font-weight:800;font-stretch:85%;font-size:21px;letter-spacing:.2px;margin:0}
 .logo svg{width:24px;height:24px}
+.logo-ico{width:30px;height:30px;border-radius:8px;display:block;flex:none}
 .logo-a{display:flex;align-items:center;gap:7px;color:inherit;text-decoration:none;min-height:44px;-webkit-tap-highlight-color:transparent}
 .lugar{position:relative;margin-left:auto;min-width:0;flex:0 1 auto}
 .lugar select{width:100%}
@@ -570,6 +572,7 @@ html[data-tema="claro"] .subtabs button[aria-pressed="true"]{color:#fff}
 .bienv-logo{width:56px;height:56px;border-radius:16px;background:rgba(47,211,166,.12);display:grid;place-items:center;color:var(--acento)}
 .bienv-logo svg{width:32px;height:32px}
 .bienv h2{font-size:30px;font-weight:800;font-stretch:85%;margin:12px 0 6px}
+.priv{margin:0;padding-left:18px;display:grid;gap:8px;font-size:14px;line-height:1.45;color:var(--suave)}.priv b{color:var(--texto)}
 .bienv-paso{margin:0 0 4px;font-size:13px;color:var(--acento);font-weight:700}.bienv-error{color:#FF8A7A;font-size:14px;margin:8px 0 0}
 html[data-tema="claro"] .bienv-error{color:#B3261E}
 .bienv-nombre{display:grid;gap:6px;font-size:14px;color:var(--suave);margin-top:6px}
@@ -593,7 +596,7 @@ html[data-tema="claro"] .bienv-error{color:#B3261E}
 <header class="cab">
   <div class="wrap">
     <div class="cab-fila">
-      <h1 class="logo"><a href="#mapa" class="logo-a" aria-label="Pique, ir al mapa"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M17 3v15a6 6 0 1 1-12 0" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M5 18l-2.5 3.5" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="9" r="5" fill="#2FD3A6"/></svg>Pique</a></h1>
+      <h1 class="logo"><a href="#mapa" class="logo-a" aria-label="Pique, ir al mapa"><img src="icons/pique-192.png" alt="" width="30" height="30" class="logo-ico">Pique</a></h1>
       <button type="button" class="tema-btn" id="tema-btn" aria-label="Cambiar tema"></button>
       <button type="button" class="sos-btn" id="sos-abrir" aria-label="Emergencia: números de rescate y tu ubicación">SOS</button>
       <label class="lugar"><span class="sr">Lugar de pesca</span>
@@ -1779,7 +1782,7 @@ function pito() {
 }
 
 /* ---------- Diario del pescador ---------- */
-const VERSION = '14.7, diciembre 2026';
+const VERSION = '15, diciembre 2026';
 const DB = { p: null };
 function abrirDB() {
   if (DB.p) return DB.p;
@@ -2116,6 +2119,29 @@ async function guardarLimpieza(form) {
   cerrarHoja(); await cargarDiario(); D.sub = 'stats'; renderDiario();
   S.estado = '¡Gracias por limpiar! Quedó registrado en Tu aporte.'; S.aviso = false; $('#estado').textContent = S.estado;
 }
+async function limpImagen(id) {
+  const r = (D.limpiezas || []).find(x => x.id === id); if (!r) return; const msg = $('#limp-msg'); if (msg) msg.textContent = 'Preparando imagen…';
+  const W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
+  g.fillStyle = '#121210'; g.fillRect(0, 0, W, H);
+  const FH = 760; g.fillStyle = '#16231B'; g.fillRect(0, 0, W, FH);
+  const cargar = src => new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
+  if (r.foto) { const img = await cargar(urlDe('l' + r.id, r.foto)); if (img) { const k = Math.max(W / img.width, FH / img.height), w = img.width * k, h = img.height * k; g.save(); g.beginPath(); g.rect(0, 0, W, FH); g.clip(); g.drawImage(img, (W - w) / 2, (FH - h) / 2, w, h); g.restore(); } }
+  else { const ico = await cargar('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(ICO_HOJA.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="420" height="420" ').replace(/currentColor/g, '#2FD3A6'))); if (ico) g.drawImage(ico, (W - 420) / 2, (FH - 420) / 2, 420, 420); }
+  const linea = (t, font, color, maxL, sep) => { g.font = font; g.fillStyle = color; const pal = String(t).split(/\s+/), ls = []; let ln = ''; for (const p of pal) { const pr = ln ? ln + ' ' + p : p; if (g.measureText(pr).width > W - 112 && ln) { ls.push(ln); ln = p; } else ln = pr; } if (ln) ls.push(ln); ls.slice(0, maxL).forEach(l => { y += sep; g.fillText(l, 56, y); }); };
+  let y = FH + 20;
+  linea('JORNADA DE LIMPIEZA', '700 28px Archivo, sans-serif', '#2FD3A6', 1, 46);
+  linea(`${r.lugar.nombre}, ${new Date(r.t).toLocaleDateString('es-CL', { day: 'numeric', month: 'long', year: 'numeric' })}`, '800 56px Archivo, sans-serif', '#EDE6D6', 2, 64);
+  if (r.que && r.que.length) linea(`Recogí: ${r.que.join(', ').toLowerCase()}`, '500 32px Archivo, sans-serif', '#C9D6DE', 3, 46);
+  if (r.bolsas) linea(`${String(r.bolsas).replace('.', ',')} ${r.bolsas === 1 ? 'bolsa' : 'bolsas'} de basura fuera del mar`, '600 34px Archivo, sans-serif', '#C9D6DE', 1, 50);
+  linea('Pescar también es cuidar.', 'italic 400 30px Archivo, sans-serif', '#8DA3B3', 1, 50);
+  const nombre = (store.get('pescador', '') || '').trim();
+  if (nombre) { g.font = '600 30px Archivo, sans-serif'; g.fillStyle = '#EDE6D6'; g.fillText(nombre, 56, H - 44); }
+  const logo = await cargar('icons/pique-192.png');
+  g.textAlign = 'right'; g.fillStyle = '#EDE6D6'; g.font = '700 30px Archivo, sans-serif'; g.fillText('Pique', W - 56, H - 44); g.textAlign = 'left';
+  if (logo) { g.save(); const s = 56, x = W - 56 - g.measureText('Pique').width - 16 - s, yy = H - 44 - 40; g.beginPath(); g.roundRect ? g.roundRect(x, yy, s, s, 13) : g.rect(x, yy, s, s); g.clip(); g.drawImage(logo, x, yy, s, s); g.restore(); }
+  const blob = await new Promise(ok => cv.toBlob(ok, 'image/jpeg', .9));
+  await compartirArchivo(new File([blob], `limpieza-${r.lugar.nombre}`.replace(/\s+/g, '-').toLowerCase() + '.jpg', { type: 'image/jpeg' }), msg, 'Listo.', 'Se descargó la imagen. Compártela por WhatsApp o Instagram.');
+}
 function tuAporte() {
   const caps = D.lista.filter(r => !r.sin), peces = caps.reduce((s, r) => s + (r.cantidad || 1), 0);
   const dev = caps.filter(r => r.devuelto).reduce((s, r) => s + (r.cantidad || 1), 0);
@@ -2128,7 +2154,7 @@ function tuAporte() {
     <div class="st-resumen"><div><b>${dev}</b><span>${dev === 1 ? 'pez devuelto' : 'peces devueltos'}</span></div><div><b>${peces ? Math.round(dev / peces * 100) : 0}%</b><span>de tus peces</span></div><div><b>${lim.length}</b><span>${lim.length === 1 ? 'limpieza' : 'limpiezas'}</span></div><div><b>${bolsas ? String(+bolsas.toFixed(1)).replace('.', ',') : 0}</b><span>bolsas</span></div></div>
     <div class="logros">${logros.map(([ok, t]) => `<span class="logro${ok ? ' si' : ''}">${ok ? '✓ ' : ''}${t}</span>`).join('')}</div>
     <button type="button" class="btn" data-d="limpieza" style="margin-top:12px">+ Registrar jornada de limpieza</button>
-    ${lim.length ? `<ul class="caja-lista" style="margin-top:12px">${lim.sort((a, b) => b.t - a.t).map(r => `<li>${r.foto ? `<img class="mini" src="${urlDe('l' + r.id, r.foto)}" alt="">` : `<span class="mini ico">${ICO_HOJA}</span>`}<span>${escH(r.lugar.nombre)}, ${fmtCorto.format(new Date(r.t))}<small>${[r.que.join(', '), r.bolsas ? `${String(r.bolsas).replace('.', ',')} ${r.bolsas === 1 ? 'bolsa' : 'bolsas'}` : '', escH(r.nota)].filter(Boolean).join('. ')}</small></span><button type="button" class="quitar" data-d="limp-quitar" data-id="${r.id}">Quitar</button></li>`).join('')}</ul>` : ''}
+    ${lim.length ? `<ul class="caja-lista" style="margin-top:12px">${lim.sort((a, b) => b.t - a.t).map(r => `<li>${r.foto ? `<img class="mini" src="${urlDe('l' + r.id, r.foto)}" alt="">` : `<span class="mini ico">${ICO_HOJA}</span>`}<span>${escH(r.lugar.nombre)}, ${fmtCorto.format(new Date(r.t))}<small>${[r.que.join(', '), r.bolsas ? `${String(r.bolsas).replace('.', ',')} ${r.bolsas === 1 ? 'bolsa' : 'bolsas'}` : '', escH(r.nota)].filter(Boolean).join('. ')}</small></span><span class="reco-acc"><button type="button" class="enlace-nudo" data-d="limp-compartir" data-id="${r.id}">Compartir</button><button type="button" class="enlace-nudo tenue" data-d="limp-quitar" data-id="${r.id}">Quitar</button></span></li>`).join('')}</ul><p class="nota" id="limp-msg"></p>` : ''}
   </div>`;
 }
 
@@ -2776,7 +2802,14 @@ function renderDiario() {
   if (sub === 'amigos') cuerpo = panelAmigos() + panelRecos();
   if (sub === 'mas') cuerpo = `<div class="panel respaldo"><h3>Respaldo</h3><p class="nota" style="margin:0 0 10px">Tu diario, tu caja, tus limpiezas, puntos, lugares útiles y senderos se guardan solo en este teléfono. Si borras la app o los datos del navegador, se pierden. Haz un respaldo de vez en cuando y guárdalo en Archivos, Drive o tu correo.</p>
       <div class="cal-btns" style="margin:0"><button type="button" class="btn" data-d="exportar">Guardar mis datos</button><label class="btn"><input type="file" accept="application/json,.json" class="sr" id="d-importar">Traer mis datos</label></div><p class="nota" id="d-msg"></p></div>
-      <div class="panel"><h3>Tu nombre de pescador</h3><form id="f-nombre" class="caja-form"><label class="ancho">Aparece al compartir<input name="nombre" maxlength="30" autocomplete="name" value="${escH(store.get('pescador', '') || '')}" placeholder="Ej. Nicolás"></label><button type="submit" class="btn ancho">Guardar nombre</button></form></div>`;
+      <div class="panel"><h3>Tu nombre de pescador</h3><form id="f-nombre" class="caja-form"><label class="ancho">Aparece al compartir<input name="nombre" maxlength="30" autocomplete="name" value="${escH(store.get('pescador', '') || '')}" placeholder="Ej. Nicolás"></label><button type="submit" class="btn ancho">Guardar nombre</button></form></div>
+      <div class="panel"><h3>Privacidad y datos</h3><ul class="priv">
+        <li><b>Tus datos quedan en este teléfono.</b> Capturas, fotos, puntos, caja, limpiezas y tu nombre se guardan solo aquí. Pique no tiene cuentas, publicidad ni contador de visitas.</li>
+        <li><b>Compartir lo decides tú.</b> Solo sale información cuando tú envías un archivo o una imagen a alguien.</li>
+        <li><b>Servicios que usa Pique:</b> el pronóstico viene de Open-Meteo (recibe la ubicación del lugar que consultas, no la tuya), el mapa de Esri, las letras de Google Fonts y algunas fotos de especies de Wikimedia. Como cualquier página web, esos servicios ven la dirección de internet de tu teléfono.</li>
+        <li><b>Tu ubicación GPS</b> solo se usa en el teléfono, cuando tú la pides (seguirte en el mapa, registrar una captura o el SOS).</li>
+        <li><b>Pique no reemplaza</b> la normativa oficial de Sernapesca ni los avisos de la Armada. Ante una emergencia, llama al 137.</li>
+      </ul></div>`;
   el.innerHTML = cab + cuerpo;
   const li = $('#licencia'); if (li) li.hidden = sub !== 'mas';
 }
@@ -3164,6 +3197,7 @@ function init() {
     if (k === 'caja-editar') abrirEditarCaja(b.dataset.id);
     if (k === 'reco-quitar') { store.set('recos', misRecos().filter(r => r.id !== b.dataset.id)); renderDiario(); }
     if (k === 'reco-caja') { const r = misRecos().find(x => x.id === b.dataset.id); if (r) { const ok = agregarACaja({ k: r.item.k || 'senuelo', cual: r.item.cual, color: r.item.color || '', peso: r.item.peso || null, foto: r.item.foto || null }); S.estado = ok ? `"${r.item.cual}" quedó en tu caja.` : 'Ya lo tenías en tu caja.'; S.aviso = false; $('#estado').textContent = S.estado; } }
+    if (k === 'limp-compartir') limpImagen(b.dataset.id);
     if (k === 'limp-quitar') { dbL.borrar(b.dataset.id).then(cargarDiario).then(renderDiario); }
     if (k === 'amigo-quitar') { const de = b.dataset.de; Promise.all((D.amigos || []).filter(r => r.de === de).map(r => dbA.borrar(r.key))).then(cargarDiario).then(renderDiario); }
     if (k === 'enviar-lista') { const ids = D.lista.filter(r => !r.sin && (!D.filtroEsp || r.especie === D.filtroEsp) && (!D.filtroLugar || r.lugar.nombre === D.filtroLugar)).map(r => r.id); abrirEnviar(ids); }
