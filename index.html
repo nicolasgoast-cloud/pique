@@ -616,6 +616,8 @@ html[data-tema="claro"] .bienv-error{color:#B3261E}
 .mar-foto{border-radius:16px;min-height:200px;background:#0E1A24 center/cover;display:flex;flex-direction:column;justify-content:flex-end;padding:18px;margin:0 0 12px;position:relative;overflow:hidden;color:#F3EEE3}
 .mar-foto::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,rgba(6,10,14,.82))}.mar-foto>*{position:relative;margin:0}.mar-foto h2{font-size:28px;font-weight:800}
 .checklist{list-style:none;margin:0;padding:0;display:grid;gap:6px}.checklist li{padding-left:26px;position:relative;font-size:15px}.checklist li::before{content:"";position:absolute;left:0;top:2px;width:16px;height:16px;border:2px solid var(--acento);border-radius:4px}
+.fauna{display:grid;gap:12px;margin:0 0 12px}.fauna-f{margin:0;border-radius:16px;overflow:hidden;background:var(--panel);border:1px solid var(--linea)}.fauna-f img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}.fauna-f figcaption{padding:12px 14px;font-size:14.5px;line-height:1.45;color:var(--suave)}.fauna-f b{color:var(--texto)}
+@media (min-width:700px){.fauna{grid-template-columns:repeat(3,1fr)}}
 /* Foto pendiente */
 .foto-pend{display:grid;place-items:center;text-align:center;aspect-ratio:16/9;background:var(--panel-2);border:1px dashed var(--linea);border-radius:12px;color:var(--suave);font-size:13.5px;padding:14px;margin:0 0 10px}
 .foto-pend b{display:block;color:var(--texto);font-size:14.5px}
@@ -2511,10 +2513,17 @@ function renderMar() {
     <div class="panel"><h3>Qué llevar</h3><ul class="checklist">${QUE_LLEVAR.map(t => `<li>${t}</li>`).join('')}</ul>
       <button type="button" class="btn" data-plan="abrir" style="margin-top:10px">Planificar una salida</button></div>`;
 }
+/* Fotos de fauna para el cuidado (se irán cambiando por fotos nuevas de Nicolás) */
+const FAUNA = [
+  { foto: 'img/fotos/cormoran.jpg', alt: 'Cormorán lile en su nido de algas', tit: 'Guarda la línea que sobra. ', txt: 'Un trozo de línea enreda a un cormorán o a un pingüino. Lleva un frasco para restos de línea, anzuelos y plomos.' },
+  { foto: 'img/fotos/lobo.jpg', alt: 'Lobo marino con su cría sobre una roca', tit: 'No los alimentes. ', txt: 'Los lobos marinos se acostumbran, se acercan a los anzuelos y salen heridos.' },
+  { foto: 'img/fotos/cueva.jpg', alt: 'Cueva de roca con agua turquesa', tit: 'Deja el lugar mejor de lo que estaba. ', txt: 'Llévate tu basura y algo de la que encuentres.' }
+];
 function renderCuidar() {
   const el = $('#g-cuidar'); if (!el) return;
   el.innerHTML = `<div class="cuidar-cab">${ICO_HOJA}<div><h2>Pesca y cuida</h2><p>Podemos pescar y también proteger el mar. Estos son los tres compromisos de Pique.</p></div></div>
     <ol class="compromisos"><li><b>Devuelvo bien</b> lo que no voy a consumir, y siempre lo que está bajo talla o en veda.</li><li><b>Respeto tallas, vedas y límites</b> de la normativa.</li><li><b>No dejo nada en el lugar:</b> ni basura, ni línea, ni anzuelos.</li></ol>
+    <div class="fauna">${FAUNA.map(f => `<figure class="fauna-f"><img src="${f.foto}" alt="${f.alt}" loading="lazy"><figcaption><b>${f.tit}</b>${f.txt}</figcaption></figure>`).join('')}</div>
     <div class="panel"><h3>Cómo devolver un pez</h3><ol class="nudo-tips">
       <li>Mójate las manos antes de tocarlo, para no quitarle la mucosa que lo protege.</li>
       <li>Saca el anzuelo con el pez en el agua o en la orilla cercana, con un alicate.</li>
