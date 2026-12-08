@@ -437,7 +437,7 @@ button,select{font:inherit;color:inherit}
 .inst-fila{display:flex;justify-content:center;margin-top:6px}
 
 /* Guía de nudos */
-.guia-seg{margin:12px 0;grid-template-columns:repeat(4,1fr)!important}
+.guia-seg{margin:12px 0;grid-template-columns:repeat(5,1fr)!important}.guia-seg button{font-size:13px;padding-left:2px;padding-right:2px}
 .nd svg{display:block;width:100%;height:auto;background:#0E1D28;border-radius:10px}
 .nd .me{fill:none;stroke:#8DA3B3;stroke-width:3.5;stroke-linecap:round}
 .nd .cuerpo{fill:#1A2E3C;stroke:#8DA3B3;stroke-width:2}
@@ -592,6 +592,29 @@ html[data-tema="claro"] .fondo-curvas{filter:invert(1) hue-rotate(180deg);opacit
 html[data-tema="claro"] .bienv-error{color:#B3261E}
 .bienv-nombre{display:grid;gap:6px;font-size:14px;color:var(--suave);margin-top:6px}
 .bienv-nombre input{background:var(--panel-2);border:1px solid var(--linea);border-radius:10px;padding:11px 12px;color:var(--texto);font:inherit;font-size:16px}
+.sos.hoja.con-foto{background:#0A0F14 var(--foto) center/cover no-repeat;padding:0}
+.sos.hoja.con-foto .sos-in{max-width:none;min-height:100%;display:flex;flex-direction:column;justify-content:flex-end;padding:calc(var(--safe-t) + 18px) 22px calc(var(--safe-b) + 26px);background:linear-gradient(180deg,rgba(6,10,14,.05) 0%,rgba(6,10,14,.25) 35%,rgba(6,10,14,.86) 68%,rgba(6,10,14,.95) 100%);color:#F3EEE3;box-sizing:border-box}
+.con-foto .bienv{max-width:480px;width:100%;margin:0 auto}
+.con-foto .bienv h2{font-size:34px;line-height:1.08;color:#F3EEE3}
+.con-foto .bienv p,.con-foto .compromisos{color:#E3DDD0}
+.con-foto .bienv-paso{color:#8FD0F5}
+.con-foto .bienv-nombre{color:#D3CDBF}.con-foto .bienv-nombre input,.con-foto .bienv-nombre select{background:rgba(18,24,30,.82);border:1px solid rgba(255,255,255,.22);color:#F3EEE3}
+.bienv-nombre select{border-radius:10px;padding:11px 12px;font:inherit;font-size:16px}
+.bienv-dots{display:flex;gap:7px;margin:14px 0 4px}.bienv-dots i{width:8px;height:8px;border-radius:4px;background:rgba(255,255,255,.35)}.bienv-dots i.si{width:22px;background:#4FB6F0}
+.bienv-acc{display:flex;gap:10px;align-items:center;margin-top:16px}.bienv-acc .btn.prim{flex:1}
+.bienv-saltar{background:none;border:0;color:#D3CDBF;font:inherit;font-size:15px;padding:12px 6px;min-height:44px;text-decoration:underline;cursor:pointer}
+.firma-prev{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:rgba(79,182,240,.14);font-size:15px}.firma-prev b{color:#8FD0F5}
+.bienv-seg{display:flex;gap:6px}.bienv-seg button{flex:1;min-height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(18,24,30,.7);color:#F3EEE3;font:inherit;font-size:15px;cursor:pointer}.bienv-seg button[aria-pressed="true"]{background:#4FB6F0;color:#0C1A24;border-color:#4FB6F0;font-weight:700}
+.bienv-q{margin-top:14px}.bienv-q>span{display:block;font-size:14px;color:#D3CDBF;margin-bottom:6px}
+.con-foto a{color:#8FD0F5}
+.frase-mom{margin:0 0 8px;font-size:17px;line-height:1.35}.frase-mom b{color:var(--acento)}
+.consejo.lic-rec,.consejo.fragata{background:rgba(242,194,48,.08);border-color:rgba(242,194,48,.45)}.consejo.lic-rec>svg,.consejo.fragata>svg{color:var(--ambar);flex:0 0 22px;width:22px;height:22px}
+.consejo-acc a.enlace-nudo{display:inline-flex;align-items:center}
+.norma-lista{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}.norma-lista li{background:var(--panel-2);border-radius:10px;padding:8px 10px;display:grid;gap:2px}.norma-lista b{font-size:14.5px}.norma-lista span{font-size:13px;color:var(--suave)}
+.norma small{font-weight:400}
+.mar-foto{border-radius:16px;min-height:200px;background:#0E1A24 center/cover;display:flex;flex-direction:column;justify-content:flex-end;padding:18px;margin:0 0 12px;position:relative;overflow:hidden;color:#F3EEE3}
+.mar-foto::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,rgba(6,10,14,.82))}.mar-foto>*{position:relative;margin:0}.mar-foto h2{font-size:28px;font-weight:800}
+.checklist{list-style:none;margin:0;padding:0;display:grid;gap:6px}.checklist li{padding-left:26px;position:relative;font-size:15px}.checklist li::before{content:"";position:absolute;left:0;top:2px;width:16px;height:16px;border:2px solid var(--acento);border-radius:4px}
 /* Foto pendiente */
 .foto-pend{display:grid;place-items:center;text-align:center;aspect-ratio:16/9;background:var(--panel-2);border:1px dashed var(--linea);border-radius:12px;color:var(--suave);font-size:13.5px;padding:14px;margin:0 0 10px}
 .foto-pend b{display:block;color:var(--texto);font-size:14.5px}
@@ -645,6 +668,7 @@ html[data-tema="claro"] .bienv-error{color:#B3261E}
       <div class="panel ancho" id="p-tabla"></div>
       <div class="panel ancho" id="p-kpis"></div>
       <div class="panel ancho" id="p-especies"></div>
+      <div class="panel ancho" id="p-norma"></div>
     </div>
   </section>
 
@@ -677,7 +701,7 @@ html[data-tema="claro"] .bienv-error{color:#B3261E}
   </section>
 
   <section class="vista" id="v-especies" aria-label="Guía: especies y nudos">
-    <div class="seg guia-seg" role="group" aria-label="Guía" id="guia-seg"><button type="button" data-guia="especies" aria-pressed="true">Especies</button><button type="button" data-guia="nudos" aria-pressed="false">Nudos</button><button type="button" data-guia="armados" aria-pressed="false">Armados</button><button type="button" data-guia="cuidar" aria-pressed="false">Cuidar</button></div>
+    <div class="seg guia-seg" role="group" aria-label="Guía" id="guia-seg"><button type="button" data-guia="especies" aria-pressed="true">Especies</button><button type="button" data-guia="nudos" aria-pressed="false">Nudos</button><button type="button" data-guia="armados" aria-pressed="false">Armados</button><button type="button" data-guia="mar" aria-pressed="false">Mar</button><button type="button" data-guia="cuidar" aria-pressed="false">Cuidar</button></div>
     <div id="g-especies">
     <p class="esp-intro" id="esp-intro"></p>
     <div class="fichas" id="fichas"></div>
@@ -686,6 +710,7 @@ html[data-tema="claro"] .bienv-error{color:#B3261E}
     </div>
     <div id="g-nudos" hidden></div>
     <div id="g-armados" hidden></div>
+    <div id="g-mar" hidden></div>
     <div id="g-cuidar" hidden></div>
   </section>
 </main>
@@ -1113,8 +1138,53 @@ function renderHoyRes(d) {
   const l = lugarActual(), c = color(ESC_PTS, d.pts), hoy = S.sel === hoyClave;
   const cuando = hoy ? 'Hoy' : mayus(fmtLargo.format(d.fecha));
   const txt = d.peligro ? 'No salgas: condiciones peligrosas' : `${veredicto(d.pts)} para pescar`;
-  el.innerHTML = `<div class="hoy-res"><span class="num" style="color:${c}">${d.pts}</span><div class="txt"><b>${cuando}: ${txt}</b><span>${escH(l.corto || l.nombre)}, desde ${MODOS[S.modo].nombre}${d.ventanas.length && !d.peligro ? `. Mejor horario ${d.ventanas.map(textoVentana).join(' y ')}` : ''}</span></div><button type="button" class="btn prim" data-hoy="registrar">+ Registrar captura</button></div>`;
-  const hc = $('#hoy-consejo'); if (hc) hc.innerHTML = consejoDelDia();
+  const frase = hoy && !d.peligro ? fraseMomento(d) : '';
+  el.innerHTML = `${frase ? `<p class="frase-mom">${frase}</p>` : ''}<div class="hoy-res"><span class="num" style="color:${c}">${d.pts}</span><div class="txt"><b>${cuando}: ${txt}</b><span>${escH(l.corto || l.nombre)}, desde ${MODOS[S.modo].nombre}${d.ventanas.length && !d.peligro ? `. Mejor horario ${d.ventanas.map(textoVentana).join(' y ')}` : ''}</span></div><button type="button" class="btn prim" data-hoy="registrar">+ Registrar captura</button></div>`;
+  const hc = $('#hoy-consejo'); if (hc) hc.innerHTML = avisoTemporada() + avisoSalida() + recordatorioLicencia() + consejoDelDia();
+}
+/* Frase corta del momento (solo para hoy) */
+function fraseMomento(d) {
+  const ahora = new Date().getHours(), v = h => Math.round(d.horas[h].puntaje * 100);
+  const rango = (h0) => { let h1 = h0; while (h1 + 1 < 24 && v(h1 + 1) >= 75) h1++; return `${pad(h0)}:00 a ${pad(h1 + 1)}:00`; };
+  if (v(ahora) >= 75) return `<b>Buen momento ahora.</b> La actividad está alta hasta las ${rango(ahora).split(' a ')[1]}.`;
+  for (let h = ahora + 1; h < 24; h++) if (v(h) >= 75) return h - ahora <= 2 ? `<b>Se está animando.</b> Mejor hora: ${rango(h)}.` : `<b>Por ahora tranquilo.</b> Lo mejor de hoy: ${rango(h)}.`;
+  const media = [...Array(24 - ahora - 1)].map((_, i) => ahora + 1 + i).find(h => v(h) >= 50);
+  return media != null ? `<b>Día de actividad media.</b> Lo más movido que queda: desde las ${pad(media)}:00.` : '<b>Lo mejor de hoy ya pasó.</b> Mira mañana en los días de arriba.';
+}
+/* Recordatorio de licencia: cada 7 días hasta que el pescador lo confirme */
+function recordatorioLicencia() {
+  const visto = store.get('licRecVisto', 0); if (Date.now() - visto < 7 * dayMs) return '';
+  return `<div class="consejo lic-rec" id="lic-rec">${ICONO_ALERTA}<div><p><b>¿Llevas tu licencia de pesca y tu cédula?</b> Son obligatorias al pescar y la Armada y Sernapesca las piden en terreno.</p><div class="consejo-acc"><button type="button" class="enlace-nudo" data-licrec="ok">Sí, las llevo</button><a class="enlace-nudo" href="https://pescarecreativa.sernapesca.cl/" target="_blank" rel="noopener">Sacar o renovar</a></div></div></div>`;
+}
+/* Fragata portuguesa: aviso de temporada (diciembre a marzo), una vez por semana */
+function avisoTemporada() {
+  const m = new Date().getMonth() + 1; if (!(m === 12 || m <= 3)) return '';
+  const semana = Math.floor(Date.now() / (7 * dayMs)); if (store.get('fragataVisto', -1) === semana) return '';
+  return `<div class="consejo fragata" id="fragata-av">${ICONO_ALERTA}<div><p><b>Temporada de fragata portuguesa.</b> No la toques, ni en el agua ni varada en la arena: sigue siendo tóxica aunque esté muerta. Si la ves, avisa al 137.</p><div class="consejo-acc"><button type="button" class="enlace-nudo" data-ir-guia="mar">Qué hacer si te pica</button><button type="button" class="enlace-nudo tenue" data-fragata="ok">Entendido</button></div></div></div>`;
+}
+/* Qué se puede pescar hoy según la norma */
+const NORMA_REVISADA = '8 de diciembre de 2026';
+function renderNormaHoy(d) {
+  const el = $('#p-norma'); if (!el) return;
+  const l = lugarActual(), zona = l.zona || masCercano(l).l.zona, f = d.fecha;
+  const veda = [], dev = [], abiertas = [];
+  Object.entries(NORMAS).forEach(([n, x]) => {
+    if (x.devolver) dev.push(n);
+    else if (enVeda(x, f, zona)) veda.push(`${n} <small>(${x.vedaTxt})</small>`);
+    else {
+      const p = [];
+      if (x.max) p.push(`máx. ${x.max}`);
+      if (x.talla && (!x.zonas || x.zonas.includes(zona))) p.push(`talla mín. ${x.talla} cm`);
+      if (p.length) abiertas.push(`<li><b>${n}</b><span>${p.join(', ')}</span></li>`);
+    }
+  });
+  el.innerHTML = `<h3>Qué se puede pescar ${S.sel === hoyClave ? 'hoy' : 'ese día'}<small>${escH(l.corto || l.nombre)}</small></h3>
+    ${veda.length ? `<div class="norma rojo">${ICONO_ALERTA}<span><b>En veda:</b> ${veda.join('; ')}. Si la sacas, devuélvela.</span></div>` : '<div class="norma ok">✓<span>No hay especies en veda en esta fecha y zona.</span></div>'}
+    <div class="norma ambar">${ICONO_ALERTA}<span><b>Solo captura y devolución:</b> ${dev.join(', ').toLowerCase()}.</span></div>
+    <p class="st-tit" style="margin:12px 0 6px">Abiertas, con límite por jornada</p>
+    <ul class="norma-lista">${abiertas.join('')}</ul>
+    <p class="nota">Tope general: ${TOPE_JORNADA} ejemplares por jornada sumando las especies reguladas. Las especies que no aparecen no tienen límite propio: lleva solo lo que vas a consumir.</p>
+    <p class="nota">Revisado el ${NORMA_REVISADA}. Fuente: ${NORMA_FUENTE}. Ante cualquier duda manda la norma oficial: <a href="https://www.sernapesca.cl/" target="_blank" rel="noopener">Sernapesca</a>.</p>`;
 }
 /* ---------- Render: marea ---------- */
 function renderMarea(d) {
@@ -1624,7 +1694,44 @@ function actualizarReloj() {
   const titulo = `Pesca en ${l.nombre} (${MODOS[S.modo].nombre}, índice ${Math.round(x.puntaje * 100)})`;
   const gfmt = dt => `${dt.getFullYear()}${pad(dt.getMonth() + 1)}${pad(dt.getDate())}T${pad(dt.getHours())}${pad(dt.getMinutes())}00`;
   const gurl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(titulo)}&dates=${gfmt(ini)}/${gfmt(fin)}&ctz=America/Santiago&details=${encodeURIComponent('Creado con Pique. ' + location.href.split('#')[0])}&location=${encodeURIComponent(l.lat + ',' + l.lng)}`;
-  $('#reloj-cal').innerHTML = `<button type="button" class="btn prim" data-cal="ics">Avisarme: agregar al calendario</button><a class="btn" href="${gurl}" target="_blank" rel="noopener">Google Calendar</a><p class="nota" id="reloj-cal-nota" style="width:100%;margin:4px 0 0">Agrega un evento de 2 horas desde las ${pad(S.hora)}:00, con alarma 1 hora antes.</p>`;
+  $('#reloj-cal').innerHTML = `<button type="button" class="btn prim" data-plan="abrir">Planificar salida a esta hora</button><button type="button" class="btn" data-cal="ics">Solo agregar al calendario</button><a class="btn" href="${gurl}" target="_blank" rel="noopener">Google Calendar</a><p class="nota" id="reloj-cal-nota" style="width:100%;margin:4px 0 0">Agrega un evento de 2 horas desde las ${pad(S.hora)}:00, con alarma 1 hora antes.</p>`;
+}
+/* Planificar una salida: lugar, día, hora, lista de qué llevar y recordatorio en el calendario */
+function abrirPlan() {
+  const l = lugarActual(), sel = S.sel || hoyClave, h = S.hora != null ? S.hora : 6;
+  const lugares = [l, ...todosLugares().filter(x => x.id !== l.id)];
+  abrirHoja(`<div class="mar-foto" style="background-image:url(img/fotos/salida.jpg);min-height:150px"><h2 id="hoja-tit">Planificar salida</h2></div>
+  <form id="f-plan" class="form-cap" novalidate>
+    <label>Lugar<select name="lugar">${lugares.map(x => `<option value="${x.id}">${escH(x.nombre)}</option>`).join('')}</select></label>
+    <div class="fila2"><label>Día<input type="date" name="dia" value="${sel}" min="${hoyClave}" required></label><label>Hora de llegada<input type="time" name="hora" value="${pad(h)}:00" required></label></div>
+    <label>Cuánto rato<select name="dur"><option value="2">2 horas</option><option value="3" selected>3 horas</option><option value="4">4 horas</option><option value="6">6 horas</option></select></label>
+    <fieldset><legend>Qué llevar</legend><div class="chk-grid">${QUE_LLEVAR.map((t, i) => `<label class="interruptor"><input type="checkbox" name="llevar" value="${i}" checked> ${t}</label>`).join('')}</div></fieldset>
+    <p class="nota" style="margin:0">Se agrega al calendario con dos avisos: la noche anterior (para preparar las cosas y la licencia) y 1 hora antes.</p>
+    <div class="cal-btns"><button type="submit" class="btn prim grande">Agregar al calendario</button><button type="button" class="btn" data-h="cerrar">Cancelar</button></div>
+    <p class="nota" id="plan-msg"></p>
+  </form>`);
+}
+function guardarPlan(form) {
+  const v = new FormData(form), l = todosLugares().find(x => x.id === v.get('lugar')) || lugarActual();
+  const ini = new Date(`${v.get('dia')}T${v.get('hora') || '06:00'}`); if (isNaN(ini)) { $('#plan-msg').textContent = 'Revisa el día y la hora.'; return; }
+  const fin = new Date(ini.getTime() + (+v.get('dur') || 3) * H);
+  const llevar = v.getAll('llevar').map(i => QUE_LLEVAR[+i]).filter(Boolean);
+  const f = dt => `${dt.getUTCFullYear()}${pad(dt.getUTCMonth() + 1)}${pad(dt.getUTCDate())}T${pad(dt.getUTCHours())}${pad(dt.getUTCMinutes())}00Z`;
+  const vispera = new Date(ini.getFullYear(), ini.getMonth(), ini.getDate() - 1, 20, 0), antes = Math.max(1, Math.round((ini - vispera) / 60000));
+  const esc = t => String(t).replace(/\\/g, '\\\\').replace(/[,;]/g, m => '\\' + m);
+  const desc = `Qué llevar:\\n${llevar.map(t => '- ' + esc(t)).join('\\n')}\\n\\nCreado con Pique. app.alpique.cl`;
+  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Pique//ES', 'BEGIN:VEVENT', `UID:salida-${Date.now()}@pique`, `DTSTAMP:${f(new Date())}`, `DTSTART:${f(ini)}`, `DTEND:${f(fin)}`,
+    `SUMMARY:Pesca en ${esc(l.nombre)}`, `GEO:${l.lat};${l.lng}`, `LOCATION:${esc(l.nombre)}`, `DESCRIPTION:${desc}`,
+    'BEGIN:VALARM', `TRIGGER:-PT${antes}M`, 'ACTION:DISPLAY', 'DESCRIPTION:Mañana sales a pescar: prepara tus cosas y tu licencia', 'END:VALARM',
+    'BEGIN:VALARM', 'TRIGGER:-PT60M', 'ACTION:DISPLAY', 'DESCRIPTION:En 1 hora: ¿llevas tu licencia y tu cédula?', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+  store.set('salida', { lugar: l.nombre, t: ini.getTime() });
+  abrirICS(ics, 'pique-salida.ics', $('#plan-msg'), 'Se descargó "pique-salida.ics". Ábrelo para agregarlo a tu calendario.');
+  const hc = $('#hoy-consejo'); if (hc) hc.innerHTML = avisoTemporada() + avisoSalida() + recordatorioLicencia() + consejoDelDia();
+}
+function avisoSalida() {
+  const sa = store.get('salida', null); if (!sa || sa.t < Date.now() - 6 * H || sa.t - Date.now() > 10 * dayMs) return '';
+  const cuando = new Date(sa.t).toLocaleString('es-CL', { weekday: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+  return `<div class="consejo" id="salida-av">${ICO_HOJA}<div><p><b>Tu próxima salida:</b> ${escH(sa.lugar)}, ${cuando}. Lleva tu licencia, tu cédula y un frasco para los restos de línea.</p></div></div>`;
 }
 function descargarICS() {
   const d = relojDia, x = d.horas[S.hora], l = lugarActual(), ini = new Date(x.t), fin = new Date(x.t + 2 * H);
@@ -1848,7 +1955,7 @@ function pito() {
 }
 
 /* ---------- Diario del pescador ---------- */
-const VERSION = '16, diciembre 2026';
+const VERSION = '17, diciembre 2026';
 const DB = { p: null };
 function abrirDB() {
   if (DB.p) return DB.p;
@@ -2135,15 +2242,77 @@ function accionConsejo(k) {
 }
 const consejoAzar = c => { const l = CONSEJOS.filter(x => x.c === c); return l[Math.floor(Math.random() * l.length)].t; };
 
+// Apodo y código de pescador (sin cuenta ni contraseña)
+const ALFA_COD = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+function codigoPescador() {
+  let c = store.get('codigo', '');
+  if (!/^[A-Z2-9]{5}$/.test(c)) {
+    const r = new Uint32Array(5); (crypto.getRandomValues ? crypto.getRandomValues(r) : r.forEach((_, i) => r[i] = Math.floor(Math.random() * 1e9)));
+    c = [...r].map(x => ALFA_COD[x % ALFA_COD.length]).join(''); store.set('codigo', c);
+  }
+  return c;
+}
+const limpiarApodo = t => String(t || '').replace(/["«»“”]/g, '').trim().replace(/\s+/g, ' ').slice(0, 24);
+function firmaPescador(nombre = store.get('pescador', ''), apodo = store.get('apodo', '')) {
+  nombre = String(nombre || '').trim(); apodo = limpiarApodo(apodo);
+  if (!nombre) return '';
+  return `${nombre}${apodo ? ` "${apodo}"` : ''} · #${codigoPescador()}`;
+}
+
 // Bienvenida
+const BIENV = [
+  { foto: 'img/fotos/cuando.jpg', tit: 'Pesca cuando el mar está de tu lado', txt: 'Pique junta la luna, la marea, el viento y las olas, y te dice las mejores horas para pescar desde la orilla, la roca o el bote, en toda la costa de Chile.' },
+  { foto: 'img/fotos/seguro.jpg', tit: 'Seguro en el mar', txt: 'Te avisa cuando las olas o el viento hacen peligroso salir, y tiene un botón SOS con tu ubicación y el número de la Armada (137).' },
+  { foto: 'img/fotos/cuida.jpg', tit: 'Pesca y cuida', txt: 'Te pedimos algo a cambio: cuidar el mar para que siga habiendo peces.', compromisos: true }
+];
+function abrirHojaFoto(foto, html) { abrirHoja(html); const h = $('#hoja'); h.classList.add('con-foto'); h.style.setProperty('--foto', `url(${foto})`); }
+function puntosBienv(i, n = 5) { return `<div class="bienv-dots" aria-hidden="true">${Array.from({ length: n }, (_, k) => `<i class="${k === i ? 'si' : ''}"></i>`).join('')}</div>`; }
 function bienvenidaInstalar(nombre) {
   const P = plataforma();
-  const intro = `<div class="bienv"><p class="bienv-paso">Paso 2 de 2</p><h2>Hola, ${escH(nombre)}</h2>
+  const intro = `<div class="bienv"><p class="bienv-paso">Último paso</p><h2>Hola, ${escH(nombre)}</h2>
     <p>Esta aplicación se llama <b>Pique</b>. ${P.standalone ? 'Ya la tienes instalada en este teléfono, así que estás listo.' : 'Si deseas instalarla como una aplicación en tu celular, con su ícono, a pantalla completa y sin perder tus datos, sigue estos pasos:'}</p>
     ${P.ios && !P.standalone ? '<p class="nota" style="font-size:13px">En iPhone, la app instalada guarda sus datos aparte de Safari: al abrirla por primera vez te pedirá tu nombre otra vez.</p>' : ''}</div>`;
   abrirInstalar(intro);
 }
-function abrirBienvenida() {
+function abrirBienvenida(i = 0) {
+  if (i >= BIENV.length) return abrirBienvNombre();
+  const b = BIENV[i];
+  abrirHojaFoto(b.foto, `<div class="bienv" id="bienv-intro">
+    ${puntosBienv(i)}
+    <h2 id="hoja-tit">${b.tit}</h2><p>${b.txt}</p>
+    ${b.compromisos ? '<ol class="compromisos"><li><b>Devuelvo bien</b> lo que no voy a consumir, y siempre lo que está bajo talla o en veda.</li><li><b>Respeto tallas, vedas y límites</b> de la normativa.</li><li><b>No dejo nada en el lugar:</b> ni basura, ni línea, ni anzuelos.</li></ol>' : ''}
+    <div class="bienv-acc"><button type="button" class="btn prim grande" data-h="bienv-sig" data-i="${i + 1}">${b.compromisos ? 'Me comprometo' : 'Siguiente'}</button>${i < BIENV.length - 1 ? '<button type="button" class="bienv-saltar" data-h="bienv-sig" data-i="3">Saltar</button>' : ''}</div>
+  </div>`);
+}
+function abrirBienvNombre() {
+  const cod = codigoPescador();
+  abrirHojaFoto('img/fotos/nombre.jpg', `<div class="bienv">
+    ${puntosBienv(3)}
+    <h2 id="hoja-tit">¿Cómo te llaman en la pesca?</h2>
+    <p>Sin correo ni contraseña. Tu nombre, tu apodo y tu código aparecen cuando compartes una captura o tu diario.</p>
+    <label class="bienv-nombre">Tu nombre (obligatorio)<input id="bienv-nombre" maxlength="30" autocomplete="given-name" placeholder="Ej. Sebastián" required value="${escH(store.get('pescador', '') || '')}"></label>
+    <label class="bienv-nombre">Tu apodo de pescador (opcional)<input id="bienv-apodo" maxlength="24" autocomplete="off" placeholder="Ej. El Corvinero" value="${escH(store.get('apodo', '') || '')}"></label>
+    <p class="firma-prev" id="firma-prev" aria-live="polite">Así te verán tus amigos: <b>${escH(firmaPescador(store.get('pescador', '') || 'Sebastián', store.get('apodo', '') || 'El Corvinero'))}</b></p>
+    <small class="ayuda" style="color:#D3CDBF">El código #${cod} es solo tuyo: lo crea tu teléfono al azar y te distingue de otros pescadores con el mismo nombre. Se guarda en tu respaldo del diario.</small>
+    <p class="bienv-error" id="bienv-error" hidden>Escribe tu nombre para continuar (al menos 2 letras).</p>
+    <div class="bienv-acc"><button type="button" class="btn prim grande" data-h="bienv-ok">Continuar</button></div>
+  </div>`);
+}
+function abrirBienvPreguntas() {
+  const lic = licencia() || {};
+  const lugares = [...LUGARES].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+  abrirHojaFoto('img/fotos/preguntas.jpg', `<div class="bienv">
+    ${puntosBienv(4)}
+    <p class="bienv-paso">Opcional</p><h2 id="hoja-tit">Deja Pique a tu medida</h2>
+    <p>Tres preguntas rápidas. Puedes saltarlas y cambiarlas cuando quieras.</p>
+    <div class="bienv-q"><span>¿Cómo pescas más?</span><div class="bienv-seg" role="group" aria-label="Modalidad" id="bq-modo">${['orilla', 'roca', 'bote'].map(m => `<button type="button" data-bq-modo="${m}" aria-pressed="${S.modo === m}">${mayus(MODOS[m].nombre)}</button>`).join('')}</div></div>
+    <label class="bienv-nombre bienv-q">¿Dónde pescas más seguido?<select id="bq-lugar">${lugares.map(l => `<option value="${l.id}" ${l.id === S.lugar ? 'selected' : ''}>${escH(l.nombre)}</option>`).join('')}</select></label>
+    <label class="bienv-nombre bienv-q">¿Cuándo vence tu licencia de pesca?<input type="date" id="bq-lic" value="${lic.vence || ''}"></label>
+    <small class="ayuda" style="color:#D3CDBF">Pique te avisa antes de que venza. ¿No tienes? Se saca en línea en <a href="https://pescarecreativa.sernapesca.cl/" target="_blank" rel="noopener">Sernapesca</a>.</small>
+    <div class="bienv-acc"><button type="button" class="btn prim grande" data-h="bienv-preg">Guardar y continuar</button><button type="button" class="bienv-saltar" data-h="bienv-saltar-preg">Saltar</button></div>
+  </div>`);
+}
+function abrirBienvenidaVieja() {
   abrirHoja(`<div class="bienv">
     <div class="bienv-logo">${ICO_HOJA}</div>
     <p class="bienv-paso">Paso 1 de 2</p><h2>Pesca y cuida</h2>
@@ -2202,7 +2371,7 @@ async function limpImagen(id) {
   if (r.que && r.que.length) linea(`Recogí: ${r.que.join(', ').toLowerCase()}`, '500 32px Archivo, sans-serif', '#C9D6DE', 3, 46);
   if (r.bolsas) linea(`${String(r.bolsas).replace('.', ',')} ${r.bolsas === 1 ? 'bolsa' : 'bolsas'} de basura fuera del mar`, '600 34px Archivo, sans-serif', '#C9D6DE', 1, 50);
   linea('Pescar también es cuidar.', 'italic 400 30px Archivo, sans-serif', '#8DA3B3', 1, 50);
-  const nombre = (store.get('pescador', '') || '').trim();
+  const nombre = firmaPescador();
   if (nombre) { g.font = '600 30px Archivo, sans-serif'; g.fillStyle = '#EDE6D6'; g.fillText(nombre, 56, H - 44); }
   const logo = await cargar('icons/pique-192.png');
   g.textAlign = 'right'; g.fillStyle = '#EDE6D6'; g.font = '700 30px Archivo, sans-serif'; g.fillText('Pique', W - 56, H - 44); g.textAlign = 'left';
@@ -2249,7 +2418,7 @@ async function enviarAmigo(ids) {
     salida.push({ id: r.id, t: r.t, especie: r.especie, cantidad: r.cantidad, devuelto: r.devuelto, modo: r.modo, cm: r.cm, kg: r.kg, carnada: r.carnada, armado: r.armado || '', nota: r.nota, fotoDe: r.fotoDe || '',
       lugarTxt: modoL === 'nada' ? '' : modoL === 'zona' ? zonaPublica(r) : r.lugar.nombre, pos: modoL === 'exacto' ? { lat: r.lugar.lat, lng: r.lugar.lng } : null, cond: c, foto });
   }
-  const json = JSON.stringify({ app: 'Pique', tipo: 'compartido', version: 1, de: nombre, enviado: new Date().toISOString(), capturas: salida });
+  const json = JSON.stringify({ app: 'Pique', tipo: 'compartido', version: 1, de: firmaPescador(nombre), codigo: codigoPescador(), enviado: new Date().toISOString(), capturas: salida });
   const nomArch = `pique-${nombre.toLowerCase().replace(/[^a-z0-9áéíóúñ]+/gi, '-')}-${hoyClave}.json`;
   const file = new File([json], nomArch, { type: 'application/json' });
   try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: `Pesca de ${nombre}` }); msg.textContent = 'Listo.'; return; } } catch (e) { if (e && e.name === 'AbortError') { msg.textContent = ''; return; } }
@@ -2257,7 +2426,7 @@ async function enviarAmigo(ids) {
   msg.textContent = `Se descargó "${nomArch}". Envíalo por WhatsApp a tu amigo.`;
 }
 async function traerAmigo(data) {
-  const de = String(data.de || 'Amigo').slice(0, 30); let n = 0;
+  const de = String(data.de || 'Amigo').slice(0, 64); let n = 0;
   for (const c of data.capturas || []) {
     if (!c || !c.id || !c.t) continue;
     let foto = null; if (c.foto) { try { foto = await (await fetch(c.foto)).blob(); } catch (e) {} }
@@ -2307,6 +2476,40 @@ function renderArmados() {
 }
 
 // Cuidar: conservación y cuidado del equipo
+/* Guía del mar: leer el mar, seguridad, fragata portuguesa y licencia */
+const QUE_LLEVAR = ['Licencia de pesca y cédula de identidad', 'Agua y algo para comer', 'Protector solar, jockey y lentes', 'Linterna frontal (si sales temprano o de noche)', 'Alicate o desanzuelador', 'Frasco o bolsa para anzuelos, línea y restos', 'Bolsa para la basura', 'Carnada y señuelos', 'Celular cargado', 'Avisar a alguien dónde vas y a qué hora vuelves'];
+function renderMar() {
+  const el = $('#g-mar'); if (!el) return;
+  el.innerHTML = `<div class="mar-foto" style="background-image:url(img/fotos/roca.jpg)"><h2>El mar</h2><p>Leerlo, respetarlo y volver a casa.</p></div>
+    <div class="panel"><h3>Leer el mar desde la orilla</h3><ul class="nudo-tips">
+      <li><b>La espuma.</b> Donde rompe la ola se remueve la arena y quedan expuestos bichos que comen los peces, como la pulga de mar. Lanza al borde de la espuma o justo detrás.</li>
+      <li><b>La canaleta.</b> Es una franja de agua más oscura y lisa entre las rompientes, donde la ola casi no revienta porque es más honda. Por ahí entran y salen los peces. Es también una corriente que arrastra mar adentro: nunca te metas a nadar en ella.</li>
+      <li><b>La marea.</b> Muchos pescadores prefieren la marea llenante y las horas cerca del cambio. Pique ya lo considera en el índice y en el reloj.</li>
+      <li><b>La luz.</b> El amanecer y el atardecer suelen ser los mejores momentos: hay menos luz y los peces se acercan a la orilla.</li>
+      <li><b>En roca.</b> Busca los bordes donde se mezcla el agua blanca con la oscura y las pozas con corriente.</li></ul>
+      <p class="nota">Guía basada en la experiencia de pescadores. ¿A ti te funciona distinto? Cuéntalo en el grupo y la mejoramos.</p></div>
+    <div class="panel"><h3>Seguro en la roca y la orilla</h3><ul class="nudo-tips">
+      <li>Nunca le des la espalda al mar. Antes de instalarte, mira al menos 10 minutos cómo llegan las series de olas.</li>
+      <li>La roca mojada o con algas resbala: usa calzado con buen agarre.</li>
+      <li>Si el puerto está cerrado por marejadas, no se pesca desde roca ni en bote.</li>
+      <li>Avisa a alguien dónde vas y a qué hora vuelves.</li></ul>
+      <div class="contactos"><a class="btn" href="tel:137">Armada 137</a></div></div>
+    <div class="panel" id="fragata"><h3>Fragata portuguesa</h3>
+      <p style="margin-top:0">Parece una bolsa o globo transparente azul o morado flotando, con tentáculos largos. Llega a la costa en verano y sus tentáculos pican aunque esté muerta o varada en la arena.</p>
+      <p class="st-tit">Si la ves</p><ul class="nudo-tips"><li>No la toques, ni en el agua ni en la arena, ni con la caña o el chinguillo.</li><li>Camina por la playa con zapatos o sandalias.</li><li>Avisa a la Armada al 137.</li></ul>
+      <p class="st-tit">Si te pica (recomendación del Minsal)</p><ul class="nudo-tips">
+      <li>Lava de inmediato la zona con <b>agua de mar</b> y retira los restos de tentáculos sin tocarlos con la mano.</li>
+      <li><b>No uses agua dulce</b>, y no frotes ni rasques la piel con arena o toallas.</li>
+      <li>Si tienes vinagre, puedes usarlo.</li>
+      <li>Si el dolor o el malestar sigue, ve al centro de salud más cercano. Si hay dificultad para respirar, usa el botón SOS.</li></ul>
+      <div class="contactos"><a class="btn" href="tel:137">Armada 137</a><a class="btn" href="tel:6003607777">Salud Responde 600 360 7777</a></div>
+      <p class="nota">Las prohibiciones de baño y de actividades en cada playa las informan la Armada y la Seremi de Salud. Fuente: Minsal, campaña de verano sobre fragata portuguesa.</p></div>
+    <div class="panel"><h3>Licencia de pesca</h3>
+      <p style="margin-top:0">Toda persona que pesca en el mar necesita licencia de pesca recreativa. Debes llevarla mientras pescas y mostrarla junto con tu cédula si un fiscalizador te la pide (Ley 20.256, artículo 6). Dura un año y se saca en línea.</p>
+      <div class="contactos"><a class="btn prim" href="https://pescarecreativa.sernapesca.cl/" target="_blank" rel="noopener">Sacar o renovar en Sernapesca</a><a class="btn" href="#diario">Anotar cuándo vence</a></div></div>
+    <div class="panel"><h3>Qué llevar</h3><ul class="checklist">${QUE_LLEVAR.map(t => `<li>${t}</li>`).join('')}</ul>
+      <button type="button" class="btn" data-plan="abrir" style="margin-top:10px">Planificar una salida</button></div>`;
+}
 function renderCuidar() {
   const el = $('#g-cuidar'); if (!el) return;
   el.innerHTML = `<div class="cuidar-cab">${ICO_HOJA}<div><h2>Pesca y cuida</h2><p>Podemos pescar y también proteger el mar. Estos son los tres compromisos de Pique.</p></div></div>
@@ -2609,8 +2812,8 @@ async function accionInstalar(k, b) {
   }
   if (k === 'compartir') { try { await navigator.share({ title: 'Pique', text: 'Pique: calendario de pesca con luna, mareas, viento y oleaje. Abre el enlace y sigue los pasos para instalarla en tu teléfono.', url: ENLACE }); } catch (e) {} }
 }
-function abrirHoja(html) { const h = $('#hoja'); h.innerHTML = `<div class="sos-in">${html}</div>`; h.hidden = false; document.body.style.overflow = 'hidden'; h.scrollTop = 0; }
-function cerrarHoja() { const h = $('#hoja'); h.hidden = true; h.innerHTML = ''; document.body.style.overflow = ''; }
+function abrirHoja(html) { const h = $('#hoja'); h.classList.remove('con-foto'); h.innerHTML = `<div class="sos-in">${html}</div>`; h.hidden = false; document.body.style.overflow = 'hidden'; h.scrollTop = 0; }
+function cerrarHoja() { const h = $('#hoja'); h.hidden = true; h.innerHTML = ''; h.classList.remove('con-foto'); h.style.removeProperty('--foto'); document.body.style.overflow = ''; }
 function abrirFormulario(ed = null) {
   F.edit = ed; F.fotos = ed && ed.fotos ? [...ed.fotos] : []; F.pos = null; F.gps = ed ? 'error' : 'buscando'; F.guardando = false; F.carnadaTipo = 'natural';
   const l = lugarActual(), mios = misPuntos();
@@ -2879,7 +3082,7 @@ function renderDiario() {
   if (sub === 'amigos') cuerpo = panelAmigos() + panelRecos();
   if (sub === 'mas') cuerpo = `<div class="panel respaldo"><h3>Respaldo</h3><p class="nota" style="margin:0 0 10px">Tu diario, tu caja, tus limpiezas, puntos, lugares útiles y senderos se guardan solo en este teléfono. Si borras la app o los datos del navegador, se pierden. Haz un respaldo de vez en cuando y guárdalo en Archivos, Drive o tu correo.</p>
       <div class="cal-btns" style="margin:0"><button type="button" class="btn" data-d="exportar">Guardar mis datos</button><label class="btn"><input type="file" accept="application/json,.json" class="sr" id="d-importar">Traer mis datos</label></div><p class="nota" id="d-msg"></p></div>
-      <div class="panel"><h3>Tu nombre de pescador</h3><form id="f-nombre" class="caja-form"><label class="ancho">Aparece al compartir<input name="nombre" maxlength="30" autocomplete="name" value="${escH(store.get('pescador', '') || '')}" placeholder="Ej. Nicolás"></label><button type="submit" class="btn ancho">Guardar nombre</button></form></div>
+      <div class="panel"><h3>Tu nombre de pescador</h3><form id="f-nombre" class="caja-form"><label class="ancho">Nombre<input name="nombre" maxlength="30" autocomplete="given-name" value="${escH(store.get('pescador', '') || '')}" placeholder="Ej. Sebastián"></label><label class="ancho">Apodo (opcional)<input name="apodo" maxlength="24" autocomplete="off" value="${escH(store.get('apodo', '') || '')}" placeholder="Ej. El Corvinero"></label><p class="nota ancho" style="margin:0">Así apareces al compartir: <b>${escH(firmaPescador() || 'escribe tu nombre')}</b>. El código #${codigoPescador()} lo crea tu teléfono y viaja en tu respaldo.</p><button type="submit" class="btn ancho">Guardar</button></form></div>
       <div class="panel"><h3>Privacidad y datos</h3><ul class="priv">
         <li><b>Tus datos quedan en este teléfono.</b> Capturas, fotos, puntos, caja, limpiezas y tu nombre se guardan solo aquí. Pique no tiene cuentas, publicidad ni contador de visitas.</li>
         <li><b>Compartir lo decides tú.</b> Solo sale información cuando tú envías un archivo o una imagen a alguien.</li>
@@ -2933,7 +3136,7 @@ function abrirDetalle(id) {
 const zonaPublica = r => { const c = masCercano(r.lugar); return c.l.corto || c.l.nombre; };
 async function compartirCaptura(id) {
   const r = D.lista.find(x => x.id === id); if (!r) return;
-  const nombre = (store.get('pescador', '') || '').trim();
+  const nombre = firmaPescador();
   const W = 1080, Hc = 1350, FH = 1020, cv = document.createElement('canvas'); cv.width = W; cv.height = Hc;
   const g = cv.getContext('2d');
   g.fillStyle = '#0C1822'; g.fillRect(0, 0, W, Hc);
@@ -2964,7 +3167,10 @@ async function compartirCaptura(id) {
     const tw = g.measureText(`Foto: ${r.fotoDe}`).width; g.fillRect(W - 40 - tw - 20, FH - 58, tw + 40, 42);
     g.fillStyle = '#FFFFFF'; g.fillText(`Foto: ${r.fotoDe}`, W - 40, FH - 28); g.textAlign = 'left';
   }
-  g.fillStyle = '#5D7686'; g.font = '600 26px Archivo, sans-serif'; g.textAlign = 'right'; g.fillText('Pique', W - 56, Hc - 36); g.textAlign = 'left';
+  g.textAlign = 'right'; g.fillStyle = '#EDE6D6'; g.font = '700 28px Archivo, sans-serif'; g.fillText('Pique', W - 56, Hc - 36);
+  const logoC = await new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = 'icons/pique-192.png'; });
+  if (logoC) { const s2 = 46, x2 = W - 56 - g.measureText('Pique').width - 12 - s2, y2 = Hc - 36 - 34; g.save(); g.beginPath(); g.roundRect ? g.roundRect(x2, y2, s2, s2, 11) : g.rect(x2, y2, s2, s2); g.clip(); g.drawImage(logoC, x2, y2, s2, s2); g.restore(); }
+  g.textAlign = 'left';
   const blob = await new Promise(ok => cv.toBlob(ok, 'image/jpeg', .9));
   const file = new File([blob], `captura-${r.especie || 'pique'}.jpg`.replace(/\s+/g, '-'), { type: 'image/jpeg' });
   try {
@@ -2976,7 +3182,7 @@ const blobA64 = b => new Promise(ok => { const fr = new FileReader(); fr.onload 
 async function exportarDiario() {
   const msg = $('#d-msg'); if (msg) msg.textContent = 'Preparando respaldo…';
   const recs = await Promise.all(D.lista.map(async r => ({ ...r, fotos: await Promise.all((r.fotos || []).map(blobA64)) })));
-  const json = JSON.stringify({ app: 'Pique', tipo: 'diario', version: 2, exportado: new Date().toISOString(), puntos: misPuntos(), senderos: misSenderos(), utiles: misUtiles(), caja: miCaja(), limpiezas: await Promise.all((D.limpiezas || []).map(async r => ({ ...r, foto: r.foto ? await blobA64(r.foto) : null }))), licencia: licencia(), pescador: store.get('pescador', ''), capturas: recs });
+  const json = JSON.stringify({ app: 'Pique', tipo: 'diario', version: 2, exportado: new Date().toISOString(), puntos: misPuntos(), senderos: misSenderos(), utiles: misUtiles(), caja: miCaja(), limpiezas: await Promise.all((D.limpiezas || []).map(async r => ({ ...r, foto: r.foto ? await blobA64(r.foto) : null }))), licencia: licencia(), pescador: store.get('pescador', ''), apodo: store.get('apodo', ''), codigo: codigoPescador(), capturas: recs });
   const blob = new Blob([json], { type: 'application/json' }), nombre = `pique-respaldo-${hoyClave}.json`;
   const file = new File([blob], nombre, { type: 'application/json' });
   try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'Respaldo de Pique' }); if (msg) msg.textContent = 'Respaldo listo. Si lo guardaste en Archivos, ya puedes traerlo a la app instalada.'; return; } } catch (e) { if (e && e.name === 'AbortError') { if (msg) msg.textContent = ''; return; } }
@@ -3008,6 +3214,8 @@ async function importarDiario(file) {
     if (Array.isArray(data.caja)) data.caja.forEach(x => { if (x && x.cual && agregarACaja({ k: x.k, cual: x.cual, color: x.color || '', peso: x.peso || null, foto: x.foto || null })) nk++; });
     const lic = data.licencia && data.licencia.vence && !licencia(); if (lic) store.set('licencia', data.licencia);
     if (data.pescador && !store.get('pescador', '')) store.set('pescador', data.pescador);
+    if (data.apodo && !store.get('apodo', '')) store.set('apodo', limpiarApodo(data.apodo));
+    if (data.codigo && /^[A-Z2-9]{5}$/.test(data.codigo)) store.set('codigo', data.codigo);
     await cargarDiario(); renderDiario();
     const partes = [`${n} ${n === 1 ? 'registro' : 'registros'} del diario`]; if (np) partes.push(`${np} ${np === 1 ? 'punto' : 'puntos'}`); if (ns) partes.push(`${ns} ${ns === 1 ? 'sendero' : 'senderos'}`); if (nu) partes.push(`${nu} ${nu === 1 ? 'lugar útil' : 'lugares útiles'}`); if (nk) partes.push(`${nk} ${nk === 1 ? 'cosa' : 'cosas'} de tu caja`); if (lic) partes.push('tu licencia');
     const m2 = $('#d-msg'); if (m2) m2.textContent = `Listo: se trajeron ${partes.join(', ')}.`;
@@ -3203,7 +3411,7 @@ function render() {
   document.querySelectorAll('#modos button').forEach(b => b.setAttribute('aria-pressed', b.dataset.modo === S.modo));
   renderTira(); renderAvisoLicencia();
   const d = analizarDia(deClave(S.sel));
-  renderHoyRes(d); renderDias(); renderPuntaje(d); renderReloj(d); renderSenuelos(d); renderMarea(d); renderTabla(d); renderKpis(d); renderEspDia(d);
+  renderHoyRes(d); renderNormaHoy(d); renderDias(); renderPuntaje(d); renderReloj(d); renderSenuelos(d); renderMarea(d); renderTabla(d); renderKpis(d); renderEspDia(d);
   renderMes(); renderEspecies();
   if (S.vista === 'mapa') renderMapa();
 }
@@ -3224,7 +3432,7 @@ function elegirLugar(id, irHoy) {
 }
 function ruta() {
   if (location.hash === '#instalar') { S.instalar = true; history.replaceState(null, '', location.pathname + location.search + '#hoy'); ruta(); if ((store.get('pescador', '') || '').trim()) setTimeout(abrirInstalar, 300); return; }
-  const subG = ['#nudos', '#armados', '#cuidar'].find(h => location.hash === h);
+  const subG = ['#nudos', '#armados', '#mar', '#cuidar'].find(h => location.hash === h);
   if (subG) S.guia = subG.slice(1);
   const v = subG ? 'especies' : ['hoy', 'calendario', 'mapa', 'diario', 'especies'].find(n => location.hash === '#' + n) || 'mapa';
   S.vista = v;
@@ -3239,8 +3447,8 @@ function ruta() {
 function aplicarGuia() {
   const g = S.guia || 'especies';
   document.querySelectorAll('#guia-seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.guia === g));
-  ['especies', 'nudos', 'armados', 'cuidar'].forEach(k => { $('#g-' + k).hidden = g !== k; });
-  if (g === 'nudos') renderNudos(); if (g === 'armados') renderArmados(); if (g === 'cuidar') renderCuidar();
+  ['especies', 'nudos', 'armados', 'mar', 'cuidar'].forEach(k => { $('#g-' + k).hidden = g !== k; });
+  if (g === 'mar') renderMar(); if (g === 'nudos') renderNudos(); if (g === 'armados') renderArmados(); if (g === 'cuidar') renderCuidar();
 }
 function init() {
   S.zonaMapa = store.get('zonaMapa', null) || lugarActual().zona;
@@ -3289,7 +3497,7 @@ function init() {
     if (e.target.id === 'd-amigo' && e.target.files[0]) importarDiario(e.target.files[0]);
   });
   vd.addEventListener('submit', async e => {
-    if (e.target.id === 'f-nombre') { e.preventDefault(); store.set('pescador', (e.target.nombre.value || '').trim()); S.estado = 'Nombre guardado.'; $('#estado').textContent = S.estado; return; }
+    if (e.target.id === 'f-nombre') { e.preventDefault(); store.set('pescador', (e.target.nombre.value || '').trim()); store.set('apodo', limpiarApodo(e.target.apodo.value)); renderDiario(); S.estado = 'Nombre guardado.'; $('#estado').textContent = S.estado; return; }
     if (e.target.id === 'f-caja') {
       e.preventDefault(); const v = Object.fromEntries(new FormData(e.target).entries());
       const cual = (v.cual || '').trim(); if (!cual) return;
@@ -3311,16 +3519,27 @@ function init() {
   hoja.addEventListener('click', async e => {
     const cj = e.target.closest('[data-caja]'); if (cj) { usarDeCaja(cj.dataset.caja); return; }
     const ce = e.target.closest('[data-caja-eq]'); if (ce) { const x = miCaja().find(i => i.id === ce.dataset.cajaEq); const f = $('#f-cap'); if (x && f) f.equipo.value = x.cual; return; }
+    const bm = e.target.closest('[data-bq-modo]'); if (bm) { S.modo = bm.dataset.bqModo; store.set('modo', S.modo); document.querySelectorAll('[data-bq-modo]').forEach(x => x.setAttribute('aria-pressed', x === bm)); return; }
     const b = e.target.closest('[data-h]'); const q = e.target.closest('[data-quitar-foto]');
     if (q) { F.fotos.splice(+q.dataset.quitarFoto, 1); renderPrevFotos(); return; }
     if (!b) return; const k = b.dataset.h, id = b.dataset.id;
     if (k === 'cerrar') cerrarHoja();
     if (k === 'cv-editar') abrirEditarCaja(b.dataset.id);
     if (k === 'cv-reco') abrirRecomendar(b.dataset.id);
+    if (k === 'bienv-sig') { abrirBienvenida(+b.dataset.i); return; }
     if (k === 'bienv-ok') {
       const inp = $('#bienv-nombre'), n = (inp.value || '').trim().replace(/\s+/g, ' ');
       if (n.replace(/[^\p{L}]/gu, '').length < 2) { $('#bienv-error').hidden = false; inp.focus(); return; }
-      store.set('pescador', n); store.set('bienvenida', true); bienvenidaInstalar(n);
+      store.set('pescador', n); store.set('apodo', limpiarApodo($('#bienv-apodo').value)); store.set('bienvenida', true); abrirBienvPreguntas();
+      return;
+    }
+    if (k === 'bienv-preg' || k === 'bienv-saltar-preg') {
+      if (k === 'bienv-preg') {
+        const lg = $('#bq-lugar').value; if (lg && lg !== S.lugar) elegirLugar(lg);
+        const vence = $('#bq-lic').value; if (vence) { store.set('licencia', { ...(licencia() || {}), vence }); renderAvisoLicencia(); }
+        render();
+      }
+      bienvenidaInstalar(store.get('pescador', '')); return;
     }
     if (k === 'bienv-fin') cerrarHoja();
     if (k === 'enviar') abrirEnviar([id]);
@@ -3353,16 +3572,20 @@ function init() {
       hoja.querySelector('.solo-senuelo').hidden = !art;
     }
   });
-  hoja.addEventListener('submit', e => { if (e.target.id === 'f-cap') { e.preventDefault(); guardarCaptura(e.target); } if (e.target.id === 'f-limp') { e.preventDefault(); guardarLimpieza(e.target); } if (e.target.id === 'f-caja-ed') { e.preventDefault(); guardarEditarCaja(e.target); } });
-  hoja.addEventListener('input', e => { if (e.target.closest('#f-cap')) renderAvisoNormaForm(); });
+  hoja.addEventListener('submit', e => { if (e.target.id === 'f-cap') { e.preventDefault(); guardarCaptura(e.target); } if (e.target.id === 'f-limp') { e.preventDefault(); guardarLimpieza(e.target); } if (e.target.id === 'f-caja-ed') { e.preventDefault(); guardarEditarCaja(e.target); } if (e.target.id === 'f-plan') { e.preventDefault(); guardarPlan(e.target); } });
+  hoja.addEventListener('input', e => { if (e.target.closest('#f-cap')) renderAvisoNormaForm(); if (e.target.id === 'bienv-nombre' || e.target.id === 'bienv-apodo') { const fp = $('#firma-prev'); if (fp) fp.innerHTML = `Así te verán tus amigos: <b>${escH(firmaPescador($('#bienv-nombre').value || 'Sebastián', $('#bienv-apodo').value))}</b>`; } });
   hoja.addEventListener('change', e => { if (e.target.closest('#f-cap')) setTimeout(renderAvisoNormaForm, 0); });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#hoja').hidden && !$('#bienv-nombre')) cerrarHoja(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#hoja').hidden && !$('#bienv-nombre') && !$('#bienv-intro') && !$('#bq-lugar')) cerrarHoja(); });
   window.addEventListener('online', completarPendientes);
   cargarDiario().then(() => { if (S.vista === 'diario') renderDiario(); if (S.vista === 'hoy') renderEspDia(analizarDia(deClave(S.sel))); if (mapa) dibujarCapturas(); completarPendientes(); });
   // Tema, consejos y bienvenida
   aplicarTema(); setInterval(() => { if (store.get('tema', 'auto') === 'auto') aplicarTema(); }, 10 * 60e3);
   $('#tema-btn').addEventListener('click', cambiarTema);
-  document.addEventListener('click', e => { const c = e.target.closest('[data-consejo]'); if (c) accionConsejo(c.dataset.consejo); const g = e.target.closest('[data-d="limpieza"]'); if (g && !e.target.closest('#v-diario')) abrirLimpieza(); const rc = e.target.closest('[data-hoy="registrar"]'); if (rc) { location.hash = '#diario'; setTimeout(abrirFormulario, 50); } });
+  document.addEventListener('click', e => { const c = e.target.closest('[data-consejo]'); if (c) accionConsejo(c.dataset.consejo);
+    const pl = e.target.closest('[data-plan="abrir"]'); if (pl) abrirPlan();
+    const lr = e.target.closest('[data-licrec]'); if (lr) { store.set('licRecVisto', Date.now()); const x = $('#lic-rec'); if (x) x.remove(); }
+    const fr = e.target.closest('[data-fragata]'); if (fr) { store.set('fragataVisto', Math.floor(Date.now() / (7 * dayMs))); const x = $('#fragata-av'); if (x) x.remove(); }
+    const ig = e.target.closest('[data-ir-guia]'); if (ig) { S.guia = ig.dataset.irGuia; if (!$('#hoja').hidden) cerrarHoja(); if (location.hash === '#especies') aplicarGuia(); else location.hash = '#especies'; } const g = e.target.closest('[data-d="limpieza"]'); if (g && !e.target.closest('#v-diario')) abrirLimpieza(); const rc = e.target.closest('[data-hoy="registrar"]'); if (rc) { location.hash = '#diario'; setTimeout(abrirFormulario, 50); } });
   if (!(store.get('pescador', '') || '').trim()) setTimeout(abrirBienvenida, 600);
   // Nudos
   document.addEventListener('click', e => {
