@@ -1987,7 +1987,7 @@ function pito() {
 }
 
 /* ---------- Diario del pescador ---------- */
-const VERSION = '18.5, diciembre 2026';
+const VERSION = '18.6, diciembre 2026';
 const DB = { p: null };
 function abrirDB() {
   if (DB.p) return DB.p;
@@ -2334,6 +2334,16 @@ const BIENV = [
 ];
 function abrirHojaFoto(foto, html) { abrirHoja(html); const h = $('#hoja'); h.classList.add('con-foto'); h.style.setProperty('--foto', `url(${foto})`); }
 function puntosBienv(i, n = 5) { return `<div class="bienv-dots" aria-hidden="true">${Array.from({ length: n }, (_, k) => `<i class="${k === i ? 'si' : ''}"></i>`).join('')}</div>`; }
+/* En el teléfono, sin la app instalada: primero instalar y recién en la app pedir nombre y datos (en iPhone la app instalada no ve lo que se escribió en Safari). */
+function debeInstalarPrimero() {
+  const P = plataforma();
+  return (P.ios || P.android) && !P.standalone && !(store.get('pescador', '') || '').trim();
+}
+function abrirInstalarPrimero() {
+  const intro = `<div class="sos-cab"><h2 id="inst-tit" style="color:var(--texto)">Instala Pique</h2><button type="button" class="sos-cerrar" data-h="usar-nav">Ahora no</button></div>
+    <p style="margin-top:0">Pique es gratis y se instala en un minuto, sin App Store ni Google Play. <b>Primero instálala</b> y después ábrela desde su ícono: ahí te damos la bienvenida y anotas tu nombre una sola vez.</p>`;
+  abrirInstalar(intro, `<button type="button" class="btn grande" data-h="usar-nav" style="width:100%;margin-top:16px">Prefiero usarla sin instalar</button>`);
+}
 function bienvenidaInstalar(nombre) {
   const P = plataforma();
   const intro = `<div class="bienv"><p class="bienv-paso">Último paso</p><h2>Hola, ${escH(nombre)}</h2>
@@ -2990,12 +3000,12 @@ function guiaTodos() {
   ${g('Otros Android (Huawei, Xiaomi, Motorola u otro navegador)', [`Abre el menú del navegador (⋮ o ≡).`, `Busca <b>"Instalar"</b> o <b>"Agregar a pantalla de inicio"</b>.<small>Si tu navegador no tiene esa opción, instala Chrome o Firefox desde la tienda de tu teléfono y repite.</small>`])}
   ${g('Computador (Windows, Mac o Linux)', [`<b>Chrome:</b> ícono de instalar al lado derecho de la barra de direcciones, o menú ⋮ › "Transmitir, guardar y compartir" › "Instalar página como app".`, `<b>Edge:</b> menú ⋯ › "Aplicaciones" › "Instalar este sitio como una aplicación".`, `<b>Safari en Mac</b> (macOS 14 o más nuevo): Archivo › "Agregar al Dock".`, `<b>Firefox:</b> no permite instalar; úsala como página normal.`], '', true)}`;
 }
-function abrirInstalar(intro = '') {
+function abrirInstalar(intro = '', finPropio = '') {
   const P = plataforma();
   const cab = intro || cabInst();
   if (intro && P.standalone) { abrirHoja(intro + `<button type="button" class="btn prim grande" data-h="bienv-fin" style="width:100%;margin-top:16px">Empezar a usar Pique</button>`); return; }
-  const fin = intro ? `<button type="button" class="btn prim grande" data-h="bienv-fin" style="width:100%;margin-top:16px">${P.standalone ? 'Empezar a usar Pique' : 'Listo, empezar a usar Pique'}</button>` : '';
-  const avisoDatos = P.ios && !P.standalone ? `<div class="inst-alerta"><b>Si ya registraste capturas en Safari:</b> en iPhone la app instalada guarda sus datos aparte y empieza vacía. Antes de instalar, ve a Diario, toca "Guardar mis datos" y elige "Guardar en Archivos". Después, en la app instalada, toca "Traer mis datos" en Diario.</div>` : '';
+  const fin = finPropio ? finPropio : intro ? `<button type="button" class="btn prim grande" data-h="bienv-fin" style="width:100%;margin-top:16px">${P.standalone ? 'Empezar a usar Pique' : 'Listo, empezar a usar Pique'}</button>` : '';
+  const avisoDatos = P.ios && !P.standalone && !finPropio ? `<div class="inst-alerta"><b>Si ya registraste capturas en Safari:</b> en iPhone la app instalada guarda sus datos aparte y empieza vacía. Antes de instalar, ve a Diario, toca "Guardar mis datos" y elige "Guardar en Archivos". Después, en la app instalada, toca "Traer mis datos" en Diario.</div>` : '';
   const compartir = `<h3>Pásala al grupo</h3><div class="qr-inst"><img src="icons/qr-instalar.png" alt="Código QR para instalar Pique" width="180" height="180"><p>Muéstrale este código a otro pescador: lo escanea con la cámara y abre Pique.</p></div><div class="inst-enlace"><code>${ENLACE}</code><button type="button" class="btn" data-inst="copiar">Copiar enlace</button>${navigator.share ? '<button type="button" class="btn" data-inst="compartir">Compartir</button>' : ''}</div><p class="nota" id="inst-msg"></p>`;
   let cuerpo;
   if (P.standalone) {
@@ -3670,7 +3680,7 @@ function elegirLugar(id, irHoy) {
 }
 function ruta() {
   if (/^#[cs]=/.test(location.hash)) { const h = location.hash; history.replaceState(null, '', location.pathname + location.search + '#diario'); S.enlace = true; ruta(); abrirDesdeEnlace(h); return; }
-  if (location.hash === '#instalar') { S.instalar = true; history.replaceState(null, '', location.pathname + location.search + '#hoy'); ruta(); if ((store.get('pescador', '') || '').trim()) setTimeout(abrirInstalar, 300); return; }
+  if (location.hash === '#instalar') { S.instalar = true; history.replaceState(null, '', location.pathname + location.search + '#hoy'); ruta(); if ((store.get('pescador', '') || '').trim()) setTimeout(abrirInstalar, 300); else if (debeInstalarPrimero()) setTimeout(abrirInstalarPrimero, 300); else setTimeout(abrirBienvenida, 600); return; }
   const subG = ['#nudos', '#armados', '#mar', '#cuidar'].find(h => location.hash === h);
   if (subG) S.guia = subG.slice(1);
   const v = subG ? 'especies' : ['hoy', 'calendario', 'mapa', 'diario', 'especies'].find(n => location.hash === '#' + n) || 'mapa';
@@ -3785,6 +3795,7 @@ function init() {
       bienvenidaInstalar(store.get('pescador', '')); return;
     }
     if (k === 'bienv-fin') cerrarHoja();
+    if (k === 'usar-nav') { store.set('instPrimeroVisto', true); abrirBienvenida(); return; }
     if (k === 'enviar') abrirEnviar([id]);
     if (k === 'editar') { const r = D.lista.find(x => x.id === id); if (r) abrirFormulario(r); }
     if (k === 'enviar-si') enviarAmigo(b.dataset.ids.split(','));
@@ -3846,7 +3857,11 @@ function init() {
     const fr = e.target.closest('[data-fragata]'); if (fr) { store.set('fragataVisto', Math.floor(Date.now() / (7 * dayMs))); const x = $('#fragata-av'); if (x) x.remove(); }
     const ig = e.target.closest('[data-ir-guia]'); if (ig) { S.guia = ig.dataset.irGuia; if (!$('#hoja').hidden) cerrarHoja(); if (location.hash === '#especies') aplicarGuia(); else location.hash = '#especies'; } const g = e.target.closest('[data-d="limpieza"]'); if (g && !e.target.closest('#v-diario')) abrirLimpieza(); const rc = e.target.closest('[data-hoy="registrar"]'); if (rc) { location.hash = '#diario'; setTimeout(abrirFormulario, 50); } });
   renderFirmaCab(); revisarNovedades();
-  if (!(store.get('pescador', '') || '').trim() && !S.enlace && !/^#[cs]=/.test(location.hash)) setTimeout(abrirBienvenida, 600);
+  if (!(store.get('pescador', '') || '').trim() && !S.enlace && !/^#[cs]=/.test(location.hash)) {
+    const vieneInstalar = location.hash === '#instalar';
+    if (debeInstalarPrimero()) { if (!vieneInstalar && !store.get('instPrimeroVisto', false)) setTimeout(abrirInstalarPrimero, 600); }
+    else if (!vieneInstalar) setTimeout(abrirBienvenida, 600);
+  }
   // Nudos
   document.addEventListener('click', e => {
     const n = e.target.closest('[data-nudo]'); if (n) { abrirNudo(n.dataset.nudo); return; }
