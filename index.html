@@ -700,15 +700,16 @@ html[data-tema="claro"] .ig-seguir{color:#fff}
 @media (prefers-reduced-motion:reduce){.arco{transition:none}}
 
 /* Intro al abrir: las curvas se mueven como olas y desde el centro aparece el anzuelo con el sol y la luna */
-#intro{position:fixed;inset:0;z-index:9999;background:#121210;display:grid;place-items:center;animation:intro-sale .35s ease-in 1.6s forwards;pointer-events:none}
+#intro{position:fixed;inset:0;z-index:9999;background:#121210;display:grid;place-items:center;animation:intro-sale .4s ease-in 1.55s forwards;pointer-events:none}
 .sin-intro #intro{display:none}
-#intro .il{position:relative;width:min(68vw,320px);aspect-ratio:1;border-radius:22%;overflow:hidden;animation:intro-entra .35s ease-out both}
+#intro .il{position:relative;width:min(68vw,320px);aspect-ratio:1;border-radius:22%;overflow:hidden;animation:intro-entra .35s ease-out both,intro-zoom .5s cubic-bezier(.6,0,.9,.5) 1.45s forwards}
 #intro canvas{position:absolute;inset:0;width:100%;height:100%}
 #intro .marca{position:absolute;inset:0;width:100%;height:100%;transform-origin:50% 50%;animation:intro-crece .65s cubic-bezier(.2,.9,.25,1.2) .5s both}
 @keyframes intro-entra{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
 @keyframes intro-crece{from{opacity:0;transform:scale(.12)}60%{opacity:1}to{opacity:1;transform:scale(1)}}
 @keyframes intro-sale{to{opacity:0;visibility:hidden}}
-@media (prefers-reduced-motion:reduce){#intro .il,#intro .marca{animation:none}#intro{animation:intro-sale .3s ease-in .5s forwards}}
+@keyframes intro-zoom{to{transform:scale(7);opacity:0}}
+@media (prefers-reduced-motion:reduce){#intro .il,#intro .marca{animation:none!important}#intro{animation:intro-sale .3s ease-in .5s forwards}}
 </style>
 <!-- Contador anónimo (GoatCounter): sin cookies ni datos personales -->
 <script>window.goatcounter = { no_onload: true };</script>
