@@ -639,6 +639,8 @@ main.wrap>p,main.wrap .estado,.cuidar-intro,.vista>.compromisos,#g-cuidar>.compr
 .cap-boton:focus-visible{outline:2px solid var(--acento);outline-offset:3px;border-radius:12px}
 .comp-foto{border-radius:14px;overflow:hidden;background:var(--panel-2);display:grid;place-items:center}.comp-foto img{width:100%;max-height:62vh;object-fit:contain;display:block}
 .dev{font-size:12px;color:var(--acento);font-weight:600}
+.anom{font-size:11px;font-weight:700;padding:1px 5px;border-radius:6px;margin-left:3px;vertical-align:1px}.anom.cal{background:#E8892F;color:#14110c}.anom.fri{background:#4FB6F0;color:#0C1A24}
+.llegar-comp{border:1px solid var(--acento);background:none;color:var(--acento);font:inherit;font-weight:700;font-size:12.5px;cursor:pointer;border-radius:999px;padding:4px 10px}
 .ig-card{border:1px solid var(--linea);border-radius:16px;background:var(--panel-2);overflow:hidden}
 .ig-main{display:flex;align-items:center;gap:12px;padding:12px 14px;text-decoration:none;color:var(--texto)}
 .ig-logo{flex:none;width:46px;height:46px;border-radius:13px;display:grid;place-items:center;color:#fff;background:radial-gradient(circle at 30% 107%,#fdf497 0%,#fdf497 5%,#fd5949 45%,#d6249f 60%,#285AEB 90%)}
@@ -880,6 +882,8 @@ const ESPECIES = [
     carnada: 'Señuelos metálicos, jigs, plumas o pez vivo.', tecnica: 'Lanzado rápido con señuelo metálico desde playa o roca cuando el cardumen está cerca; curricán desde bote.', cuando: 'Verano, con agua templada y cardúmenes de sardina o anchoveta cerca de la orilla.' },
   { nombre: 'Pez aguja', cient: 'Tylosurus sp. (agujón)', modos: ['orilla', 'roca', 'bote'], meses: [12,1,2,3], mar: 'calma', zonas: ['norte', 'nortechico', 'centro'], visitante: true,
     carnada: 'Jigs y cucharas chicas de recogida rápida, plumas o pejerrey vivo. En Pichidangui picó con jig azul de 50 g.', tecnica: 'Lanzado con recogida rápida cerca de la superficie, donde caza peces chicos. Tiene el pico duro y lleno de dientes: clava firme, usa leader grueso y tómalo por el cuerpo, lejos de la boca.', cuando: 'Solo cuando el mar está más cálido de lo normal, como con El Niño. Agua clara y días de sol.' },
+  { nombre: 'Vidriola', cient: 'Seriola lalandi', tambien: 'palometa, dorado o toremo', modos: ['roca', 'bote'], meses: [12,1,2,3,4], mar: 'any', zonas: ['norte', 'nortechico', 'centro'],
+    carnada: 'Jigs metálicos pesados, poppers y señuelos de superficie, o pez vivo (jurel o caballa).', tecnica: 'Lanzado desde roca con caída a agua profunda, o jigging y curricán desde bote. Es un pez de mucha fuerza: equipo resistente, freno bien regulado y leader grueso. Se reconoce por su aleta de la cola amarilla y muy ahorquillada.', cuando: 'Verano y otoño, con agua cálida y cardúmenes de jurel o anchoveta cerca. Con El Niño se acerca más a la costa central.' },
   { nombre: 'Congrio', cient: 'Genypterus spp.', modos: ['roca', 'bote'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
     carnada: 'Jibia, sardina o pescado.', tecnica: 'Fondo en zonas de roca.', cuando: 'De noche.' }
 ];
@@ -1030,6 +1034,7 @@ async function cargar() {
     S.aviso = true;
   }
   render();
+  if (S.datos) cargarSSTNormal(l).then(nuevo => { if (nuevo && lugarActual() === l) render(); }).catch(() => {});
 }
 async function cargarMulti(zona) {
   S.multi = S.multi || {};
@@ -1128,10 +1133,55 @@ const flecha = dir => `<svg class="fl" viewBox="0 0 12 12" style="transform:rota
 const ICONO_ALERTA = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2l8.5 15h-17L10 2z" fill="currentColor"/><path d="M10 8v4M10 14.2v.3" stroke="#13232F" stroke-width="2" stroke-linecap="round"/></svg>';
 
 /* ---------- Render: tira superior ---------- */
+/* ---------- Agua comparada con lo normal (promedio de la misma época 2011–2020, Open-Meteo) ---------- */
+const SST_ANIOS = [2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020];
+const SST_PEND = {};
+function puntoMar(l) { return { lat: +(l.mar ? l.mar[0] : l.lat).toFixed(3), lng: +(l.mar ? l.mar[1] : l.lng - 0.04).toFixed(3) }; }
+function claveSST(l, mes) { const m = puntoMar(l); return `sstNormal.${m.lat.toFixed(2)},${m.lng.toFixed(2)}.${mes}`; }
+function sstNormalGuardado(l) { const c = store.get(claveSST(l, new Date().getMonth() + 1), null); return c && c.v != null ? c : null; }
+async function cargarSSTNormal(l) {
+  const mes = new Date().getMonth() + 1, k = claveSST(l, mes);
+  const c = store.get(k, null);
+  if (c && (c.v != null || Date.now() - (c.t || 0) < 3 * dayMs)) return;
+  if (SST_PEND[k]) return SST_PEND[k];
+  const m = puntoMar(l), mm = String(mes).padStart(2, '0');
+  SST_PEND[k] = (async () => {
+    const vals = [];
+    await Promise.all(SST_ANIOS.map(async y => {
+      try {
+        const j = await pedir(`https://marine-api.open-meteo.com/v1/marine?latitude=${m.lat}&longitude=${m.lng}&hourly=sea_surface_temperature&start_date=${y}-${mm}-08&end_date=${y}-${mm}-22&timezone=America%2FSantiago`);
+        const a = ((j.hourly && j.hourly.sea_surface_temperature) || []).filter(v => v != null);
+        if (a.length > 48) vals.push(media(a));
+      } catch (e) {}
+    }));
+    store.set(k, vals.length >= 5 ? { v: media(vals), n: vals.length } : { t: Date.now() });
+    delete SST_PEND[k];
+    return vals.length >= 5;
+  })();
+  return SST_PEND[k];
+}
+const MESES_LARGO = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+function avisoAgua() {
+  const l = lugarActual(), r = regEn(ctxActual(), Date.now()) || {}, nrm = sstNormalGuardado(l);
+  if (r.agua != null && nrm) {
+    const a = r.agua - nrm.v, sig = a >= 0 ? '+' : '–', mag = dec1(Math.abs(a));
+    const pie = `<p class="nota" style="margin:6px 0 0">Normal: promedio de ${MESES_LARGO[new Date().getMonth()]} entre 2011 y 2020 (${dec1(nrm.v)} °C, ${nrm.n} años). Fuente: Open-Meteo.</p>`;
+    if (a >= 1) return `<div class="consejo agua-av">${ICONO_ALERTA}<div><p><b>Agua ${dec1(r.agua)} °C, ${sig}${mag} °C sobre lo normal para esta época.</b> Con El Niño el mar está más cálido y se acercan a la costa especies de aguas cálidas, como el bonito, la palometa y el pez aguja. Aprovecha con cuidado: respeta los límites y devuelve lo que no vas a consumir.</p>${pie}</div></div>`;
+    if (a <= -1) return `<div class="consejo agua-av">${ICONO_ALERTA}<div><p><b>Agua ${dec1(r.agua)} °C, ${sig}${mag} °C bajo lo normal para esta época.</b> El agua fría suele traer especies de aguas templadas y frías, y menos especies de aguas cálidas.</p>${pie}</div></div>`;
+    return '';
+  }
+  return avisoElNino();
+}
+/* El Niño 2026-27: aviso semanal mientras dure (diciembre 2026 a mayo 2027) */
+function avisoElNino() {
+  const hoy = new Date(); if (hoy < new Date(2026, 11, 1) || hoy >= new Date(2027, 5, 1)) return '';
+  const semana = Math.floor(Date.now() / (7 * dayMs)); if (store.get('ninoVisto', -1) === semana) return '';
+  return `<div class="consejo agua-av" id="nino-av">${ICONO_ALERTA}<div><p><b>Temporada El Niño.</b> La Organización Meteorológica Mundial lo califica como el más intenso desde 1950, y en verano el mar de la costa central suele estar 1 a 2 °C más cálido. Es buena época para especies de aguas cálidas, como el bonito, la palometa y el pez aguja; respeta los límites y devuelve lo que no vas a consumir.</p><p class="nota" style="margin:6px 0 0">Fuentes: OMM (diciembre 2026) y CR2, Universidad de Chile.</p><div class="consejo-acc"><button type="button" class="enlace-nudo" data-nino>Entendido</button></div></div></div>`;
+}
 function renderTira() {
   const l = lugarActual(), r = regEn(ctxActual(), Date.now()) || {};
   const celdas = [`<div>${dms(l.lat, 'N', 'S')}</div>`, `<div>${dms(l.lng, 'E', 'O')}</div>`];
-  if (r.agua != null) celdas.push(`<div>Agua<b>${dec1(r.agua)} °C</b></div>`);
+  if (r.agua != null) { const n = sstNormalGuardado(l), a = n ? r.agua - n.v : null; celdas.push(`<div>Agua<b>${dec1(r.agua)} °C${a != null && Math.abs(a) >= 0.5 ? ` <span class="anom ${a > 0 ? 'cal' : 'fri'}">${a > 0 ? '+' : '–'}${dec1(Math.abs(a))}</span>` : ''}</b></div>`); }
   if (r.ola != null) celdas.push(`<div>Olas<b>${dec1(r.ola)} m</b></div>`);
   if (r.viento != null) celdas.push(`<div>Viento<b>${Math.round(r.viento)} km/h ${rumbo(r.dir)}</b></div>`);
   $('#tira').innerHTML = celdas.join('');
@@ -1184,7 +1234,7 @@ function renderHoyRes(d) {
   const txt = d.peligro ? 'No salgas: condiciones peligrosas' : `${veredicto(d.pts)} para pescar`;
   const frase = hoy && !d.peligro ? fraseMomento(d) : '';
   el.innerHTML = `${frase ? `<p class="frase-mom">${frase}</p>` : ''}<div class="hoy-res"><span class="num" style="color:${c}">${d.pts}</span><div class="txt"><b>${cuando}: ${txt}</b><span>${escH(l.corto || l.nombre)}, desde ${MODOS[S.modo].nombre}${d.ventanas.length && !d.peligro ? `. Mejor horario ${d.ventanas.map(textoVentana).join(' y ')}` : ''}</span></div><button type="button" class="btn prim" data-hoy="registrar">+ Registrar captura</button></div>`;
-  const hc = $('#hoy-consejo'); if (hc) hc.innerHTML = avisoTemporada() + avisoSalida() + recordatorioLicencia() + recordatorioRespaldo() + consejoDelDia();
+  const hc = $('#hoy-consejo'); if (hc) hc.innerHTML = avisoTemporada() + avisoAgua() + avisoSalida() + recordatorioLicencia() + recordatorioRespaldo() + consejoDelDia();
 }
 /* Frase corta del momento (solo para hoy) */
 function fraseMomento(d) {
@@ -1214,7 +1264,7 @@ function avisoTemporada() {
   return `<div class="consejo fragata" id="fragata-av">${ICONO_ALERTA}<div><p><b>Temporada de fragata portuguesa.</b> No la toques, ni en el agua ni varada en la arena: sigue siendo tóxica aunque esté muerta. Si la ves, avisa al 137.</p><div class="consejo-acc"><button type="button" class="enlace-nudo" data-ir-guia="mar">Qué hacer si te pica</button><button type="button" class="enlace-nudo tenue" data-fragata="ok">Entendido</button></div></div></div>`;
 }
 /* Qué se puede pescar hoy según la norma */
-const NORMA_REVISADA = '8 de diciembre de 2026';
+const NORMA_REVISADA = '9 de diciembre de 2026';
 function renderNormaHoy(d) {
   const el = $('#p-norma'); if (!el) return;
   const l = lugarActual(), zona = l.zona || masCercano(l).l.zona, f = d.fecha;
@@ -1627,7 +1677,7 @@ function renderEspecies() {
   const zona = lugarActual().zona || masCercano(lugarActual()).l.zona, nomZona = (ZONAS.find(z => z.id === zona) || {}).nombre || '';
   const mesAct = new Date().getMonth() + 1, lista = ESPECIES.filter(e => e.modos.includes(S.modo) && (!e.zonas || e.zonas.includes(zona)));
   $('#esp-intro').textContent = `${lista.length} especies que se pescan desde ${MODOS[S.modo].nombre} en la zona ${nomZona} (${lugarActual().nombre}). Cambia la modalidad o el lugar arriba para ver otras.`;
-  $('#fichas').innerHTML = lista.map(e => { const f = FOTOS[e.nombre]; return `<article class="ficha">${f ? `<figure><img src="${f.src}" alt="${e.nombre} (${e.cient})" loading="lazy" decoding="async"><figcaption>Foto: ${f.autor}, ${f.lic}, ${f.url ? `<a href="${f.url}" target="_blank" rel="noopener">${f.fuente}</a>` : f.fuente}</figcaption></figure>` : `<div class="foto-pend"><span><b>Foto pendiente</b>¿Sacaste un ${e.nombre.toLowerCase()}? Regístralo en tu diario y comparte la foto con el grupo.</span></div>`}<h3>${e.nombre}</h3><p class="cient">${e.cient}${e.tambien ? `<span class="tambien">También le dicen ${e.tambien}</span>` : ''}</p>
+  $('#fichas').innerHTML = lista.map(e => { const f = FOTOS[e.nombre]; return `<article class="ficha">${f ? `<figure><img src="${f.src}" alt="${e.nombre} (${e.cient})" loading="lazy" decoding="async"><figcaption>Foto: ${f.autor}, ${f.lic}, ${f.url ? `<a href="${f.url}" target="_blank" rel="noopener">${f.fuente}</a>` : f.fuente}</figcaption></figure>` : `<div class="foto-pend"><span><b>Foto pendiente</b>¿Sacaste ${/a$/.test(e.nombre) && !/^(Pez|Pejerrey)/.test(e.nombre) ? 'una' : 'un'} ${e.nombre.toLowerCase()}? Regístralo en tu diario y comparte la foto con el grupo.</span></div>`}<h3>${e.nombre}</h3><p class="cient">${e.cient}${e.tambien ? `<span class="tambien">También le dicen ${e.tambien}</span>` : ''}</p>
     ${e.visitante ? '<p class="visitante">Visitante de aguas cálidas: llega con El Niño y no es habitual en la zona. Si lo sacas, regístralo en el diario y súbelo a iNaturalist para que quede documentado.</p>' : ''}
     <dl><dt>Cuándo</dt><dd>${e.cuando}</dd><dt>Carnada</dt><dd>${e.carnada}</dd><dt>Cómo</dt><dd>${e.tecnica}</dd><dt>Norma</dt><dd>${textoNorma(e.nombre)}</dd>${NUDO_ESP[e.nombre] ? `<dt>Nudo</dt><dd>${NUDO_ESP[e.nombre].map(linkNudo).join(', ')}</dd>` : ''}</dl>
     ${enVeda(NORMAS[e.nombre], new Date(), zona) ? `<div class="norma rojo" style="margin-top:10px">${ICONO_ALERTA}<span>En veda hoy. Si la pescas, devuélvela al agua.</span></div>` : ''}
@@ -1640,7 +1690,24 @@ function enlacesLlegar(l) {
   return `<div class="llegar"><span>Cómo llegar a ${l.corto || l.nombre}</span>
     <a href="https://www.google.com/maps/dir/?api=1&destination=${ll}" target="_blank" rel="noopener">Google Maps</a>
     <a href="https://waze.com/ul?ll=${ll}&navigate=yes" target="_blank" rel="noopener">Waze</a>
-    <a href="https://maps.apple.com/?daddr=${ll}" target="_blank" rel="noopener">Apple Maps</a></div>`;
+    <a href="https://maps.apple.com/?daddr=${ll}" target="_blank" rel="noopener">Apple Maps</a>
+    <button type="button" class="llegar-comp" data-comp-punto="${escH(l.id || '')}">Compartir con un amigo</button></div>`;
+}
+function compartirPunto(id) {
+  const l = id ? ([...misPuntos(), ...LUGARES].find(x => x.id === id) || lugarActual()) : lugarActual();
+  const nombre = (store.get('pescador', '') || '').trim();
+  const datos = { app: 'Pique', tipo: 'punto', version: 1, de: nombre ? firmaPescador(nombre) : '', nombre: l.nombre, lat: +l.lat.toFixed(5), lng: +l.lng.toFixed(5) };
+  if (l.mar) datos.mar = l.mar;
+  contar('enlace-punto-enviado', 'Compartió un punto', true);
+  compartirYa(`${BASE_APP}#p=${aEnlaceSimple(datos)}`, `📍 ${l.nombre} en Pique: cómo llegar y su pronóstico de pesca`, $('#estado'));
+}
+function guardarPuntoRecibido(d) {
+  const ya = [...LUGARES, ...misPuntos()].find(x => Math.abs(x.lat - d.lat) < 1e-4 && Math.abs(x.lng - d.lng) < 1e-4);
+  if (ya) return { p: ya, nuevo: false };
+  const cerca = masCercano({ lat: d.lat, lng: d.lng });
+  const p = { id: 'm' + Date.now().toString(36), nombre: String(d.nombre || 'Punto de un amigo').slice(0, 40), lat: +d.lat, lng: +d.lng, zona: cerca.l ? cerca.l.zona : 'centro', mio: true };
+  if (Array.isArray(d.mar)) p.mar = d.mar;
+  store.set('misPuntos', [...misPuntos(), p]); return { p, nuevo: true };
 }
 
 /* ---------- Reloj de 24 horas ---------- */
@@ -1777,7 +1844,7 @@ function guardarPlan(form) {
     'BEGIN:VALARM', 'TRIGGER:-PT60M', 'ACTION:DISPLAY', 'DESCRIPTION:En 1 hora: ¿llevas tu licencia y tu cédula?', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
   store.set('salida', { lugar: l.nombre, t: ini.getTime() });
   abrirICS(ics, 'pique-salida.ics', $('#plan-msg'), 'Se descargó "pique-salida.ics". Ábrelo para agregarlo a tu calendario.');
-  const hc = $('#hoy-consejo'); if (hc) hc.innerHTML = avisoTemporada() + avisoSalida() + recordatorioLicencia() + recordatorioRespaldo() + consejoDelDia();
+  const hc = $('#hoy-consejo'); if (hc) hc.innerHTML = avisoTemporada() + avisoAgua() + avisoSalida() + recordatorioLicencia() + recordatorioRespaldo() + consejoDelDia();
 }
 function avisoSalida() {
   const sa = store.get('salida', null); if (!sa || sa.t < Date.now() - 6 * H || sa.t - Date.now() > 10 * dayMs) return '';
@@ -2007,7 +2074,7 @@ function pito() {
 }
 
 /* ---------- Diario del pescador ---------- */
-const VERSION = '18.11, diciembre 2026';
+const VERSION = '19, diciembre 2026';
 const DB = { p: null };
 function abrirDB() {
   if (DB.p) return DB.p;
@@ -2215,7 +2282,7 @@ const NUDOS = [
       { t: 'Para el anzuelo: pasa el lazo por el ojo del anzuelo y luego el anzuelo por dentro del lazo.', s: NP('ln', 'M5,30 H100') + NP('ln', 'M140,30 H235') + NBLOQUE(98, 21, 44, 18) + NP('ln', 'M113,39 C108,60 108,70 116,74 M127,39 C132,60 132,70 124,74') + '<g transform="translate(84,50) scale(.6)">' + ANZ_A + '</g>' + NP('ln', 'M116,74 C110,80 130,80 124,74') }],
     ojo: ['No hagas el lazo muy largo: se enreda con la línea al lanzar.', 'Para dos anzuelos, haz dos lazos separados unos 40 cm.'] }
 ];
-const NUDO_ESP = { 'Corvina': ['dropper', 'lazo'], 'Lenguado': ['lazo'], 'Pejerrey de mar': ['dropper'], 'Róbalo': ['clinch'], 'Rollizo': ['dropper', 'clinch'], 'Vieja': ['clinch'], 'Cabrilla': ['palomar'], 'Jerguilla': ['clinch'], 'Blanquillo': ['dropper'], 'Jurel': ['palomar'], 'Sierra': ['lazo'], 'Bonito': ['fg', 'palomar'], 'Congrio': ['palomar'], 'Pez aguja': ['fg', 'palomar'] };
+const NUDO_ESP = { 'Corvina': ['dropper', 'lazo'], 'Lenguado': ['lazo'], 'Pejerrey de mar': ['dropper'], 'Róbalo': ['clinch'], 'Rollizo': ['dropper', 'clinch'], 'Vieja': ['clinch'], 'Cabrilla': ['palomar'], 'Jerguilla': ['clinch'], 'Blanquillo': ['dropper'], 'Jurel': ['palomar'], 'Sierra': ['lazo'], 'Bonito': ['fg', 'palomar'], 'Vidriola': ['fg', 'palomar'], 'Congrio': ['palomar'], 'Pez aguja': ['fg', 'palomar'] };
 const nudoPorId = id => NUDOS.find(n => n.id === id);
 const linkNudo = id => { const n = nudoPorId(id); return n ? `<button type="button" class="enlace-nudo" data-nudo="${n.id}">${n.nombre}</button>` : ''; };
 function renderNudos() {
@@ -2295,13 +2362,12 @@ function accionConsejo(k) {
 const consejoAzar = c => { const l = CONSEJOS.filter(x => x.c === c); return l[Math.floor(Math.random() * l.length)].t; };
 
 // Novedades de la versión: se muestran una vez a quien ya usaba Pique
-const NOVEDADES = { v: '18.3', items: [
-  ['Comparte tu pesca con un enlace', 'En Diario, elige capturas y toca "Enviar a un amigo". Tu amigo toca el enlace en WhatsApp y ve fotos y detalles.'],
-  ['Pesca de tus amigos', 'En Diario, Amigos: toca una captura para verla en grande. Si te llega un enlace y usas iPhone, pégalo ahí con "Pegar enlace".'],
-  ['Recomienda señuelos', 'En Mi caja, toca un señuelo y "Recomendar": tu amigo lo agrega a su caja con un toque.'],
-  ['Tu nombre arriba', 'Tu nombre, apodo y código se ven bajo el logo.'],
-  ['QR para invitar', 'En Instalar, "Pásala al grupo", hay un código QR para que otro pescador abra Pique con la cámara.'],
-  ['Copia de tu diario', 'Una vez al mes Pique te recuerda guardar una copia, porque tus capturas viven solo en tu teléfono.']] };
+const NOVEDADES = { v: '19.0', items: [
+  ['El agua comparada con lo normal', 'En Hoy y arriba, junto a la temperatura del agua, ves cuántos grados está sobre o bajo lo normal para esta época. Con El Niño el mar está más cálido.'],
+  ['Comparte un lugar', 'En Hoy, en "Cómo llegar", toca "Compartir con un amigo": le llega el punto con Google Maps, Waze o Apple Maps y lo guarda con un toque.'],
+  ['Técnica en las capturas', 'Cuando compartes tu pesca, tu amigo ve también la técnica, el armado y la línea que usaste.'],
+  ['Vidriola o palometa', 'Nueva ficha en la Guía de especies.'],
+  ['Escríbenos', 'En Diario, Respaldo y licencia, toca "Enviar sugerencia o error" para mandarnos una idea o avisar si algo falla.']] };
 function abrirNovedades() {
   store.set('novedades', NOVEDADES.v);
   abrirHoja(`<div class="sos-cab"><h2 id="hoja-tit" style="color:var(--texto)">Novedades de Pique</h2><button type="button" class="sos-cerrar" data-h="cerrar">Cerrar</button></div>
@@ -2312,10 +2378,10 @@ function abrirNovedades() {
 function revisarNovedades() {
   const yaUsa = (store.get('pescador', '') || '').trim();
   if (!yaUsa) { store.set('novedades', NOVEDADES.v); return; }
-  if (store.get('novedades', '') === NOVEDADES.v || S.enlace || S.instalar || /^#[cs]=/.test(location.hash)) return;
+  if (store.get('novedades', '') === NOVEDADES.v || S.enlace || S.instalar || /^#[csp]=/.test(location.hash)) return;
   setTimeout(() => { if ($('#hoja').hidden) abrirNovedades(); }, 1200);
 }
-const CONTACTO_VISIBLE = false; // Nicolás lo pidió oculto por ahora (8-12-2026)
+const CONTACTO_VISIBLE = true; // reactivado el 9-12-2026 (v19)
 // Correo de contacto con versión y equipo, para entender el problema
 function enlaceContacto() {
   const P = plataforma(), eq = P.ios ? 'iPhone' : /Android/.test(navigator.userAgent) ? 'Android' : 'Computador';
@@ -2528,7 +2594,7 @@ async function enviarAmigo(ids) {
     let foto = null;
     if (r.fotos && r.fotos[0]) { try { foto = await blobA64(await comprimir(r.fotos[0], 1000, .78)); } catch (e) { foto = await blobA64(r.fotos[0]); } }
     const c = r.cond && !r.cond.sinDatos ? { pts: r.cond.pts, sube: r.cond.sube, viento: r.cond.viento, ola: r.cond.ola, agua: r.cond.agua, fase: r.cond.fase } : null;
-    salida.push({ id: r.id, t: r.t, especie: r.especie, cantidad: r.cantidad, devuelto: r.devuelto, modo: r.modo, cm: r.cm, kg: r.kg, carnada: r.carnada, armado: r.armado || '', nota: r.nota, fotoDe: r.fotoDe || '',
+    salida.push({ id: r.id, t: r.t, especie: r.especie, cantidad: r.cantidad, devuelto: r.devuelto, modo: r.modo, cm: r.cm, kg: r.kg, carnada: r.carnada, armado: r.armado || '', tecnica: r.tecnica || '', linea: r.linea || '', leader: r.leader || '', nota: r.nota, fotoDe: r.fotoDe || '',
       lugarTxt: modoL === 'nada' ? '' : modoL === 'zona' ? zonaPublica(r) : r.lugar.nombre, pos: modoL === 'exacto' ? { lat: r.lugar.lat, lng: r.lugar.lng } : null, cond: c, foto });
   }
   const json = JSON.stringify({ app: 'Pique', tipo: 'compartido', version: 1, de: firmaPescador(nombre), codigo: codigoPescador(), enviado: new Date().toISOString(), capturas: salida });
@@ -2559,6 +2625,11 @@ async function aEnlace(obj) {
   else { bytes = new TextEncoder().encode(t); pre = 'j'; }
   let bin = ''; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
   return pre + btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function aEnlaceSimple(obj) {
+  const bytes = new TextEncoder().encode(JSON.stringify(obj)); let bin = '';
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return 'j' + btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 async function deEnlace(z) {
   const pre = z[0], b64 = z.slice(1).replace(/-/g, '+').replace(/_/g, '/');
@@ -2607,7 +2678,7 @@ async function prepararEnlaceCapturas(ids) {
   const caps = []; let fallidas = 0;
   for (const r of recs) {
     const c = r.cond && !r.cond.sinDatos ? { pts: r.cond.pts, sube: r.cond.sube, viento: r.cond.viento, ola: r.cond.ola, agua: r.cond.agua, fase: r.cond.fase } : null;
-    caps.push({ id: r.id, t: r.t, especie: r.especie, cantidad: r.cantidad, devuelto: r.devuelto, modo: r.modo, cm: r.cm, kg: r.kg, carnada: r.carnada, armado: r.armado || '', nota: r.nota,
+    caps.push({ id: r.id, t: r.t, especie: r.especie, cantidad: r.cantidad, devuelto: r.devuelto, modo: r.modo, cm: r.cm, kg: r.kg, carnada: r.carnada, armado: r.armado || '', tecnica: r.tecnica || '', linea: r.linea || '', leader: r.leader || '', nota: r.nota,
       lugarTxt: modoL === 'nada' ? '' : modoL === 'zona' ? zonaPublica(r) : r.lugar.nombre, pos: modoL === 'exacto' ? { lat: r.lugar.lat, lng: r.lugar.lng } : null, cond: c,
       foto: r.fotos && r.fotos[0] ? await miniFoto(r.fotos[0], 200, .5) : null });
     if (r.fotos && r.fotos[0] && !caps[caps.length - 1].foto) fallidas++;
@@ -2631,20 +2702,28 @@ function enviarEnlace() {
 }
 let compartidoActual = null;
 async function abrirDesdeEnlace(hash) {
-  const m = String(hash).match(/#([cs])=([A-Za-z0-9_-]+)/); if (!m) return false;
-  contar(m[1] === 'c' ? 'enlace-pesca-abierto' : 'enlace-senuelo-abierto', 'Abrió un enlace compartido', true);
+  const m = String(hash).match(/#([csp])=([A-Za-z0-9_-]+)/); if (!m) return false;
+  contar(m[1] === 'c' ? 'enlace-pesca-abierto' : m[1] === 'p' ? 'enlace-punto-abierto' : 'enlace-senuelo-abierto', 'Abrió un enlace compartido', true);
   try { const data = await deEnlace(m[2]); compartidoActual = { data, url: `${BASE_APP}#${m[1]}=${m[2]}` }; abrirCompartido(); return true; }
   catch (e) { abrirHoja(`<div class="sos-cab"><h2 id="hoja-tit" style="color:var(--texto)">Enlace dañado</h2><button type="button" class="sos-cerrar" data-h="comp-cerrar">Cerrar</button></div><p>No se pudo abrir lo que te enviaron. Pídele a tu amigo que te lo mande de nuevo.${window.DecompressionStream ? '' : ' Si el problema sigue, actualiza tu teléfono o pídele el archivo.'}</p>`); return true; }
 }
 function listaCompartida(caps) {
   return `<ul class="capturas">${caps.map((r, i) => `<li><button type="button" class="cap-amigo cap-boton" data-comp-ver="${i}">${r.foto ? `<img src="${r.foto}" alt="">` : `<span class="sin-foto">${PEZ(true)}</span>`}<span class="cap-txt"><b>${escH(r.especie || '')}${r.cantidad > 1 ? ` ×${r.cantidad}` : ''}${r.devuelto ? ' <span class="dev">devuelto</span>' : ''}</b>
-    <small>${mayus(fmtFH.format(new Date(r.t)))}</small><small>${[escH(r.lugarTxt), r.modo, escH(textoCarnada(r.carnada))].filter(Boolean).join(', ')}</small>
+    <small>${mayus(fmtFH.format(new Date(r.t)))}</small><small>${[escH(r.lugarTxt), r.modo, escH(textoCarnada(r.carnada)), escH(r.tecnica || '')].filter(Boolean).join(', ')}</small>
     <span class="chips">${chipsCond(r.cond)}</span></span></button></li>`).join('')}</ul>`;
 }
 function abrirCompartido() {
   const c = compartidoActual; if (!c) return; const d = c.data, P = plataforma();
   const avisoIOS = P.ios && !P.standalone ? `<p class="inst-alerta"><b>¿Tienes Pique instalada?</b> En iPhone los enlaces se abren en Safari. Para guardarlo en tu app: toca "Copiar enlace", abre Pique y en Diario, Amigos, toca "Pegar enlace".</p>` : '';
   const sinNombre = !(store.get('pescador', '') || '').trim();
+  if (d.tipo === 'punto' && isFinite(d.lat) && isFinite(d.lng)) {
+    abrirHoja(`<div class="sos-cab"><h2 id="hoja-tit" style="color:var(--texto)">📍 ${escH(d.nombre || 'Punto de pesca')}</h2><button type="button" class="sos-cerrar" data-h="comp-cerrar">Cerrar</button></div>
+      <p class="nota" style="margin-top:0">${d.de ? `Te lo comparte ${escH(d.de)}. ` : ''}${dms(d.lat, 'N', 'S')} ${dms(d.lng, 'E', 'O')}</p>
+      ${enlacesLlegar({ nombre: d.nombre || 'el punto', lat: d.lat, lng: d.lng }).replace(/<button[^>]*data-comp-punto[^>]*>[^<]*<\/button>/, '')}
+      ${avisoIOS}<div class="cal-btns"><button type="button" class="btn prim" data-h="comp-guardar">Guardar en mis puntos y ver pronóstico</button><button type="button" class="btn" data-h="comp-copiar">Copiar enlace</button></div>
+      ${sinNombre ? '<button type="button" class="btn" data-h="comp-cerrar" style="width:100%;margin-top:8px">Conocer Pique</button>' : ''}<p class="nota" id="comp-msg"></p>`);
+    return;
+  }
   if (d.tipo === 'senuelo' && d.item) {
     abrirHoja(`<div class="sos-cab"><h2 id="hoja-tit" style="color:var(--texto)">Te recomiendan un señuelo</h2><button type="button" class="sos-cerrar" data-h="comp-cerrar">Cerrar</button></div><p class="nota" style="margin-top:0">De ${escH(d.de || 'un amigo')}</p>
       <div class="comp-foto">${d.item.foto ? `<img src="${d.item.foto}" alt="">` : `<span class="reco-img ico">${ICO_SEN[tipoIcono(d.item)]}</span>`}</div>
@@ -2666,7 +2745,8 @@ function detalleAmigo(r, volver) {
   const datos = [['Fecha y hora', mayus(fmtFH.format(new Date(r.t)))], r.lugarTxt ? ['Lugar', escH(r.lugarTxt)] : null, r.modo ? ['Modalidad', mayus(r.modo)] : null,
     ['Cantidad', r.cantidad || 1], r.cm ? ['Medida', `${dec1(r.cm)} cm`] : null, r.kg ? ['Peso', `${String(r.kg).replace('.', ',')} kg`] : null,
     ['Devolución', r.devuelto ? 'Sí, devuelto al agua' : 'No'], r.carnada && r.carnada.cual ? [r.carnada.tipo === 'artificial' ? 'Señuelo' : 'Carnada', escH(textoCarnada(r.carnada))] : null,
-    r.armado ? ['Armado', (ARMADOS.find(a => a.id === r.armado) || { nombre: 'Otro' }).nombre] : null, r.nota ? ['Comentario', `"${escH(r.nota)}"`] : null,
+    r.tecnica ? ['Técnica', escH(r.tecnica)] : null, r.armado ? ['Armado', (ARMADOS.find(a => a.id === r.armado) || { nombre: 'Otro' }).nombre] : null,
+    r.linea || r.leader ? ['Línea', escH([r.linea, r.leader ? 'leader ' + r.leader : ''].filter(Boolean).join(', '))] : null, r.nota ? ['Comentario', `"${escH(r.nota)}"`] : null,
     c && c.pts != null ? ['Índice Pique', c.pts] : null, c && c.ola != null ? ['Olas', `${dec1(c.ola)} m`] : null, c && c.viento != null ? ['Viento', `${Math.round(c.viento)} km/h`] : null,
     c && c.agua != null ? ['Agua', `${dec1(c.agua)} °C`] : null, c && c.fase != null ? ['Luna', nombreFase(c.fase)] : null].filter(Boolean);
   const src = r.foto ? (r.foto instanceof Blob ? urlDe('a' + r.key, r.foto) : r.foto) : null;
@@ -2678,7 +2758,7 @@ function detalleAmigo(r, volver) {
 }
 async function abrirPegado(txt) {
   const msg = $('#am-msg');
-  if (!/#[cs]=/.test(txt || '')) { if (msg) msg.textContent = 'Eso no parece un enlace de Pique. Copia el enlace completo que te mandaron.'; return; }
+  if (!/#[csp]=/.test(txt || '')) { if (msg) msg.textContent = 'Eso no parece un enlace de Pique. Copia el enlace completo que te mandaron.'; return; }
   await abrirDesdeEnlace(txt);
 }
 function panelAmigos() {
@@ -2692,7 +2772,7 @@ function panelAmigos() {
     ${nombres.length ? nombres.map(nm => { const rs = por[nm].sort((a, b) => b.t - a.t); return `<div class="amigo"><div class="amigo-cab"><b>${escH(nm)}</b><span>${rs.length} ${rs.length === 1 ? 'captura' : 'capturas'}</span><button type="button" class="quitar" data-d="amigo-quitar" data-de="${escH(nm)}">Quitar</button></div>
       <ul class="capturas">${rs.map(r => `<li><div class="cap-amigo cap-boton" role="button" tabindex="0" data-am-ver="${escH(r.key)}" aria-label="Ver ${escH(r.especie || 'captura')} en grande">${r.foto ? `<img src="${urlDe('a' + r.key, r.foto)}" alt="">` : `<span class="sin-foto">${PEZ(true)}</span>`}<span class="cap-txt"><b>${escH(r.especie || '')}${r.cantidad > 1 ? ` ×${r.cantidad}` : ''}${r.devuelto ? ' <em class="dev">↩ devuelto</em>' : ''}</b>
         <small>${mayus(fmtFH.format(new Date(r.t)))}</small>
-        <small>${[escH(r.lugarTxt), r.modo, escH(textoCarnada(r.carnada))].filter(Boolean).join(', ')}</small>
+        <small>${[escH(r.lugarTxt), r.modo, escH(textoCarnada(r.carnada)), escH(r.tecnica || '')].filter(Boolean).join(', ')}</small>
         ${r.nota ? `<small class="nota-amigo">"${escH(r.nota)}"</small>` : ''}
         ${r.pos ? `<a class="enlace-nudo" href="https://www.google.com/maps?q=${r.pos.lat},${r.pos.lng}" target="_blank" rel="noopener">Ver punto</a>` : ''}
         <span class="chips">${chipsCond(r.cond)}</span></span></div></li>`).join('')}</ul></div>`; }).join('') : '<p class="nota">Todavía no te han enviado capturas. Pídele a un amigo que toque "Enviar a un amigo" en su diario.</p>'}`;
@@ -3573,9 +3653,9 @@ function icsLicencia() {
 
 /* ---------- Normativa de pesca recreativa marina ----------
    Fuente: Subpesca, Resolución Exenta N° 443 (17-02-2025), y resumen de Sernapesca
-   "Medidas de administración de pesca recreativa en Chile 2024-2025" (26-02-2025).
+   "Medidas de administración de pesca recreativa en Chile 2025-2026" (revisado el 9-12-2026: sin cambios en aguas marinas).
    Revisar si cambia la norma. */
-const NORMA_FUENTE = 'Subpesca, Res. Ex. N° 443 (17-02-2025) y resumen de Sernapesca 2024-2025';
+const NORMA_FUENTE = 'Subpesca, Res. Ex. N° 443 (17-02-2025) y resumen de Sernapesca "Medidas de administración de pesca recreativa en Chile 2025-2026"';
 const TOPE_JORNADA = 10;
 const NORMAS = {
   'Corvina': { max: 3, veda: [[10, 1], [11, 30]], vedaTxt: 'veda biológica del 1 de octubre al 30 de noviembre, de Arica a Magallanes' },
@@ -3585,13 +3665,13 @@ const NORMAS = {
   'Rollizo': { max: 5 },
   'Vieja': { max: 1, nota: 'vieja negra o mulata' },
   'Jurel': { talla: 26, tallaTxt: '26 cm de longitud de horquilla', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'sur'] },
-  'Acha': { max: 1 }, 'Pejeperro': { max: 1 }, 'Baunco': { max: 5 }, 'Pintacha': { max: 5 }, 'Roncacho': { max: 5 }, 'Sargo': { max: 5 }, 'Toremo': { max: 4 },
+  'Acha': { max: 1 }, 'Pejeperro': { max: 1 }, 'Baunco': { max: 5 }, 'Pintacha': { max: 5 }, 'Roncacho': { max: 5 }, 'Sargo': { max: 5 }, 'Toremo': { max: 4 }, 'Vidriola': { max: 4, nota: 'vidriola, palometa, dorado o toremo' }, 'Salmón chinook': { max: 1 },
   'Lenguado de ojo chico': { talla: 30, tallaTxt: '30 cm' },
   'Cojinoba del norte': { veda: [[8, 1], [8, 31]], vedaTxt: 'veda del 1 al 31 de agosto, de Arica a Coquimbo', zonasVeda: ['norte', 'nortechico'], talla: 30, tallaTxt: '30 cm entre Atacama y Coquimbo' },
   'Merluza común': { veda: [[9, 1], [9, 30]], vedaTxt: 'veda del 1 al 30 de septiembre' },
   'Pejegallo': { devolver: true }, 'Tollo común': { devolver: true }
 };
-const ESP_REGULADAS_EXTRA = ['Acha', 'Baunco', 'Cojinoba del norte', 'Lenguado de ojo chico', 'Merluza común', 'Pejegallo', 'Pejeperro', 'Pintacha', 'Roncacho', 'Sargo', 'Tollo común', 'Toremo'];
+const ESP_REGULADAS_EXTRA = ['Acha', 'Baunco', 'Cojinoba del norte', 'Lenguado de ojo chico', 'Merluza común', 'Pejegallo', 'Pejeperro', 'Pintacha', 'Roncacho', 'Sargo', 'Tollo común', 'Salmón chinook'];
 function enVeda(n, fecha, zona) {
   if (!n || !n.veda) return false;
   if (n.zonasVeda && zona && !n.zonasVeda.includes(zona)) return false;
@@ -3717,7 +3797,7 @@ function elegirLugar(id, irHoy) {
   cargar();
 }
 function ruta() {
-  if (/^#[cs]=/.test(location.hash)) { const h = location.hash; history.replaceState(null, '', location.pathname + location.search + '#diario'); S.enlace = true; ruta(); abrirDesdeEnlace(h); return; }
+  if (/^#[csp]=/.test(location.hash)) { const h = location.hash; history.replaceState(null, '', location.pathname + location.search + '#diario'); S.enlace = true; ruta(); abrirDesdeEnlace(h); return; }
   if (location.hash === '#instalar') { S.instalar = true; history.replaceState(null, '', location.pathname + location.search + '#hoy'); ruta(); if ((store.get('pescador', '') || '').trim()) setTimeout(abrirInstalar, 300); else if (debeInstalarPrimero()) setTimeout(abrirInstalarPrimero, 300); else setTimeout(abrirBienvenida, 600); return; }
   const subG = ['#nudos', '#armados', '#mar', '#cuidar'].find(h => location.hash === h);
   if (subG) S.guia = subG.slice(1);
@@ -3843,6 +3923,7 @@ function init() {
     if (k === 'comp-copiar' && compartidoActual) { try { await navigator.clipboard.writeText(compartidoActual.url); $('#comp-msg').textContent = 'Enlace copiado. Ahora abre Pique y pégalo en Diario, Amigos.'; } catch (e) { $('#comp-msg').textContent = 'No se pudo copiar.'; } return; }
     if (k === 'comp-guardar' && compartidoActual) {
       const d = compartidoActual.data, m = $('#comp-msg');
+      if (d.tipo === 'punto') { const r = guardarPuntoRecibido(d); cerrarHoja(); llenarSelector(); elegirLugar(r.p.id, true); location.hash = '#hoy'; return; }
       if (d.tipo === 'senuelo') { const r = traerReco(d); const ok = agregarACaja({ k: r.item.k, cual: r.item.cual, color: r.item.color || '', peso: r.item.peso || null, foto: r.item.foto || null }); m.textContent = ok ? 'Agregado a tu caja.' : 'Ya lo tenías en tu caja.'; return; }
       const r = await traerAmigo(d); await cargarDiario(); D.sub = 'amigos'; renderDiario(); m.textContent = `Guardado: ${r.n} ${r.n === 1 ? 'captura' : 'capturas'} de ${r.de} en Diario, Amigos.`; return;
     }
@@ -3889,8 +3970,10 @@ function init() {
   $('#tema-btn').addEventListener('click', cambiarTema);
   document.addEventListener('click', e => { const c = e.target.closest('[data-consejo]'); if (c) accionConsejo(c.dataset.consejo);
     const pl = e.target.closest('[data-plan="abrir"]'); if (pl) abrirPlan();
+    const cp = e.target.closest('[data-comp-punto]'); if (cp) { compartirPunto(cp.dataset.compPunto); return; }
     if (e.target.closest('[data-novedades]')) { abrirNovedades(); return; }
     if (e.target.closest('[data-ig="compartir"]')) { const m = $('#ig-msg'); const t = '🎣 Sigue a Pique en Instagram: consejos, normativa y nudos para pescar en el mar'; if (navigator.share) navigator.share({ text: t, url: INSTAGRAM }).catch(() => {}); else navigator.clipboard.writeText(t + '\n' + INSTAGRAM).then(() => { if (m) m.textContent = 'Enlace copiado.'; }).catch(() => {}); return; }
+    if (e.target.closest('[data-nino]')) { store.set('ninoVisto', Math.floor(Date.now() / (7 * dayMs))); const x = $('#nino-av'); if (x) x.remove(); return; }
     const rp = e.target.closest('[data-respaldo]'); if (rp) { store.set('respaldoVisto', Date.now()); const x = $('#resp-av'); if (x) x.remove(); if (rp.dataset.respaldo === 'guardar') exportarDiario(); }
     const lr = e.target.closest('[data-licrec]'); if (lr) { store.set('licRecVisto', Date.now()); const x = $('#lic-rec'); if (x) x.remove(); }
     const fr = e.target.closest('[data-fragata]'); if (fr) { store.set('fragataVisto', Math.floor(Date.now() / (7 * dayMs))); const x = $('#fragata-av'); if (x) x.remove(); }
@@ -3898,7 +3981,7 @@ function init() {
   renderFirmaCab(); revisarNovedades();
   { const P0 = plataforma(); contar(P0.standalone ? '/app-instalada' : '/navegador', P0.standalone ? 'Abrió Pique instalada' : 'Abrió Pique en el navegador');
     if (P0.standalone) contarUnaVez('instalada', 'instalada', 'Primera apertura de la app instalada'); }
-  if (!(store.get('pescador', '') || '').trim() && !S.enlace && !/^#[cs]=/.test(location.hash)) {
+  if (!(store.get('pescador', '') || '').trim() && !S.enlace && !/^#[csp]=/.test(location.hash)) {
     const vieneInstalar = location.hash === '#instalar';
     if (debeInstalarPrimero()) { if (!vieneInstalar && !store.get('instPrimeroVisto', false)) setTimeout(abrirInstalarPrimero, 600); }
     else if (!vieneInstalar) setTimeout(abrirBienvenida, 600);
