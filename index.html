@@ -517,6 +517,10 @@ html[data-tema="claro"] .sos-cab h2{color:#B3321F}
 html[data-tema="claro"] .leaflet-control-attribution{background:rgba(255,255,255,.85)!important}
 .tema-btn{margin-left:auto;width:36px;height:36px;flex:0 0 36px;border-radius:50%;border:1px solid var(--linea);background:var(--panel-2);color:var(--texto);display:grid;place-items:center;cursor:pointer;padding:0}
 .tema-btn svg{width:18px;height:18px}
+.pd-chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}.pd-chips .btn{border-radius:999px}
+.pd-otro{display:block;margin:14px 0 0}.pd-otro span{display:block;font-size:13px;color:var(--suave);margin-bottom:6px}.pd-otro select{width:100%;font:inherit;font-size:16px;padding:11px;border-radius:12px;background:var(--panel-2);color:var(--texto);border:1px solid var(--linea)}
+.pd-pie{display:flex;justify-content:space-between;gap:12px;margin-top:16px;flex-wrap:wrap}
+#pd-fila span{flex:1}
 .tema-fila{display:flex;align-items:center;gap:12px}.tema-fila .tema-btn{margin-left:0}.tema-fila small{color:var(--suave)}
 .lugar{margin-left:0}
 /* Botones más grandes, para manos mojadas */
@@ -796,6 +800,7 @@ for(var y=0;y<720;y+=4){var dx=A*Math.sin(y/52-s*5.2)+A*.45*Math.sin(y/23+s*3.1)
     <div id="diario"></div>
     <div id="licencia"></div>
     <div class="panel tema-fila"><span>Apariencia</span><button type="button" class="tema-btn" id="tema-btn" aria-label="Cambiar tema"></button><small id="tema-txt"></small></div>
+    <div class="panel tema-fila" id="pd-fila"></div>
   </section>
 
   <section class="vista" id="v-especies" aria-label="Guía: especies y nudos">
@@ -2425,7 +2430,8 @@ function accionConsejo(k) {
 const consejoAzar = c => { const l = CONSEJOS.filter(x => x.c === c); return l[Math.floor(Math.random() * l.length)].t; };
 
 // Novedades de la versión: se muestran una vez a quien ya usaba Pique
-const NOVEDADES = { v: '20.0', items: [
+const NOVEDADES = { v: '20.1', items: [
+  ['Al abrir', 'Pique te recibe con las olas del logo y, la primera vez del día, te pregunta dónde vas a pescar: un toque y ves el pronóstico de ese lugar. Si no quieres la pregunta, se desactiva al final del Diario.'],
   ['Nueva pestaña "Voy a…"', 'Elige a dónde vas y ves los mejores días para ir, qué se pesca allá este mes (con lo que cambia por El Niño), lugares cerca, normas y qué cuidar en esa zona.'],
   ['Pronóstico más corto', 'Lo mismo, más ordenado: un aviso a la vez, la tabla hora a hora y los cupos se abren con "Ver", y todo lo de especies quedó en "Qué pescar hoy".'],
   ['El calendario del mes', 'Ahora está dentro de Pronóstico, en "Ver el mes completo".'],
@@ -2442,6 +2448,39 @@ function revisarNovedades() {
   if (!yaUsa) { store.set('novedades', NOVEDADES.v); return; }
   if (store.get('novedades', '') === NOVEDADES.v || S.enlace || S.instalar || /^#[csp]=/.test(location.hash)) return;
   setTimeout(() => { if ($('#hoja').hidden) abrirNovedades(); }, 1200);
+}
+/* Al abrir: ¿dónde vas a pescar hoy? */
+const INTRO_AL_ABRIR = !document.documentElement.classList.contains('sin-intro');
+function renderTemaFila() {
+  const f = $('#pd-fila'); if (!f) return;
+  const si = store.get('preguntarDestino', true);
+  f.innerHTML = `<span>Al abrir, preguntar dónde vas a pescar</span><button type="button" class="btn" data-pd-si="1" aria-pressed="${si}">${si ? 'Sí' : 'No'}</button>`;
+}
+function preguntaDestino(forzar) {
+  const l = lugarActual(), todos = todosLugares();
+  const rec = store.get('recientes', []).filter(id => id !== l.id).map(id => todos.find(x => x.id === id)).filter(Boolean).slice(0, 4);
+  const mios = misPuntos().filter(x => x.id !== l.id && !rec.includes(x)).slice(0, 3);
+  const chips = [...rec, ...mios];
+  abrirHoja(`<div class="sos-cab"><h2 id="hoja-tit" style="color:var(--texto)">¿Dónde vas a pescar hoy?</h2><button type="button" class="sos-cerrar" data-h="cerrar">Cerrar</button></div>
+    <div class="seg" role="group" aria-label="Modalidad" id="pd-modo" style="margin:0 0 12px">${['orilla', 'roca', 'bote'].map(m => `<button type="button" data-pd-modo="${m}" aria-pressed="${m === S.modo}">${mayus(m)}</button>`).join('')}</div>
+    <button type="button" class="btn prim grande" data-pd-lugar="${l.id}" style="width:100%">En ${escH(l.corto || l.nombre)}</button>
+    ${chips.length ? `<div class="pd-chips">${chips.map(x => `<button type="button" class="btn" data-pd-lugar="${x.id}">${x.mio ? '★ ' : ''}${escH(x.corto || x.nombre)}</button>`).join('')}</div>` : ''}
+    <label class="pd-otro"><span>Otro lugar</span><select id="pd-sel"><option value="">Elige…</option>${ZONAS.map(z => `<optgroup label="${z.nombre}">${LUGARES.filter(x => x.zona === z.id).map(x => `<option value="${x.id}">${x.nombre}</option>`).join('')}</optgroup>`).join('')}</select></label>
+    <div class="pd-pie"><button type="button" class="enlace-nudo" data-h="cerrar">Solo estoy mirando</button><button type="button" class="enlace-nudo tenue" data-pd-no="1">No preguntar al abrir</button></div>`);
+  const sel = $('#pd-sel'); if (sel) sel.addEventListener('change', () => { if (sel.value) irDestino(sel.value); });
+}
+function irDestino(id) {
+  cerrarHoja();
+  if (id !== S.lugar) elegirLugar(id, false);
+  if (location.hash !== '#hoy') location.hash = '#hoy'; else window.scrollTo(0, 0);
+}
+function revisarPreguntaDestino() {
+  if (!INTRO_AL_ABRIR || !store.get('preguntarDestino', true)) return;
+  if (!(store.get('pescador', '') || '').trim() || S.enlace || S.instalar || /^#[csp]=/.test(location.hash)) return;
+  if (store.get('novedades', '') !== NOVEDADES.v) return;
+  const dia = claveDia(new Date()); if (store.get('pdDia', '') === dia) return; store.set('pdDia', dia);
+  const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  setTimeout(() => { if ($('#hoja').hidden) preguntaDestino(); }, quieto ? 700 : 1950);
 }
 const CONTACTO_VISIBLE = true; // reactivado el 9-12-2026 (v19)
 // Correo de contacto con versión y equipo, para entender el problema
@@ -3929,6 +3968,7 @@ function llenarSelector() {
   sel.value = lugarActual().id;
 }
 function elegirLugar(id, irHoy) {
+  store.set('recientes', [id, ...store.get('recientes', []).filter(x => x !== id)].slice(0, 5));
   S.lugar = id; store.set('lugar', id); $('#lugar').value = id; astroCache.clear();
   S.zonaMapa = lugarActual().zona; store.set('zonaMapa', S.zonaMapa);
   if (irHoy) location.hash = '#hoy';
@@ -4118,13 +4158,17 @@ function init() {
     const pl = e.target.closest('[data-plan="abrir"]'); if (pl) abrirPlan();
     const cp = e.target.closest('[data-comp-punto]'); if (cp) { compartirPunto(cp.dataset.compPunto); return; }
     if (e.target.closest('[data-novedades]')) { abrirNovedades(); return; }
+    const pdm = e.target.closest('[data-pd-modo]'); if (pdm) { S.modo = pdm.dataset.pdModo; store.set('modo', S.modo); document.querySelectorAll('[data-pd-modo]').forEach(b => b.setAttribute('aria-pressed', b === pdm)); render(); return; }
+    const pdl = e.target.closest('[data-pd-lugar]'); if (pdl) { irDestino(pdl.dataset.pdLugar); return; }
+    if (e.target.closest('[data-pd-no]')) { store.set('preguntarDestino', false); cerrarHoja(); renderTemaFila(); return; }
+    const pds = e.target.closest('[data-pd-si]'); if (pds) { const v = !store.get('preguntarDestino', true); store.set('preguntarDestino', v); renderTemaFila(); return; }
     if (e.target.closest('[data-ig="compartir"]')) { const m = $('#ig-msg'); const t = '🎣 Sigue a Pique en Instagram: consejos, normativa y nudos para pescar en el mar'; if (navigator.share) navigator.share({ text: t, url: INSTAGRAM }).catch(() => {}); else navigator.clipboard.writeText(t + '\n' + INSTAGRAM).then(() => { if (m) m.textContent = 'Enlace copiado.'; }).catch(() => {}); return; }
     if (e.target.closest('[data-nino]')) { store.set('ninoVisto', Math.floor(Date.now() / (7 * dayMs))); const x = $('#nino-av'); if (x) x.remove(); return; }
     const rp = e.target.closest('[data-respaldo]'); if (rp) { store.set('respaldoVisto', Date.now()); const x = $('#resp-av'); if (x) x.remove(); if (rp.dataset.respaldo === 'guardar') exportarDiario(); }
     const lr = e.target.closest('[data-licrec]'); if (lr) { store.set('licRecVisto', Date.now()); const x = $('#lic-rec'); if (x) x.remove(); }
     const fr = e.target.closest('[data-fragata]'); if (fr) { store.set('fragataVisto', Math.floor(Date.now() / (7 * dayMs))); const x = $('#fragata-av'); if (x) x.remove(); }
     const ig = e.target.closest('[data-ir-guia]'); if (ig) { S.guia = ig.dataset.irGuia; if (!$('#hoja').hidden) cerrarHoja(); if (location.hash === '#especies') aplicarGuia(); else location.hash = '#especies'; } const g = e.target.closest('[data-d="limpieza"]'); if (g && !e.target.closest('#v-diario')) abrirLimpieza(); const rc = e.target.closest('[data-hoy="registrar"]'); if (rc) { location.hash = '#diario'; setTimeout(abrirFormulario, 50); } });
-  renderFirmaCab(); revisarNovedades();
+  renderFirmaCab(); renderTemaFila(); revisarNovedades(); revisarPreguntaDestino();
   { const P0 = plataforma(); contar(P0.standalone ? '/app-instalada' : '/navegador', P0.standalone ? 'Abrió Pique instalada' : 'Abrió Pique en el navegador');
     if (P0.standalone) contarUnaVez('instalada', 'instalada', 'Primera apertura de la app instalada'); }
   if (!(store.get('pescador', '') || '').trim() && !S.enlace && !/^#[csp]=/.test(location.hash)) {
