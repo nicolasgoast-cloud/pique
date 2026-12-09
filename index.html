@@ -2431,7 +2431,7 @@ const consejoAzar = c => { const l = CONSEJOS.filter(x => x.c === c); return l[M
 
 // Novedades de la versión: se muestran una vez a quien ya usaba Pique
 const NOVEDADES = { v: '20.1', items: [
-  ['Al abrir', 'Pique te recibe con las olas del logo y, la primera vez del día, te pregunta dónde vas a pescar: un toque y ves el pronóstico de ese lugar. Si no quieres la pregunta, se desactiva al final del Diario.'],
+  ['Al abrir', 'Pique te recibe con las olas del logo y te pregunta dónde vas a pescar: un toque y ves el pronóstico de ese lugar, o tocas Omitir y sigues en tu último lugar. Si no quieres la pregunta, se desactiva al final del Diario.'],
   ['Nueva pestaña "Voy a…"', 'Elige a dónde vas y ves los mejores días para ir, qué se pesca allá este mes (con lo que cambia por El Niño), lugares cerca, normas y qué cuidar en esa zona.'],
   ['Pronóstico más corto', 'Lo mismo, más ordenado: un aviso a la vez, la tabla hora a hora y los cupos se abren con "Ver", y todo lo de especies quedó en "Qué pescar hoy".'],
   ['El calendario del mes', 'Ahora está dentro de Pronóstico, en "Ver el mes completo".'],
@@ -2466,7 +2466,7 @@ function preguntaDestino(forzar) {
     <button type="button" class="btn prim grande" data-pd-lugar="${l.id}" style="width:100%">En ${escH(l.corto || l.nombre)}</button>
     ${chips.length ? `<div class="pd-chips">${chips.map(x => `<button type="button" class="btn" data-pd-lugar="${x.id}">${x.mio ? '★ ' : ''}${escH(x.corto || x.nombre)}</button>`).join('')}</div>` : ''}
     <label class="pd-otro"><span>Otro lugar</span><select id="pd-sel"><option value="">Elige…</option>${ZONAS.map(z => `<optgroup label="${z.nombre}">${LUGARES.filter(x => x.zona === z.id).map(x => `<option value="${x.id}">${x.nombre}</option>`).join('')}</optgroup>`).join('')}</select></label>
-    <div class="pd-pie"><button type="button" class="enlace-nudo" data-h="cerrar">Solo estoy mirando</button><button type="button" class="enlace-nudo tenue" data-pd-no="1">No preguntar al abrir</button></div>`);
+    <button type="button" class="btn grande" data-h="cerrar" style="width:100%;margin-top:16px">Omitir</button>`);
   const sel = $('#pd-sel'); if (sel) sel.addEventListener('change', () => { if (sel.value) irDestino(sel.value); });
 }
 function irDestino(id) {
@@ -2474,11 +2474,15 @@ function irDestino(id) {
   if (id !== S.lugar) elegirLugar(id, false);
   if (location.hash !== '#hoy') location.hash = '#hoy'; else window.scrollTo(0, 0);
 }
+let pdOculta = 0;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { pdOculta = Date.now(); return; }
+  if (pdOculta && Date.now() - pdOculta > 30 * 60e3 && store.get('preguntarDestino', true) && $('#hoja').hidden && (store.get('pescador', '') || '').trim()) preguntaDestino();
+});
 function revisarPreguntaDestino() {
   if (!INTRO_AL_ABRIR || !store.get('preguntarDestino', true)) return;
   if (!(store.get('pescador', '') || '').trim() || S.enlace || S.instalar || /^#[csp]=/.test(location.hash)) return;
   if (store.get('novedades', '') !== NOVEDADES.v) return;
-  const dia = claveDia(new Date()); if (store.get('pdDia', '') === dia) return; store.set('pdDia', dia);
   const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
   setTimeout(() => { if ($('#hoja').hidden) preguntaDestino(); }, quieto ? 700 : 1950);
 }
