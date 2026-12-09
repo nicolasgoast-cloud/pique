@@ -11,6 +11,17 @@
 <meta name="apple-mobile-web-app-title" content="Pique">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/pique-180.png">
+<link rel="apple-touch-startup-image" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="img/splash/splash-1320x2868.png">
+<link rel="apple-touch-startup-image" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="img/splash/splash-1206x2622.png">
+<link rel="apple-touch-startup-image" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="img/splash/splash-1290x2796.png">
+<link rel="apple-touch-startup-image" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="img/splash/splash-1179x2556.png">
+<link rel="apple-touch-startup-image" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="img/splash/splash-1284x2778.png">
+<link rel="apple-touch-startup-image" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="img/splash/splash-1170x2532.png">
+<link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="img/splash/splash-1125x2436.png">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="img/splash/splash-1242x2688.png">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="img/splash/splash-828x1792.png">
+<link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="img/splash/splash-750x1334.png">
+<script>try{if(sessionStorage.getItem('pique.intro')||/^#[csp]=/.test(location.hash))document.documentElement.classList.add('sin-intro');sessionStorage.setItem('pique.intro','1')}catch(e){}</script>
 <link rel="icon" type="image/png" sizes="48x48" href="icons/pique-48.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/pique-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -687,6 +698,19 @@ html[data-tema="claro"] .ig-seguir{color:#fff}
 .caja-lista .quitar.reco{color:var(--acento);font-weight:600}
 .arco{transition:stroke-dashoffset 1s cubic-bezier(.2,.7,.2,1)}
 @media (prefers-reduced-motion:reduce){.arco{transition:none}}
+
+/* Intro al abrir: el logo "pica" dos veces, como un pez en la línea */
+#intro{position:fixed;inset:0;z-index:9999;background:#121210;display:grid;place-items:center;animation:intro-sale .35s ease-in 1.25s forwards;pointer-events:none}
+.sin-intro #intro{display:none}
+#intro .il{position:relative;width:42vw;max-width:260px;aspect-ratio:1}
+#intro img{width:100%;height:100%;display:block;border-radius:50%;animation:intro-entra .45s cubic-bezier(.2,.9,.3,1.25) both,intro-pique .5s ease-in-out .55s both}
+#intro .onda{position:absolute;inset:0;border-radius:50%;border:2px solid #4FB6F0;opacity:0;animation:intro-onda .7s ease-out .6s}
+#intro .onda.o2{animation-delay:.82s;border-color:#EDE6D6}
+@keyframes intro-entra{from{opacity:0;transform:scale(.86)}to{opacity:1;transform:scale(1)}}
+@keyframes intro-pique{0%,100%{translate:0 0}18%{translate:0 9px}36%{translate:0 0}56%{translate:0 6px}74%{translate:0 0}}
+@keyframes intro-onda{from{opacity:.7;transform:scale(1)}to{opacity:0;transform:scale(1.55)}}
+@keyframes intro-sale{to{opacity:0;visibility:hidden}}
+@media (prefers-reduced-motion:reduce){#intro img,#intro .onda{animation:none}#intro{animation:intro-sale .3s ease-in .4s forwards}}
 </style>
 <!-- Contador anónimo (GoatCounter): sin cookies ni datos personales -->
 <script>window.goatcounter = { no_onload: true };</script>
@@ -694,6 +718,7 @@ html[data-tema="claro"] .ig-seguir{color:#fff}
 </head>
 <body>
 <div class="fondo-curvas" aria-hidden="true"></div><div class="fondo-curvas f2" aria-hidden="true"></div>
+<div id="intro" aria-hidden="true"><div class="il"><img src="img/intro-logo.webp" alt="" width="260" height="260"><span class="onda"></span><span class="onda o2"></span></div></div>
 <header class="cab">
   <div class="wrap">
     <div class="cab-fila">
@@ -3930,6 +3955,7 @@ function aplicarGuia() {
   ['especies', 'nudos', 'armados', 'mar', 'cuidar'].forEach(k => { $('#g-' + k).hidden = g !== k; });
   if (g === 'mar') renderMar(); if (g === 'nudos') renderNudos(); if (g === 'armados') renderArmados(); if (g === 'cuidar') renderCuidar();
 }
+setTimeout(() => { const it = document.getElementById('intro'); if (it) it.remove(); }, 1800);
 function init() {
   S.zonaMapa = store.get('zonaMapa', null) || lugarActual().zona;
   const sel = $('#lugar');
