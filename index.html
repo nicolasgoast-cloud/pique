@@ -242,6 +242,7 @@ button,select{font:inherit;color:inherit}
 .esp-lista img{flex:0 0 64px;width:64px;height:44px;object-fit:cover;border-radius:8px;background:#0A141C}
 .ficha h3{font-size:20px;font-weight:700;font-stretch:88%;margin:0}
 .ficha .cient{font-style:italic;font-size:12.5px;color:var(--tenue);margin:0 0 10px}
+.ficha .cient .tambien{display:block;font-style:normal;margin-top:2px}
 .ficha dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:5px 12px;font-size:14px}
 .ficha dt{color:var(--suave)}
 .ficha dd{margin:0}
@@ -873,7 +874,7 @@ const ESPECIES = [
     carnada: 'Plumas, jigs metálicos o jibia.', tecnica: 'Buscar cardúmenes y aves trabajando sobre el agua.', cuando: 'Verano, con agua más templada.' },
   { nombre: 'Sierra', cient: 'Thyrsites atun', modos: ['bote'], meses: [1,2,3,4,5], mar: 'any',
     carnada: 'Cucharas, rapalas o pescado en tira.', tecnica: 'Curricán a 3 a 5 nudos.', cuando: 'Temprano en la mañana.' },
-  { nombre: 'Bonito', cient: 'Sarda chiliensis', modos: ['orilla', 'roca', 'bote'], meses: [11,12,1,2,3,4], mar: 'any', zonas: ['norte', 'nortechico', 'centro'],
+  { nombre: 'Bonito', cient: 'Sarda chiliensis', tambien: 'mono o monito', modos: ['orilla', 'roca', 'bote'], meses: [11,12,1,2,3,4], mar: 'any', zonas: ['norte', 'nortechico', 'centro'],
     carnada: 'Señuelos metálicos, jigs, plumas o pez vivo.', tecnica: 'Lanzado rápido con señuelo metálico desde playa o roca cuando el cardumen está cerca; curricán desde bote.', cuando: 'Verano, con agua templada y cardúmenes de sardina o anchoveta cerca de la orilla.' },
   { nombre: 'Pez aguja', cient: 'Tylosurus sp. (agujón)', modos: ['orilla', 'roca', 'bote'], meses: [12,1,2,3], mar: 'calma', zonas: ['norte', 'nortechico', 'centro'], visitante: true,
     carnada: 'Jigs y cucharas chicas de recogida rápida, plumas o pejerrey vivo. En Pichidangui picó con jig azul de 50 g.', tecnica: 'Lanzado con recogida rápida cerca de la superficie, donde caza peces chicos. Tiene el pico duro y lleno de dientes: clava firme, usa leader grueso y tómalo por el cuerpo, lejos de la boca.', cuando: 'Solo cuando el mar está más cálido de lo normal, como con El Niño. Agua clara y días de sol.' },
@@ -1624,7 +1625,7 @@ function renderEspecies() {
   const zona = lugarActual().zona || masCercano(lugarActual()).l.zona, nomZona = (ZONAS.find(z => z.id === zona) || {}).nombre || '';
   const mesAct = new Date().getMonth() + 1, lista = ESPECIES.filter(e => e.modos.includes(S.modo) && (!e.zonas || e.zonas.includes(zona)));
   $('#esp-intro').textContent = `${lista.length} especies que se pescan desde ${MODOS[S.modo].nombre} en la zona ${nomZona} (${lugarActual().nombre}). Cambia la modalidad o el lugar arriba para ver otras.`;
-  $('#fichas').innerHTML = lista.map(e => { const f = FOTOS[e.nombre]; return `<article class="ficha">${f ? `<figure><img src="${f.src}" alt="${e.nombre} (${e.cient})" loading="lazy" decoding="async"><figcaption>Foto: ${f.autor}, ${f.lic}, ${f.url ? `<a href="${f.url}" target="_blank" rel="noopener">${f.fuente}</a>` : f.fuente}</figcaption></figure>` : `<div class="foto-pend"><span><b>Foto pendiente</b>¿Sacaste un ${e.nombre.toLowerCase()}? Regístralo en tu diario y comparte la foto con el grupo.</span></div>`}<h3>${e.nombre}</h3><p class="cient">${e.cient}</p>
+  $('#fichas').innerHTML = lista.map(e => { const f = FOTOS[e.nombre]; return `<article class="ficha">${f ? `<figure><img src="${f.src}" alt="${e.nombre} (${e.cient})" loading="lazy" decoding="async"><figcaption>Foto: ${f.autor}, ${f.lic}, ${f.url ? `<a href="${f.url}" target="_blank" rel="noopener">${f.fuente}</a>` : f.fuente}</figcaption></figure>` : `<div class="foto-pend"><span><b>Foto pendiente</b>¿Sacaste un ${e.nombre.toLowerCase()}? Regístralo en tu diario y comparte la foto con el grupo.</span></div>`}<h3>${e.nombre}</h3><p class="cient">${e.cient}${e.tambien ? `<span class="tambien">También le dicen ${e.tambien}</span>` : ''}</p>
     ${e.visitante ? '<p class="visitante">Visitante de aguas cálidas: llega con El Niño y no es habitual en la zona. Si lo sacas, regístralo en el diario y súbelo a iNaturalist para que quede documentado.</p>' : ''}
     <dl><dt>Cuándo</dt><dd>${e.cuando}</dd><dt>Carnada</dt><dd>${e.carnada}</dd><dt>Cómo</dt><dd>${e.tecnica}</dd><dt>Norma</dt><dd>${textoNorma(e.nombre)}</dd>${NUDO_ESP[e.nombre] ? `<dt>Nudo</dt><dd>${NUDO_ESP[e.nombre].map(linkNudo).join(', ')}</dd>` : ''}</dl>
     ${enVeda(NORMAS[e.nombre], new Date(), zona) ? `<div class="norma rojo" style="margin-top:10px">${ICONO_ALERTA}<span>En veda hoy. Si la pescas, devuélvela al agua.</span></div>` : ''}
@@ -2004,7 +2005,7 @@ function pito() {
 }
 
 /* ---------- Diario del pescador ---------- */
-const VERSION = '18.9, diciembre 2026';
+const VERSION = '18.10, diciembre 2026';
 const DB = { p: null };
 function abrirDB() {
   if (DB.p) return DB.p;
