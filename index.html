@@ -69,6 +69,7 @@ button,select{font:inherit;color:inherit}
 .lugar select{appearance:none;-webkit-appearance:none;background:var(--panel-2);border:1px solid var(--linea);border-radius:10px;
   padding:7px 30px 7px 30px;font-weight:600;font-size:14px;max-width:62vw;cursor:pointer;color:var(--texto)}
 .cab-fila{padding-top:10px}
+.punto-n{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:800 10px/1 Archivo,system-ui,sans-serif;border:2px solid rgba(12,24,34,.85);box-shadow:0 1px 4px rgba(0,0,0,.4)}
 .lugar-q{position:absolute;left:2px;top:-15px;font-size:11px;font-weight:700;color:var(--suave);white-space:nowrap;pointer-events:none}
 .lugar .pin{position:absolute;left:9px;top:50%;transform:translateY(-50%);width:14px;height:14px;color:var(--acento);pointer-events:none}
 .lugar::after{content:"";position:absolute;right:12px;top:50%;width:6px;height:6px;border-right:1.6px solid var(--suave);border-bottom:1.6px solid var(--suave);transform:translateY(-70%) rotate(45deg);pointer-events:none}
@@ -1519,9 +1520,10 @@ async function renderMapa() {
     ctrl.addEventListener('click', e => { const b = e.target.closest('[data-fondo]'); if (b) ponerFondo(b.dataset.fondo); });
     marcarBotonesFondo();
   }
-  if (S.zonaAjustada !== zona) {
-    S.zonaAjustada = zona;
-    const pts = res.map(({ l }) => [l.lat, l.lng]);
+  if (S.zonaAjustada !== zona + '|' + S.lugar) {
+    S.zonaAjustada = zona + '|' + S.lugar;
+    const yo = lugarActual(), cerca = yo.zona === zona ? res.filter(({ l }) => distKm(yo, l) < 35) : [];
+    const pts = (cerca.length >= 2 ? cerca : res).map(({ l }) => [l.lat, l.lng]);
     if (pts.length === 1) mapa.setView(pts[0], 11);
     else mapa.fitBounds(pts, { paddingTopLeft: [170, 30], paddingBottomRight: [30, 30], maxZoom: 11 });
   }
@@ -1530,7 +1532,8 @@ async function renderMapa() {
   capa = L.layerGroup().addTo(mapa);
   for (const { l, d } of res) {
     const c = color(ESC_PTS, d.pts);
-    L.marker([l.lat, l.lng], { icon: L.divIcon({ className: '', iconSize: [10, 10], iconAnchor: [5, 5], html: `<div class="punto" style="background:${c}"></div>` }), interactive: false }).addTo(capa);
+    const mk = L.marker([l.lat, l.lng], { icon: L.divIcon({ className: '', iconSize: [22, 22], iconAnchor: [11, 11], html: `<div class="punto-n" style="background:${c};color:${oscuro(c) ? '#fff' : '#0B1620'}" title="${l.nombre}">${d.pts}</div>` }), keyboard: false }).addTo(capa);
+    mk.on('click', () => { S.etExtra = l.id; dibujarEtiquetas(); });
   }
   S.resMapa = res;
   dibujarEtiquetas();
@@ -1660,6 +1663,7 @@ function quitarPunto(id) {
 
 /* Etiquetas tiradas al mar, con línea hacia cada punto */
 function dibujarEtiquetas() {
+  if (!store.get('etLimpioV20', false)) { store.set('etPos', {}); store.set('etLimpioV20', true); }
   if (!mapa || !S.resMapa) return;
   const cont = mapa.getContainer();
   let capaEt = cont.querySelector('.capa-et');
@@ -1677,6 +1681,8 @@ function dibujarEtiquetas() {
   const items = S.resMapa.map(({ l, d }) => ({ l, d, p: mapa.latLngToContainerPoint([l.lat, l.lng]) }))
     .filter(o => o.p.y > -40 && o.p.y < Hc + 40 && o.p.x > -40 && o.p.x < W + 40)
     .sort((a, b) => a.p.y - b.p.y);
+  const mejores = new Set([...S.resMapa].filter(x => !x.d.estimado && !x.d.peligro && !x.l.mio).sort((a, b) => b.d.pts - a.d.pts).slice(0, 4).map(x => x.l.id));
+  for (let i = items.length - 1; i >= 0; i--) { const o = items[i]; if (!(o.l.id === S.lugar || o.l.mio || mejores.has(o.l.id) || o.l.id === S.etExtra)) items.splice(i, 1); }
   const ocultas = store.get('etOcultas', false), pos = store.get('etPos', {}), hayPos = Object.keys(pos).length > 0;
   const ctrl = `<div class="et-ctrl"><button type="button" data-et="ocultar">${ocultas ? 'Mostrar etiquetas' : 'Ocultar etiquetas'}</button>${!ocultas && hayPos ? '<button type="button" data-et="ordenar">Ordenar</button>' : ''}</div>`;
   if (!items.length || ocultas) { capaEt.innerHTML = items.length ? ctrl : ''; return; }
@@ -1944,7 +1950,7 @@ function renderBrujula() {
   let marcas = ''; for (let g = 0; g < 360; g += 30) { const a = (g - 90) * Math.PI / 180, r0 = g % 90 ? 28 : 27; marcas += `<line x1="${33 + r0 * Math.cos(a)}" y1="${33 + r0 * Math.sin(a)}" x2="${33 + 31 * Math.cos(a)}" y2="${33 + 31 * Math.sin(a)}" stroke="#8DA3B3" stroke-width="1"/>`; }
   const flechaViento = w ? `<g transform="rotate(${(w.dir + 180) % 360} 33 33)"><path d="M33 47V22" stroke="#4FB6F0" stroke-width="2.4" stroke-linecap="round"/><path d="M28.5 26L33 19.5 37.5 26" fill="none" stroke="#4FB6F0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></g>` : '';
   const g = B.estado === 'activa' ? B.rumbo : 0;
-  const pie = B.estado === 'activa' ? `${Math.round(B.rumbo)}° ${RUMBOS[Math.round(B.rumbo / 45) % 8]}` : B.estado === 'sin' ? 'sin brújula' : 'Toca: brújula';
+  const pie = B.estado === 'activa' ? `${Math.round(B.rumbo)}° ${RUMBOS[Math.round(B.rumbo / 45) % 8]}` : B.estado === 'sin' ? 'sin brújula' : (store.get('brujulaUsada', false) ? '' : 'Toca: brújula');
   el.innerHTML = `<svg viewBox="0 0 66 66" aria-hidden="true"><circle cx="33" cy="33" r="31" fill="rgba(19,35,47,.92)" stroke="#243B4B"/>
     <g id="rosa-g" style="transform:rotate(${-g}deg);transform-origin:33px 33px">${marcas}${letras}<path d="M33 9l3 9h-6z" fill="#FF6B57"/>${flechaViento}</g>
     <path d="M33 1.5l3.5 5h-7z" fill="#E7EFF4"/></svg><span id="rosa-pie">${pie}</span>`;
@@ -4205,7 +4211,7 @@ function init() {
   document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (!$('#estrobo').hidden) pararLuz(); else if (!$('#sos').hidden) cerrarSOS(); } });
   $('#estrobo').addEventListener('click', pararLuz);
   // Brújula
-  $('#brujula').addEventListener('click', activarBrujula);
+  $('#brujula').addEventListener('click', () => { store.set('brujulaUsada', true); activarBrujula(); });
   // Sendero
   $('#map-acc').addEventListener('click', e => { const b = e.target.closest('[data-sen]'); if (!b) return; const k = b.dataset.sen; if (k === 'grabar') grabarSendero(); if (k === 'parar') pararSendero(false); if (k === 'descartar') { G.guardar = false; if (G.linea) { G.linea.remove(); G.linea = null; } G.pts = []; G.dist = 0; renderMapAcc(); } });
   $('#map-acc').addEventListener('submit', e => { e.preventDefault(); guardarSendero($('#nom-sendero').value.trim()); });
