@@ -699,18 +699,16 @@ html[data-tema="claro"] .ig-seguir{color:#fff}
 .arco{transition:stroke-dashoffset 1s cubic-bezier(.2,.7,.2,1)}
 @media (prefers-reduced-motion:reduce){.arco{transition:none}}
 
-/* Intro al abrir: el logo "pica" dos veces, como un pez en la línea */
-#intro{position:fixed;inset:0;z-index:9999;background:#121210;display:grid;place-items:center;animation:intro-sale .35s ease-in 1.25s forwards;pointer-events:none}
+/* Intro al abrir: las curvas se mueven como olas y desde el centro aparece el anzuelo con el sol y la luna */
+#intro{position:fixed;inset:0;z-index:9999;background:#121210;display:grid;place-items:center;animation:intro-sale .35s ease-in 1.6s forwards;pointer-events:none}
 .sin-intro #intro{display:none}
-#intro .il{position:relative;width:42vw;max-width:260px;aspect-ratio:1}
-#intro img{width:100%;height:100%;display:block;border-radius:50%;animation:intro-entra .45s cubic-bezier(.2,.9,.3,1.25) both,intro-pique .5s ease-in-out .55s both}
-#intro .onda{position:absolute;inset:0;border-radius:50%;border:2px solid #4FB6F0;opacity:0;animation:intro-onda .7s ease-out .6s}
-#intro .onda.o2{animation-delay:.82s;border-color:#EDE6D6}
-@keyframes intro-entra{from{opacity:0;transform:scale(.86)}to{opacity:1;transform:scale(1)}}
-@keyframes intro-pique{0%,100%{translate:0 0}18%{translate:0 9px}36%{translate:0 0}56%{translate:0 6px}74%{translate:0 0}}
-@keyframes intro-onda{from{opacity:.7;transform:scale(1)}to{opacity:0;transform:scale(1.55)}}
+#intro .il{position:relative;width:min(68vw,320px);aspect-ratio:1;border-radius:22%;overflow:hidden;animation:intro-entra .35s ease-out both}
+#intro canvas{position:absolute;inset:0;width:100%;height:100%}
+#intro .marca{position:absolute;inset:0;width:100%;height:100%;transform-origin:50% 50%;animation:intro-crece .65s cubic-bezier(.2,.9,.25,1.2) .5s both}
+@keyframes intro-entra{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
+@keyframes intro-crece{from{opacity:0;transform:scale(.12)}60%{opacity:1}to{opacity:1;transform:scale(1)}}
 @keyframes intro-sale{to{opacity:0;visibility:hidden}}
-@media (prefers-reduced-motion:reduce){#intro img,#intro .onda{animation:none}#intro{animation:intro-sale .3s ease-in .4s forwards}}
+@media (prefers-reduced-motion:reduce){#intro .il,#intro .marca{animation:none}#intro{animation:intro-sale .3s ease-in .5s forwards}}
 </style>
 <!-- Contador anónimo (GoatCounter): sin cookies ni datos personales -->
 <script>window.goatcounter = { no_onload: true };</script>
@@ -718,7 +716,10 @@ html[data-tema="claro"] .ig-seguir{color:#fff}
 </head>
 <body>
 <div class="fondo-curvas" aria-hidden="true"></div><div class="fondo-curvas f2" aria-hidden="true"></div>
-<div id="intro" aria-hidden="true"><div class="il"><img src="img/intro-logo.webp" alt="" width="260" height="260"><span class="onda"></span><span class="onda o2"></span></div></div>
+<div id="intro" aria-hidden="true"><div class="il"><canvas id="intro-cv" width="720" height="720"></canvas><svg class="marca" viewBox="0 0 120 120"><circle cx="106.00" cy="53.80" r="1.67" fill="#121210"/><circle cx="106.00" cy="53.80" r="0.97" fill="#F4EFE4"/><circle cx="104.67" cy="40.00" r="1.54" fill="#121210"/><circle cx="104.67" cy="40.00" r="0.84" fill="#F4EFE4"/><circle cx="99.93" cy="45.98" r="1.59" fill="#121210"/><circle cx="99.93" cy="45.98" r="0.89" fill="#F4EFE4"/><circle cx="109.31" cy="43.68" r="1.35" fill="#121210"/><circle cx="109.31" cy="43.68" r="0.65" fill="#F4EFE4"/><circle cx="107.50" cy="47.59" r="1.22" fill="#121210"/><circle cx="107.50" cy="47.59" r="0.52" fill="#F4EFE4"/><circle cx="42" cy="30" r="17" fill="#121210"/><path d="M42 16 A14 14 0 0 0 42 44 A17.82 17.82 0 0 0 42 16 Z" fill="#E08A2C"/><path d="M42 16 A14 14 0 0 1 42 44 A17.82 17.82 0 0 0 42 16 Z" fill="#3A93E6"/><circle cx="52.18" cy="26.18" r="1.40" fill="#1F5FB8"/><circle cx="52.82" cy="33.82" r="1.02" fill="#1F5FB8"/><path d="M82 14 V76 A22 22 0 0 1 38 76 V58 L47 67" fill="none" stroke="#121210" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/><path d="M82 14 V76 A22 22 0 0 1 38 76 V58 L47 67" fill="none" stroke="#EDE6D6" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+<script>(function(){try{if(document.documentElement.classList.contains('sin-intro'))return;var cv=document.getElementById('intro-cv'),g=cv.getContext('2d'),im=new Image(),quieto=matchMedia('(prefers-reduced-motion: reduce)').matches,t0=0;
+im.onload=function(){if(quieto){g.drawImage(im,0,0,720,720);return}function f(t){if(!t0)t0=t;var s=(t-t0)/1000,A=14*Math.max(0,1-s/1.5);g.fillStyle='#121210';g.fillRect(0,0,720,720);
+for(var y=0;y<720;y+=4){var dx=A*Math.sin(y/52-s*5.2)+A*.45*Math.sin(y/23+s*3.1);g.drawImage(im,0,y,720,4,dx-16,y,752,4)}if(s<1.6)requestAnimationFrame(f)}requestAnimationFrame(f)};im.src='img/intro-curvas.webp'}catch(e){}})();</script>
 <header class="cab">
   <div class="wrap">
     <div class="cab-fila">
@@ -3955,7 +3956,7 @@ function aplicarGuia() {
   ['especies', 'nudos', 'armados', 'mar', 'cuidar'].forEach(k => { $('#g-' + k).hidden = g !== k; });
   if (g === 'mar') renderMar(); if (g === 'nudos') renderNudos(); if (g === 'armados') renderArmados(); if (g === 'cuidar') renderCuidar();
 }
-setTimeout(() => { const it = document.getElementById('intro'); if (it) it.remove(); }, 1800);
+setTimeout(() => { const it = document.getElementById('intro'); if (it) it.remove(); }, 2200);
 function init() {
   S.zonaMapa = store.get('zonaMapa', null) || lugarActual().zona;
   const sel = $('#lugar');
