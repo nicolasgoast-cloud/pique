@@ -520,6 +520,7 @@ html[data-tema="claro"] .leaflet-control-attribution{background:rgba(255,255,255
 .tema-btn svg{width:18px;height:18px}
 .recuperar{margin:0 0 14px}.recuperar .enlace-nudo{font-weight:700}
 .con-foto .pd .seg{background:rgba(10,15,20,.6)}.con-foto .pd .pd-chips .btn,.con-foto .pd .btn:not(.prim){background:rgba(10,15,20,.62);color:#F3EEE3;border-color:rgba(243,238,227,.28)}.con-foto .pd-otro span{color:#E3DDD0}.con-foto .pd-otro select{background:rgba(10,15,20,.7);color:#F3EEE3}
+.pt-esp{margin:8px 0 0;font-size:14px;line-height:1.35;color:var(--suave)}.pt-esp b{color:var(--texto)}
 .pd-chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}.pd-chips .btn{border-radius:999px}
 .pd-otro{display:block;margin:14px 0 0}.pd-otro span{display:block;font-size:13px;color:var(--suave);margin-bottom:6px}.pd-otro select{width:100%;font:inherit;font-size:16px;padding:11px;border-radius:12px;background:var(--panel-2);color:var(--texto);border:1px solid var(--linea)}
 .pd-pie{display:flex;justify-content:space-between;gap:12px;margin-top:16px;flex-wrap:wrap}
@@ -1639,6 +1640,7 @@ function renderPunto() {
         ${mar ? `<span>${mar}</span>` : ''}
       </div>
     </div>
+    ${(() => { const z = cerca.l.zona, f = deClave(S.sel), m = f.getMonth() + 1; const es = ESPECIES.filter(e => e.modos.includes(S.modo) && e.meses.includes(m) && (!e.zonas || e.zonas.includes(z)) && !enVeda(NORMAS[e.nombre], f, z)).map(e => e.nombre); return `<p class="pt-esp"><b>Especies aquí en ${MESES_LARGO[m - 1]}, desde ${MODOS[S.modo].nombre}:</b> ${es.length ? es.join(', ') : 'no tenemos especies registradas para esta zona y modalidad'}.</p>`; })()}
     ${puntoVista.guardando ? `<form class="pt-guardar" data-pt="form">
       <label class="sr" for="pt-nombre">Nombre del punto</label>
       <input id="pt-nombre" type="text" maxlength="40" placeholder="Ej. Playa Negra Concón" autocomplete="off">
