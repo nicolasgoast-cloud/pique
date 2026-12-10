@@ -2616,7 +2616,7 @@ const consejoAzar = c => { const l = CONSEJOS.filter(x => x.c === c); return l[M
 
 // Novedades de la versión: se muestran una vez a quien ya usaba Pique
 const NOVEDADES = { v: '21.4', items: [
-  ['Álbum de señuelos', 'Ahora en Mi caja tienes un álbum con 10 tipos de señuelo: se completa a medida que agregas los tuyos y cada uno te dice para qué sirve y qué especies de tu zona lo atacan.'],
+  ['Álbum de señuelos', 'Ahora en Mi caja tienes un álbum con 15 tipos de señuelo: se completa a medida que agregas los tuyos y cada uno te dice para qué sirve y qué especies de tu zona lo atacan.'],
   ['Guía de especies completa', 'Ahora puedes ver 56 especies de Chile, según tu zona y si pescas desde orilla, roca o bote: las más buscadas, las que también pueden salir y las que conviene devolver.'],
   ['Especies según tu zona', 'Ahora la Guía y "Qué pescar hoy" muestran solo las especies que viven en la zona que eliges, de Arica a Magallanes. Y llegó la cabinza.'],
   ['Tu índice', 'Ahora Pique aprende de tus capturas y te dice cómo viene hoy tu horario favorito, arriba en Pronóstico.']] };
@@ -4095,9 +4095,11 @@ function renderAvisoNormaForm() {
 const SIL = (d, extra = '') => `<svg viewBox="0 0 100 40" aria-hidden="true"><path d="${d}" fill="currentColor"/>${extra}</svg>`;
 const ANZ = (x, y) => `<path d="M${x} ${y}v5a3 3 0 0 0 6 0M${x + 3} ${y + 5}v3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>`;
 const ALBUM = [
+  { id: 'slow', sub: 'Jig plano que cae planeando', n: 'Slow jig', re: /slow/, svg: SIL('M8 20c8-9 34-12 58-8 14 2 24 5 26 8-6 3-16 5-30 6-26 2-48 0-54-6z', ANZ(8, 21)),
+    que: 'Jig plano y liviano que cae planeando, como un pez herido.', rec: 'Desde bote, sobre el fondo: levanta la caña suave y déjalo caer. La mayoría pica en la caída.' },
   { id: 'jig', sub: 'Metal para lanzar lejos', n: 'Jig metálico', re: /jig(?!.*(bucktail|pelo))|metal/, svg: SIL('M8 20c6-6 30-9 62-6 10 1 18 3 22 6-4 3-12 5-22 6-32 3-56 0-62-6z', ANZ(8, 21)),
     que: 'Pieza de metal pesada que se lanza muy lejos y baja rápido.', rec: 'Lanza y recoge rápido a tirones. Desde bote, suéltalo al fondo y súbelo a tirones (jigging).' },
-  { id: 'minnow', sub: 'Imita un pez chico', n: 'Minnow (rapala)', tambien: 'rapala', re: /minnow|rapala|crank/, svg: SIL('M14 20c4-8 26-11 52-8 10 1 18 4 22 8-4 4-12 7-22 8-26 3-48 0-52-8zM14 18l-10 6 2 2 9-4z', ANZ(38, 27) + ANZ(68, 26)),
+  { id: 'minnow', sub: 'Imita un pez chico', n: 'Minnow (rapala)', tambien: 'rapala', re: /minnow|rapala/, svg: SIL('M14 20c4-8 26-11 52-8 10 1 18 4 22 8-4 4-12 7-22 8-26 3-48 0-52-8zM14 18l-10 6 2 2 9-4z', ANZ(38, 27) + ANZ(68, 26)),
     que: 'Imita un pez chico. La paleta de la boca lo hace nadar a una profundidad fija.', rec: 'Recogida constante a media agua, con pausas cortas.' },
   { id: 'jerk', sub: 'Nada a tirones', n: 'Jerkbait', re: /jerk/, svg: SIL('M10 20c4-5 30-7 60-5 12 1 20 2 24 5-4 3-12 4-24 5-30 2-56 0-60-5zM10 19l-6 3 1 1 6-2z', ANZ(36, 23) + ANZ(70, 23)),
     que: 'Minnow largo y delgado que se mueve a tirones, como un pez herido.', rec: 'Tirones cortos con la puntera y pausas. Muchas veces pica en la pausa.' },
@@ -4113,8 +4115,16 @@ const ALBUM = [
     que: 'Cabeza plomada con pelo o fibra que ondula en el agua.', rec: 'Saltos cerca del fondo con pausas, o recogida lenta y continua.' },
   { id: 'potera', sub: 'Para jibia y calamar', n: 'Potera', re: /poter|calamar|jibia|squid|egi/, svg: SIL('M14 20c4-6 24-8 50-6 8 1 12 3 14 6-2 3-6 5-14 6-26 2-46 0-50-6zM6 18l8 1v2l-8 1z', '<path d="M80 20l10-8M80 20h12M80 20l10 8M84 20l8-4M84 20l8 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>'),
     que: 'Señuelo con coronas de agujas sin rebarba, hecho para jibia y calamar.', rec: 'Desde bote o muelle, al atardecer o de noche: súbela lento y déjala caer.' },
-  { id: 'pluma', sub: 'Se arrastra desde bote', n: 'Pluma de trolling', re: /pluma|pato|troll|curric/, svg: SIL('M8 20c0-6 6-8 14-8h8v16h-8c-8 0-14-2-14-8z', '<path d="M30 13c20-2 40 0 62-4M30 17c22 0 42 1 62-1M30 20h62M30 23c22 0 42-1 62 1M30 27c20 2 40 0 62 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/>'),
-    que: 'Cabeza con faldón de plumas o fibras, para arrastrar detrás de un bote en marcha.', rec: 'Curricán: arrástrala a velocidad constante detrás del bote.' }
+  { id: 'pluma', sub: 'Se arrastra desde bote', n: 'Pluma de trolling', re: /pluma(?!s)|pato|troll|curric/, svg: SIL('M8 20c0-6 6-8 14-8h8v16h-8c-8 0-14-2-14-8z', '<path d="M30 13c20-2 40 0 62-4M30 17c22 0 42 1 62-1M30 20h62M30 23c22 0 42-1 62 1M30 27c20 2 40 0 62 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/>'),
+    que: 'Cabeza con faldón de plumas o fibras, para arrastrar detrás de un bote en marcha.', rec: 'Curricán: arrástrala a velocidad constante detrás del bote.' },
+  { id: 'crank', sub: 'Paleta grande, nada hondo', n: 'Crankbait', re: /crank/, svg: SIL('M20 20c2-9 20-12 40-11 16 1 26 6 28 11-2 5-12 10-28 11-20 1-38-2-40-11zM20 18l-14 8 2 3 13-7z', ANZ(40, 30) + ANZ(64, 29)),
+    que: 'Señuelo gordito con una paleta grande que lo hace bajar y vibrar fuerte.', rec: 'Recogida constante: mientras más rápido recoges, más hondo nada.' },
+  { id: 'vib', sub: 'Vibra sin paleta', n: 'Vibración (VIB)', re: /\bvib|lipless|sin paleta/, svg: SIL('M12 22c6-10 24-14 44-12 14 2 26 7 30 12-6 4-18 7-32 7-22 0-38-2-42-7z', '<circle cx="34" cy="10" r="2.2" fill="none" stroke="currentColor" stroke-width="1.6"/>' + ANZ(36, 28) + ANZ(62, 28)),
+    que: 'Señuelo sin paleta, de cuerpo plano, que vibra al recogerlo y se hunde rápido.', rec: 'Déjalo caer al fondo y recoge con tirones de puntera o en forma constante.' },
+  { id: 'sabiki', sub: 'Varios anzuelos chicos con plumillas', n: 'Tren de plumillas (sabiki)', tambien: 'sabiki o plumillas', re: /sabiki|plumilla|tren de|^plumas/, svg: SIL('M86 24h8v9h-8z', '<path d="M4 14h86v10M18 14v8M38 14v8M58 14v8M76 14v8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M14 22l4 7 4-7M34 22l4 7 4-7M54 22l4 7 4-7M72 22l4 7 4-7" fill="currentColor"/>'),
+    que: 'Una línea con varios anzuelos chicos adornados con plumillas o brillos.', rec: 'Desde muelle o bote, sobre un cardumen: sube y baja la caña lento.' },
+  { id: 'mosca', sub: 'Pelo o fibra liviana, con equipo de fly', n: 'Mosca de mar', re: /mosca|streamer/, svg: SIL('M34 20c10-8 32-10 56-7-18 3-28 6-32 11-10 1-18-1-24-4z', '<path d="M30 14v12a7 7 0 0 0 14 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="30" cy="13" r="2" fill="none" stroke="currentColor" stroke-width="1.4"/>'),
+    que: 'Imitación liviana de pelo o fibra que se lanza con caña de fly.', rec: 'Lánzala con equipo de fly y recoge a tirones cortos tirando la línea con la mano.' }
 ];
 const tipoAlbum = it => it && (it.k === 'senuelo' || it.k === 'carnada') ? (ALBUM.find(a => a.re.test(minus(it.cual))) || null) : null;
 const itemsAlbum = a => miCaja().filter(it => tipoAlbum(it) === a);
