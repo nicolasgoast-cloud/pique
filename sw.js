@@ -1,6 +1,6 @@
 // Pique: guarda la app para usarla sin señal. El pronóstico se guarda aparte, en la propia app.
-const VERSION = 'pique-v64';
-const BASE = ['./', 'index.html', 'manifest.webmanifest', 'icons/pique-48.png', 'icons/pique-180.png', 'icons/pique-192.png', 'icons/pique-512.png', 'icons/pique-maskable-512.png', 'icons/qr-instalar.png', 'img/fondo-curvas.svg', 'img/intro-fondo.svg', 'img/intro-fondo.webp', 'img/fotos/cuando.jpg', 'img/fotos/seguro.jpg', 'img/fotos/cuida.jpg', 'img/fotos/nombre.jpg', 'img/fotos/preguntas.jpg', 'img/fotos/roca.jpg', 'img/fotos/salida.jpg'];
+const VERSION = 'pique-v65';
+const BASE = ['./', 'index.html', 'manifest.webmanifest', 'icons/pique-48.png', 'icons/pique-180.png', 'icons/pique-192.png', 'icons/pique-512.png', 'icons/pique-maskable-512.png', 'icons/qr-instalar.png', 'img/fondo-curvas.svg', 'img/intro-fondo.svg', 'img/intro-fondo.webp', 'img/fotos/cuando.jpg', 'img/fotos/seguro.jpg', 'img/fotos/pregunta.webp', 'img/fotos/cuida.jpg', 'img/fotos/nombre.jpg', 'img/fotos/preguntas.jpg', 'img/fotos/roca.jpg', 'img/fotos/salida.jpg'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(BASE)).then(() => self.skipWaiting()));
