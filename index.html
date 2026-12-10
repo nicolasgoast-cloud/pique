@@ -2442,13 +2442,11 @@ function accionConsejo(k) {
 const consejoAzar = c => { const l = CONSEJOS.filter(x => x.c === c); return l[Math.floor(Math.random() * l.length)].t; };
 
 // Novedades de la versión: se muestran una vez a quien ya usaba Pique
-const NOVEDADES = { v: '20.1', items: [
-  ['¿Dónde vas a pescar hoy?', 'Al abrir, elige tu lugar con un toque y ves su pronóstico, o toca Omitir y sigues en tu último lugar. Si no quieres la pregunta, se desactiva al final del Diario.'],
-  ['Mapa más limpio', 'Muestra los nombres de tu lugar, tus puntos y los mejores del día. Los demás aparecen con su puntaje: tócalos para ver su nombre.'],
-  ['Nueva pestaña "Voy a…"', 'Elige a dónde vas y ves los mejores días para ir, qué se pesca allá este mes (con lo que cambia por El Niño), lugares cerca, normas y qué cuidar en esa zona.'],
-  ['Pronóstico más corto', 'Lo mismo, más ordenado: un aviso a la vez, la tabla hora a hora y los cupos se abren con "Ver", y todo lo de especies quedó en "Qué pescar hoy".'],
-  ['El calendario del mes', 'Ahora está dentro de Pronóstico, en "Ver el mes completo".'],
-  ['Modo claro u oscuro', 'Se cambia al final del Diario.']] };
+const NOVEDADES = { v: '20.2', items: [
+  ['Elige dónde pescas al abrir', 'Ahora, apenas abres Pique, eliges tu lugar con un toque y ves su pronóstico.'],
+  ['Pestaña "Voy a…"', 'Ahora puedes ver, antes de viajar, qué se pesca en tu destino, qué días conviene ir y qué cuidar en esa zona.'],
+  ['Mapa más claro', 'Ahora ves de una mirada los mejores lugares del día. Toca cualquier punto para ver su nombre y puntaje.'],
+  ['El calendario del mes', 'Ahora está dentro de Pronóstico, en "Ver el mes completo".']] };
 function abrirNovedades() {
   store.set('novedades', NOVEDADES.v);
   abrirHoja(`<div class="sos-cab"><h2 id="hoja-tit" style="color:var(--texto)">Novedades de Pique</h2><button type="button" class="sos-cerrar" data-h="cerrar">Cerrar</button></div>
@@ -2460,7 +2458,12 @@ function revisarNovedades() {
   const yaUsa = (store.get('pescador', '') || '').trim();
   if (!yaUsa) { store.set('novedades', NOVEDADES.v); return; }
   if (store.get('novedades', '') === NOVEDADES.v || S.enlace || S.instalar || /^#[csp]=/.test(location.hash)) return;
-  setTimeout(() => { if ($('#hoja').hidden) abrirNovedades(); }, 1200);
+  if (S.pdPendiente) return; // se muestran al cerrar la pregunta
+  setTimeout(() => { if ($('#hoja').hidden) abrirNovedades(); }, INTRO_AL_ABRIR ? 2400 : 1200);
+}
+function novedadesTrasPregunta() {
+  if (store.get('novedades', '') === NOVEDADES.v || !(store.get('pescador', '') || '').trim()) return;
+  setTimeout(() => { if ($('#hoja').hidden) abrirNovedades(); }, 600);
 }
 /* Al abrir: ¿dónde vas a pescar hoy? */
 const INTRO_AL_ABRIR = !document.documentElement.classList.contains('sin-intro');
@@ -2470,6 +2473,7 @@ function renderTemaFila() {
   f.innerHTML = `<span>Al abrir, preguntar dónde vas a pescar</span><button type="button" class="btn" data-pd-si="1" aria-pressed="${si}">${si ? 'Sí' : 'No'}</button>`;
 }
 function preguntaDestino(forzar) {
+  S.pdAbierta = true;
   const l = lugarActual(), todos = todosLugares();
   const rec = store.get('recientes', []).filter(id => id !== l.id).map(id => todos.find(x => x.id === id)).filter(Boolean).slice(0, 4);
   const mios = misPuntos().filter(x => x.id !== l.id && !rec.includes(x)).slice(0, 3);
@@ -2495,9 +2499,9 @@ document.addEventListener('visibilitychange', () => {
 function revisarPreguntaDestino() {
   if (!INTRO_AL_ABRIR || !store.get('preguntarDestino', true)) return;
   if (!(store.get('pescador', '') || '').trim() || S.enlace || S.instalar || /^#[csp]=/.test(location.hash)) return;
-  if (store.get('novedades', '') !== NOVEDADES.v) return;
   const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  setTimeout(() => { if ($('#hoja').hidden) preguntaDestino(); }, quieto ? 700 : 2250);
+  S.pdPendiente = true;
+  setTimeout(() => { if ($('#hoja').hidden) preguntaDestino(); else { S.pdPendiente = false; } }, quieto ? 700 : 2250);
 }
 const CONTACTO_VISIBLE = true; // reactivado el 9-12-2026 (v19)
 // Correo de contacto con versión y equipo, para entender el problema
@@ -3292,7 +3296,7 @@ async function accionInstalar(k, b) {
   if (k === 'compartir') { try { await navigator.share({ title: 'Pique', text: 'Pique: calendario de pesca con luna, mareas, viento y oleaje. Abre el enlace y sigue los pasos para instalarla en tu teléfono.', url: ENLACE }); } catch (e) {} }
 }
 function abrirHoja(html) { const h = $('#hoja'); h.classList.remove('con-foto'); h.innerHTML = `<div class="sos-in">${html}</div>`; h.hidden = false; document.body.style.overflow = 'hidden'; h.scrollTop = 0; }
-function cerrarHoja() { const h = $('#hoja'); h.hidden = true; h.innerHTML = ''; h.classList.remove('con-foto'); h.style.removeProperty('--foto'); document.body.style.overflow = ''; }
+function cerrarHoja() { if (S.pdAbierta) { S.pdAbierta = false; S.pdPendiente = false; novedadesTrasPregunta(); } const h = $('#hoja'); h.hidden = true; h.innerHTML = ''; h.classList.remove('con-foto'); h.style.removeProperty('--foto'); document.body.style.overflow = ''; }
 function abrirFormulario(ed = null) {
   F.edit = ed; F.fotos = ed && ed.fotos ? [...ed.fotos] : []; F.pos = null; F.gps = ed ? 'error' : 'buscando'; F.guardando = false; F.carnadaTipo = 'natural';
   const l = lugarActual(), mios = misPuntos();
@@ -4185,7 +4189,7 @@ function init() {
     const lr = e.target.closest('[data-licrec]'); if (lr) { store.set('licRecVisto', Date.now()); const x = $('#lic-rec'); if (x) x.remove(); }
     const fr = e.target.closest('[data-fragata]'); if (fr) { store.set('fragataVisto', Math.floor(Date.now() / (7 * dayMs))); const x = $('#fragata-av'); if (x) x.remove(); }
     const ig = e.target.closest('[data-ir-guia]'); if (ig) { S.guia = ig.dataset.irGuia; if (!$('#hoja').hidden) cerrarHoja(); if (location.hash === '#especies') aplicarGuia(); else location.hash = '#especies'; } const g = e.target.closest('[data-d="limpieza"]'); if (g && !e.target.closest('#v-diario')) abrirLimpieza(); const rc = e.target.closest('[data-hoy="registrar"]'); if (rc) { location.hash = '#diario'; setTimeout(abrirFormulario, 50); } });
-  renderFirmaCab(); renderTemaFila(); revisarNovedades(); revisarPreguntaDestino();
+  renderFirmaCab(); renderTemaFila(); revisarPreguntaDestino(); revisarNovedades();
   { const P0 = plataforma(); contar(P0.standalone ? '/app-instalada' : '/navegador', P0.standalone ? 'Abrió Pique instalada' : 'Abrió Pique en el navegador');
     if (P0.standalone) contarUnaVez('instalada', 'instalada', 'Primera apertura de la app instalada'); }
   if (!(store.get('pescador', '') || '').trim() && !S.enlace && !/^#[csp]=/.test(location.hash)) {
