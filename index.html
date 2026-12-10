@@ -949,27 +949,27 @@ const MODOS = {
   bote:   { nombre: 'bote',   viento: [8, 20],  ola: { plano: 0,  lo: 0,  hi: .7,  malo: 1.5 }, peligro: { ola: 1.8, viento: 28 } }
 };
 const ESPECIES = [
-  { nombre: 'Corvina', cient: 'Cilus gilberti', modos: ['orilla', 'roca'], meses: [12,1,2,3,4], mar: 'mov',
+  { nombre: 'Corvina', cient: 'Cilus gilberti', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'sur'], modos: ['orilla', 'roca'], meses: [12,1,2,3,4], mar: 'mov',
     carnada: 'Camarón, pulga de mar, jibia o gusano de mar.', tecnica: 'Lanzado desde la playa con plomada pirámide y bajo de dos anzuelos, buscando canaletas y la rompiente.', cuando: 'Agua algo turbia y mar con movimiento. Atardecer y noche.' },
-  { nombre: 'Lenguado', cient: 'Paralichthys adspersus', modos: ['orilla', 'bote'], meses: [10,11,12,1,2,3], mar: 'calma',
+  { nombre: 'Lenguado', cient: 'Paralichthys adspersus', zonas: ['norte', 'nortechico', 'centro', 'centrosur'], modos: ['orilla', 'bote'], meses: [10,11,12,1,2,3], mar: 'calma',
     carnada: 'Pejerrey vivo o camarón. Vinilos tipo shad.', tecnica: 'Recogida lenta pegada al fondo en playas de arena, bahías y desembocaduras.', cuando: 'Mar calmo y agua clara.' },
-  { nombre: 'Pejerrey de mar', cient: 'Odontesthes regia', modos: ['orilla', 'roca', 'bote'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'calma',
+  { nombre: 'Pejerrey de mar', cient: 'Odontesthes regia', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'sur', 'austral'], modos: ['orilla', 'roca', 'bote'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'calma',
     carnada: 'Tiritas de jibia, camarón o chape.', tecnica: 'Línea con boya y anzuelos chicos desde rocas, muelles y caletas.', cuando: 'Aguas tranquilas, mejor en la mañana.' },
-  { nombre: 'Róbalo', cient: 'Eleginops maclovinus', modos: ['orilla'], meses: [4,5,6,7,8,9,10], mar: 'any',
+  { nombre: 'Róbalo', cient: 'Eleginops maclovinus', zonas: ['centro', 'centrosur', 'sur', 'austral'], modos: ['orilla'], meses: [4,5,6,7,8,9,10], mar: 'any',
     carnada: 'Gusano, camarón o pulga de mar.', tecnica: 'Pesca de fondo en desembocaduras y esteros (Aconcagua, Maipo).', cuando: 'Con marea llenante.' },
-  { nombre: 'Rollizo', cient: 'Pinguipes chilensis', modos: ['roca', 'bote'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
+  { nombre: 'Rollizo', cient: 'Pinguipes chilensis', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'sur', 'austral'], modos: ['roca', 'bote'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
     carnada: 'Jaiba, choro, lapa o camarón.', tecnica: 'Fondo entre rocas con plomo corredizo y anzuelo firme.', cuando: 'Mar moderado, con algo de espuma en la roca.' },
-  { nombre: 'Vieja', cient: 'Graus nigra', modos: ['roca'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
+  { nombre: 'Vieja', cient: 'Graus nigra', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'sur'], modos: ['roca'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
     carnada: 'Jaiba, cangrejo o choro.', tecnica: 'Fondo pegado a la roca, en cuevas y grietas. Hay que sacarla rápido de la piedra.', cuando: 'Mar con movimiento suave.' },
-  { nombre: 'Cabrilla', cient: 'Paralabrax humeralis', modos: ['roca', 'bote'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
+  { nombre: 'Cabrilla', cient: 'Paralabrax humeralis', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'sur'], modos: ['roca', 'bote'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
     carnada: 'Jibia o camarón. Jigs y vinilos.', tecnica: 'Fondos rocosos. Desde bote, jig vertical sobre las piedras.', cuando: 'Cambios de marea.' },
-  { nombre: 'Jerguilla', cient: 'Aplodactylus punctatus', modos: ['roca'], meses: [10,11,12,1,2,3], mar: 'calma',
+  { nombre: 'Jerguilla', cient: 'Aplodactylus punctatus', zonas: ['norte', 'nortechico', 'centro', 'centrosur'], modos: ['roca'], meses: [10,11,12,1,2,3], mar: 'calma',
     carnada: 'Huiro, luga o choro picado.', tecnica: 'Boya cerca de los bosques de algas.', cuando: 'Mar tranquilo y agua clara.' },
-  { nombre: 'Blanquillo', cient: 'Prolatilus jugularis', modos: ['bote'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'calma',
+  { nombre: 'Blanquillo', cient: 'Prolatilus jugularis', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'sur'], modos: ['bote'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'calma',
     carnada: 'Jibia o camarón.', tecnica: 'Fondo sobre arena desde bote, entre 20 y 60 m.', cuando: 'Mar calmo y poco viento.' },
-  { nombre: 'Jurel', cient: 'Trachurus murphyi', modos: ['bote', 'roca'], meses: [12,1,2,3,4], mar: 'any',
+  { nombre: 'Jurel', cient: 'Trachurus murphyi', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'sur'], modos: ['bote', 'roca'], meses: [12,1,2,3,4], mar: 'any',
     carnada: 'Plumas, jigs metálicos o jibia.', tecnica: 'Buscar cardúmenes y aves trabajando sobre el agua.', cuando: 'Verano, con agua más templada.' },
-  { nombre: 'Sierra', cient: 'Thyrsites atun', modos: ['bote'], meses: [1,2,3,4,5], mar: 'any',
+  { nombre: 'Sierra', cient: 'Thyrsites atun', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'sur', 'austral'], modos: ['bote'], meses: [1,2,3,4,5], mar: 'any',
     carnada: 'Cucharas, rapalas o pescado en tira.', tecnica: 'Curricán a 3 a 5 nudos.', cuando: 'Temprano en la mañana.' },
   { nombre: 'Bonito', cient: 'Sarda chiliensis', tambien: 'mono o monito', modos: ['orilla', 'roca', 'bote'], meses: [11,12,1,2,3,4], mar: 'any', zonas: ['norte', 'nortechico', 'centro'],
     carnada: 'Señuelos metálicos, jigs, plumas o pez vivo.', tecnica: 'Lanzado rápido con señuelo metálico desde playa o roca cuando el cardumen está cerca; curricán desde bote.', cuando: 'Verano, con agua templada y cardúmenes de sardina o anchoveta cerca de la orilla.' },
@@ -977,8 +977,10 @@ const ESPECIES = [
     carnada: 'Jigs y cucharas chicas de recogida rápida, plumas o pejerrey vivo. En Pichidangui picó con jig azul de 50 g.', tecnica: 'Lanzado con recogida rápida cerca de la superficie, donde caza peces chicos. Tiene el pico duro y lleno de dientes: clava firme, usa leader grueso y tómalo por el cuerpo, lejos de la boca.', cuando: 'Solo cuando el mar está más cálido de lo normal, como con El Niño. Agua clara y días de sol.' },
   { nombre: 'Vidriola', cient: 'Seriola lalandi', tambien: 'palometa, dorado o toremo', modos: ['roca', 'bote'], meses: [12,1,2,3,4], mar: 'any', zonas: ['norte', 'nortechico', 'centro'],
     carnada: 'Jigs metálicos pesados, poppers y señuelos de superficie, o pez vivo (jurel o caballa).', tecnica: 'Lanzado desde roca con caída a agua profunda, o jigging y curricán desde bote. Es un pez de mucha fuerza: equipo resistente, freno bien regulado y leader grueso. Se reconoce por su aleta de la cola amarilla y muy ahorquillada.', cuando: 'Verano y otoño, con agua cálida y cardúmenes de jurel o anchoveta cerca. Con El Niño se acerca más a la costa central.' },
-  { nombre: 'Congrio', cient: 'Genypterus spp.', modos: ['roca', 'bote'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
-    carnada: 'Jibia, sardina o pescado.', tecnica: 'Fondo en zonas de roca.', cuando: 'De noche.' }
+  { nombre: 'Congrio', cient: 'Genypterus spp.', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'sur', 'austral'], modos: ['roca', 'bote'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
+    carnada: 'Jibia, sardina o pescado.', tecnica: 'Fondo en zonas de roca.', cuando: 'De noche.' },
+  { nombre: 'Cabinza', cient: 'Isacia conceptionis', zonas: ['norte', 'nortechico', 'centro', 'centrosur'], modos: ['orilla', 'roca'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
+    carnada: 'Camarón, chorito o tiritas de jibia, con anzuelo chico.', tecnica: 'Desde la orilla o la roca, cerca del fondo y en la rompiente.', cuando: 'Todo el año. En Maitencillo suele salir más que otras especies.' }
 ];
 
 /* Fotos con licencia libre (Wikimedia Commons e iNaturalist), con su crédito */
@@ -2470,11 +2472,11 @@ function accionConsejo(k) {
 const consejoAzar = c => { const l = CONSEJOS.filter(x => x.c === c); return l[Math.floor(Math.random() * l.length)].t; };
 
 // Novedades de la versión: se muestran una vez a quien ya usaba Pique
-const NOVEDADES = { v: '21.0', items: [
+const NOVEDADES = { v: '21.1', items: [
+  ['Especies según tu zona', 'Ahora la Guía y "Qué pescar hoy" muestran solo las especies que viven en la zona que eliges, de Arica a Magallanes. Y llegó la cabinza.'],
   ['Tu índice', 'Ahora Pique aprende de tus capturas y te dice cómo viene hoy tu horario favorito, arriba en Pronóstico.'],
   ['Modo sol', 'Ahora puedes leer la app a pleno sol, con alto contraste. Se activa al final del Diario, en Apariencia.'],
-  ['Historias de Instagram', 'Ahora puedes compartir tu captura en formato historia: ábrela y toca "Para historia".'],
-  ['Tu temporada', 'Ahora puedes ver y compartir el resumen de tu temporada en Diario, Estadísticas.']] };
+  ['Historias de Instagram', 'Ahora puedes compartir tu captura en formato historia: ábrela y toca "Para historia".']] };
 function abrirNovedades() {
   store.set('novedades', NOVEDADES.v);
   abrirHoja(`<div class="sos-cab"><h2 id="hoja-tit" style="color:var(--texto)">Novedades de Pique</h2><button type="button" class="sos-cerrar" data-h="cerrar">Cerrar</button></div>
@@ -4003,7 +4005,9 @@ const RIESGOS_ZONA = {
 };
 /* Datos que aportan los pescadores del grupo, por lugar (se suman de a poco) */
 const DATO_GRUPO = {
-  zapallar: { txt: 'Esta temporada han salido bonitos y palometas en el sector del cerro La Cruz.', cuando: 'diciembre de 2026' }
+  zapallar: { txt: 'Esta temporada han salido bonitos y palometas en el sector del cerro La Cruz.', cuando: 'diciembre de 2026' },
+  maitencillo: { txt: 'Desde la orilla sale más cabinza que otras especies. El pejerrey de mar aparece, pero poco.', cuando: 'diciembre de 2026' },
+  vina: { txt: 'El pejerrey de mar aparece más hacia Viña del Mar que en Maitencillo o Pichidangui.', cuando: 'diciembre de 2026' }
 };
 const ESP_CALIDAS = ['Bonito', 'Vidriola', 'Pez aguja'], ESP_FRIAS = ['Jurel'];
 function anomaliaAgua() {
