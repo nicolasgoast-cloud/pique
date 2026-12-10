@@ -4180,6 +4180,15 @@ function abrirKit(modo) {
     <p class="nota">Medidas orientativas, sin marcas. Pregunta en tu tienda local: cuéntale dónde y desde dónde pescas. Cuando lo tengas, agrégalo a tu caja.</p>
     <p class="nota">Recomendado por el grupo de pescadores de Pique.</p>`);
 }
+/* ---------- Bote: sección por validar, se pide ayuda a quien pesca en bote (máximo una vez al día) ---------- */
+function avisoBote() {
+  if ($('#aviso-bote') || store.get('boteAviso', '') === hoyClave) return;
+  store.set('boteAviso', hoyClave);
+  const d = document.createElement('div'); d.id = 'aviso-bote'; d.className = 'act-nueva'; d.setAttribute('role', 'status');
+  d.innerHTML = `<span><b>¿Pescas en bote?</b> Ayúdanos a mejorar esta sección.</span><a class="btn prim" href="${enlaceContacto().replace(/subject=[^&]*/, 'subject=' + encodeURIComponent('Pique: sección bote'))}">Escribir</a><button type="button" class="act-x" aria-label="Cerrar">×</button>`;
+  d.querySelector('.act-x').onclick = () => d.remove();
+  document.body.appendChild(d); setTimeout(() => d.remove(), 12000);
+}
 /* ---------- Aviso de versión nueva ---------- */
 function avisoActualizar() {
   if ($('#act-nueva')) return;
@@ -4438,7 +4447,7 @@ function init() {
   const sel = $('#lugar');
   llenarSelector();
   sel.addEventListener('change', () => elegirLugar(sel.value, false));
-  $('#modos').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.modo = b.dataset.modo; store.set('modo', S.modo); render(); });
+  $('#modos').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.modo = b.dataset.modo; store.set('modo', S.modo); render(); if (S.modo === 'bote') avisoBote(); });
   $('#dias').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b) return; S.sel = b.dataset.k; render(); });
   $('#mes-ant').addEventListener('click', () => { S.mes = new Date(S.mes.getFullYear(), S.mes.getMonth() - 1, 1); renderMes(); });
   $('#mes-sig').addEventListener('click', () => { S.mes = new Date(S.mes.getFullYear(), S.mes.getMonth() + 1, 1); renderMes(); });
