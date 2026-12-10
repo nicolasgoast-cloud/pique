@@ -464,18 +464,22 @@ html.alto-contraste .tabs::before{display:none}html.alto-contraste .tabs .cv{dis
 
 /* Guía de nudos */
 .guia-seg{margin:12px 0;grid-template-columns:repeat(5,1fr)!important}.guia-seg button{font-size:13px;padding-left:2px;padding-right:2px}
-.nd svg{display:block;width:100%;height:auto;background:#0E1D28;border-radius:10px}
-.nd .me{fill:none;stroke:#8DA3B3;stroke-width:3.5;stroke-linecap:round}
-.nd .cuerpo{fill:#1A2E3C;stroke:#8DA3B3;stroke-width:2}
-.nd .ln,.nd .pt,.nd .ld{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
-.nd .ln{stroke:#E7EFF4}.nd .pt{stroke:#F2B33D}.nd .ld{stroke:#5AB0FF}
-.nd .gp{fill:none;stroke:#0E1D28;stroke-width:8;stroke-linecap:butt}
-.nd .dbo{fill:none;stroke:#E7EFF4;stroke-width:9;stroke-linecap:round;stroke-linejoin:round}
-.nd .dbi{fill:none;stroke:#0E1D28;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
-.nd .fl{fill:none;stroke:#4FB6F0;stroke-width:2;stroke-dasharray:5 4;marker-end:url(#nfl)}
-.nd .kn{fill:#1A2E3C;stroke:#E7EFF4;stroke-width:2.5}
-.nd .kn2{fill:#1A2E3C;stroke:#5AB0FF;stroke-width:2.5}
-.nd .knl{fill:none;stroke:#8DA3B3;stroke-width:1.6;stroke-linecap:round}
+.nd svg{display:block;width:100%;height:auto;background:#EDEEE7;border-radius:10px}
+.nd .me{fill:none;stroke:url(#nmet);stroke-width:4;stroke-linecap:round;filter:url(#nsh)}
+.nd .cuerpo{fill:#C9D3DA;stroke:#5A6A76;stroke-width:2;filter:url(#nsh)}
+.nd .ln,.nd .pt,.nd .ld{fill:none;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;filter:url(#nsh)}
+.nd .ln{stroke:#4F8A23}.nd .pt{stroke:#86C23F}.nd .ld{stroke:rgba(150,185,205,.55);stroke-width:5}
+.nd .tx{fill:none;stroke-width:2.2;stroke-dasharray:1.4 2.2;stroke-linecap:butt;pointer-events:none}.nd .tx-ln,.nd .tx-dbo{stroke:#A9DB63}.nd .tx-pt{stroke:#D8F2AE}
+.nd .hl{fill:none;stroke:rgba(255,255,255,.9);stroke-width:1.1;stroke-linecap:round;transform:translate(-.6px,-.9px)}
+.nd .gp{fill:none;stroke:#EDEEE7;stroke-width:8;stroke-linecap:butt}
+.nd .dbo{fill:none;stroke:#4F8A23;stroke-width:9;stroke-linecap:round;stroke-linejoin:round;filter:url(#nsh)}
+.nd .tx-dbo{stroke-width:7}
+.nd .dbi{fill:none;stroke:#EDEEE7;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.nd .fl{fill:none;stroke:#1F7FC4;stroke-width:2;stroke-dasharray:5 4;marker-end:url(#nfl)}
+.nd .kn{fill:#5E9A2E;stroke:#3E6B18;stroke-width:2;filter:url(#nsh)}
+.nd .kn2{fill:rgba(170,200,215,.75);stroke:#6E8FA2;stroke-width:2;filter:url(#nsh)}
+.nd-ley{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;color:var(--suave);margin:-4px 0 12px}.nd-ley i{display:inline-block;width:22px;height:5px;border-radius:3px;margin-left:6px}.nd-ley i:first-child{margin-left:0}.nd-ley .c1{background:#4F8A23}.nd-ley .c2{background:#86C23F}.nd-ley .c3{background:rgba(150,185,205,.8)}
+.nd .knl{fill:none;stroke:rgba(30,50,20,.55);stroke-width:1.4;stroke-linecap:round}
 .nudos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .nudo-card{display:flex;flex-direction:column;gap:8px;text-align:left;background:var(--panel);border:1px solid var(--linea);border-radius:14px;padding:8px 8px 10px;color:var(--texto);cursor:pointer;font:inherit}
 .nudo-card b{display:block;font-size:15.5px}
@@ -536,10 +540,16 @@ html[data-tema="claro"] .leaflet-control-attribution{background:rgba(255,255,255
 .alb{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:8px 12px 10px;border-radius:12px;background:rgba(255,255,255,.04);border:1px dashed rgba(255,255,255,.18);color:rgba(150,170,185,.35);font:inherit;cursor:pointer;text-align:left}
 .alb svg{width:78%;align-self:center;height:auto}.alb span{display:flex;flex-direction:column;min-width:0}.alb b{font-size:13.5px;line-height:1.15;color:var(--suave);font-weight:600}.alb small{font-size:11.5px;line-height:1.2;color:var(--suave);opacity:.8}
 .alb.si{border-style:solid;border-color:rgba(79,182,240,.45);color:var(--acento,#4FB6F0);background:rgba(79,182,240,.08)}.alb.si b{color:var(--texto)}
+.kit dt{font-weight:700;margin-top:10px}.kit dd{margin:2px 0 0}.kit-sen{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}.kit-link{display:flex;flex-direction:column;gap:2px;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.chips-sen{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px;font-size:14px;color:var(--suave)}.chip-sen{font:inherit;font-size:13px;padding:4px 10px;border-radius:999px;border:1px dashed rgba(255,255,255,.25);background:none;color:var(--texto);cursor:pointer}.chip-sen.si{border-style:solid;border-color:rgba(79,182,240,.6);color:var(--acento,#4FB6F0)}
+.alb-tarjeta{display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}.alb-tt{display:flex;justify-content:space-between;align-items:baseline}.alb-tt b{font-size:17px}.alb-tt small{color:var(--suave);font-weight:700}
+.alb-barra{display:block;height:6px;border-radius:3px;background:rgba(255,255,255,.08);margin:8px 0 10px;overflow:hidden}.alb-barra i{display:block;height:100%;background:var(--acento,#4FB6F0);border-radius:3px}
+.alb-mini{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:8px}.alb-mini span{color:rgba(150,170,185,.35)}.alb-mini span.si{color:var(--acento,#4FB6F0)}.alb-mini svg{width:100%;height:auto;display:block}
 .alb-mas{border-style:dashed;color:var(--acento,#4FB6F0);justify-content:center}.alb-mas .mas{font-size:30px;line-height:1;align-self:center;font-weight:700;padding:6px 0}.alb-mas b{color:var(--acento,#4FB6F0)}
 .alb.propio img{width:100%;height:64px;object-fit:cover;border-radius:8px}
 .alb-grande{color:rgba(150,170,185,.35);padding:8px 24px}.alb-grande.si{color:var(--acento,#4FB6F0)}.alb-grande svg{width:100%;height:auto}
 .caja-gt small{font-weight:600;color:var(--suave)}
+.act-nueva{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:900;display:flex;align-items:center;gap:10px;padding:10px 10px 10px 16px;border-radius:14px;background:#13283A;border:1px solid rgba(79,182,240,.5);box-shadow:0 10px 30px rgba(0,0,0,.45);color:#fff;font-size:15px}.act-nueva span{flex:1}.act-nueva .act-x{background:none;border:0;color:#9fb3c2;font-size:24px;padding:0 6px;cursor:pointer}
 .nov-pie{margin-top:14px;padding-top:14px;border-top:1px solid var(--borde,rgba(255,255,255,.12));display:flex;flex-direction:column;gap:10px;align-items:flex-start}.nov-pie p{margin:0}
 .esp-grupo{margin:18px 0 10px;font-size:19px}.esp-grupo small{font-size:13px;color:var(--suave);font-weight:600}
 .esp-zonas{margin:-2px 0 8px;font-size:13px;color:var(--suave)}
@@ -1930,7 +1940,7 @@ function renderEspecies() {
     : `${lista.length} especies que se pescan desde ${MODOS[S.modo].nombre} en la zona ${nomZona} (${lugarActual().nombre}). Cambia la modalidad o el lugar arriba para ver otras. <button type="button" class="enlace-nudo" data-esp-todas="1">Ver todas las zonas</button>`;
   const ficha = e => { const f = FOTOS[e.nombre]; return `<article class="ficha">${f ? `<figure><img src="${f.src}" alt="${e.nombre} (${e.cient})" loading="lazy" decoding="async"><figcaption>Foto: ${f.autor}, ${f.lic}, ${f.url ? `<a href="${f.url}" target="_blank" rel="noopener">${f.fuente}</a>` : f.fuente}</figcaption></figure>` : `<div class="foto-pend"><span><b>Foto pendiente</b>¿Tienes una buena foto de ${/a$/.test(e.nombre) && !/^(Pez|Pejerrey)/.test(e.nombre) ? 'una' : 'un'} ${e.nombre.toLowerCase()}? Envíanosla: la revisamos y, si sirve, la publicamos con tu nombre.</span>${CONTACTO_VISIBLE ? `<a class="btn" href="mailto:contacto@alpique.cl?subject=${encodeURIComponent('Foto para la ficha: ' + e.nombre)}&body=${encodeURIComponent('Adjunto mi foto de ' + e.nombre + '.\nNombre para el crédito: \nLugar y fecha: \nAutorizo a Pique a publicarla en la app con mi nombre.')}">Enviar mi foto</a>` : ''}</div>`}<h3>${e.nombre}</h3><p class="cient">${e.cient}${e.tambien ? `<span class="tambien">También le dicen ${e.tambien}</span>` : ''}</p>${todas && e.zonas ? `<p class="esp-zonas">Zonas: ${e.zonas.map(z => (ZONAS.find(x => x.id === z) || {}).nombre).join(', ')}</p>` : ''}
     ${e.visitante ? '<p class="visitante">Visitante de aguas cálidas: llega con El Niño y no es habitual en la zona. Si lo sacas, regístralo en el diario y súbelo a iNaturalist para que quede documentado.</p>' : ''}
-    <dl><dt>Cuándo</dt><dd>${e.cuando}</dd><dt>Carnada</dt><dd>${e.carnada}</dd><dt>Cómo</dt><dd>${e.tecnica}</dd><dt>Norma</dt><dd>${textoNorma(e.nombre)}</dd>${textoCuidar(e.nombre) ? `<dt>Cuidar</dt><dd>${textoCuidar(e.nombre)}</dd>` : ''}${NUDO_ESP[e.nombre] ? `<dt>Nudo</dt><dd>${NUDO_ESP[e.nombre].map(linkNudo).join(', ')}</dd>` : ''}</dl>
+    <dl><dt>Cuándo</dt><dd>${e.cuando}</dd>${textoDondePica(e) ? `<dt>Dónde pica</dt><dd>${textoDondePica(e)}</dd>` : ''}<dt>Carnada</dt><dd>${e.carnada}</dd><dt>Cómo</dt><dd>${e.tecnica}</dd><dt>Norma</dt><dd>${textoNorma(e.nombre)}</dd>${textoCuidar(e.nombre) ? `<dt>Cuidar</dt><dd>${textoCuidar(e.nombre)}</dd>` : ''}${NUDO_ESP[e.nombre] ? `<dt>Nudo</dt><dd>${NUDO_ESP[e.nombre].map(linkNudo).join(', ')}</dd>` : ''}</dl>
     ${enVeda(NORMAS[e.nombre], new Date(), zona) ? `<div class="norma rojo" style="margin-top:10px">${ICONO_ALERTA}<span>En veda hoy. Si la pescas, devuélvela al agua.</span></div>` : ''}
     <div class="meses" aria-label="Mejor época">${MESES.map((m, i) => `<span class="${e.meses.includes(i + 1) ? 'si' : ''}${i + 1 === mesAct ? ' ahora' : ''}">${m}</span>`).join('')}</div></article>`; };
   const grupos = [['buscada', 'Las más buscadas', ''], ['tambien', 'También pueden salir', ''], ['devolver', 'Mejor devolverlas', 'Especies muy disminuidas: la recomendación es soltarlas si las sacas con línea.'], ['protegida', 'Protegidas: devuélvelas siempre', 'La norma obliga a devolverlas al agua.']];
@@ -2327,7 +2337,7 @@ function pito() {
 }
 
 /* ---------- Diario del pescador ---------- */
-const VERSION = '21.4, diciembre 2026';
+const VERSION = '21.5, diciembre 2026';
 const DB = { p: null };
 function abrirDB() {
   if (DB.p) return DB.p;
@@ -2445,9 +2455,9 @@ const aLocal = t => { const d = new Date(t); return `${d.getFullYear()}-${pad(d.
 /* Formulario */
 const F = { fotos: [], pos: null, gps: 'buscando', guardando: false, carnadaTipo: 'natural' };
 /* ---------- Guía de nudos ---------- */
-const NSVG = inner => `<svg viewBox="0 0 240 130" aria-hidden="true" focusable="false"><defs><marker id="nfl" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10z" fill="#4FB6F0"/></marker></defs>${inner}</svg>`;
-const NP = (c, d) => `<path class="${c}" d="${d}"/>`;
-const NDBL = d => `<path class="dbo" d="${d}"/><path class="dbi" d="${d}"/>`;
+const NSVG = inner => `<svg viewBox="0 0 240 130" aria-hidden="true" focusable="false"><defs><marker id="nfl" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10z" fill="#1F7FC4"/></marker><filter id="nsh" filterUnits="userSpaceOnUse" x="0" y="0" width="240" height="130"><feDropShadow dx="0.8" dy="1.6" stdDeviation="1.1" flood-color="#2b3a2a" flood-opacity=".35"/></filter><linearGradient id="nmet" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C9D3DA"/><stop offset=".5" stop-color="#6E7F8C"/><stop offset="1" stop-color="#3E4B55"/></linearGradient></defs>${inner}</svg>`;
+const NP = (c, d) => c === 'ln' || c === 'pt' ? `<path class="${c}" d="${d}"/><path class="tx tx-${c}" d="${d}"/>` : c === 'ld' ? `<path class="ld" d="${d}"/><path class="hl" d="${d}"/>` : `<path class="${c}" d="${d}"/>`;
+const NDBL = d => `<path class="dbo" d="${d}"/><path class="tx tx-dbo" d="${d}"/><path class="dbi" d="${d}"/>`;
 const NFL = d => `<path class="fl" d="${d}"/>`;
 const ANZ_A = '<circle class="me" cx="60" cy="40" r="8"/><path class="me" d="M60,48 V92 C60,118 30,118 30,96 L35,86"/>';
 const ANZ_F = '<path class="me" d="M60,32 A8,8 0 0 0 60,48"/>';
@@ -2549,7 +2559,7 @@ function renderNudos() {
       <li>Deja unos 3 mm de punta al cortar.</li>
       <li>Antes de lanzar, pruébalo tirando fuerte con la mano.</li>
       <li>Si queda feo, con vueltas montadas o la línea rizada, córtalo y hazlo de nuevo.</li></ul></div>
-    <p class="aviso-legal">Dibujos esquemáticos hechos para Pique. Practica en casa antes de salir a pescar.</p>`;
+    <p class="aviso-legal">Dibujos hechos para Pique. Verde oscuro: tu línea principal. Verde claro: la punta con que haces el nudo. Transparente: el leader. Practica en casa antes de salir a pescar.</p>`;
 }
 function abrirNudo(id) {
   const i = NUDOS.findIndex(n => n.id === id); if (i < 0) return;
@@ -2557,6 +2567,7 @@ function abrirNudo(id) {
   abrirHoja(`<div class="sos-cab"><h2 id="hoja-tit" style="color:var(--texto)">${n.nombre}</h2><button type="button" class="sos-cerrar" data-h="cerrar">Cerrar</button></div>
     <p class="nudo-para">${n.para}</p>
     <p class="nota" style="margin:0 0 12px"><b style="color:var(--suave)">Línea:</b> ${n.linea}</p>
+    <p class="nd-ley"><i class="c1"></i>Línea principal <i class="c2"></i>Punta <i class="c3"></i>Leader</p>
     <ol class="nudo-pasos">${n.pasos.map((p, k) => `<li><span class="nd">${NSVG(p.s)}</span><p><b>${k + 1}.</b> ${p.t}</p></li>`).join('')}</ol>
     <h3>Ojo</h3><ul>${n.ojo.map(t => `<li>${t}</li>`).join('')}</ul>
     <p class="nota">En los dibujos: <span style="color:#F2B33D">amarillo</span> es la punta que mueves, <span style="color:#4FB6F0">celeste punteado</span> es hacia dónde va${n.pasos.some(p => p.s.includes('class="ld"')) ? ', <span style="color:#5AB0FF">azul</span> es la segunda línea' : ''}.</p>
@@ -2582,22 +2593,27 @@ function cambiarTema() {
 
 // Consejos de conservación y cuidado
 const CONSEJOS = [
+  { c: 'esencia', f: 'La pesca recreativa no se mide en kilos.', t: 'Saca lo que vas a comer y devuelve el resto.' },
   { c: 'devolver', t: 'Si vas a devolver un pez, mójate las manos antes de tocarlo: así no le quitas la capa de mucosa que lo protege.' },
   { c: 'devolver', t: 'Saca el anzuelo con el pez en el agua o en la orilla, con un alicate. Mientras menos tiempo fuera del agua, más probable que viva.' },
   { c: 'devolver', t: 'No apretes las agallas ni lo cuelgues de la boca para la foto. Sostenlo de lado, con las dos manos.' },
   { c: 'devolver', t: 'Aplasta la rebaba del anzuelo con el alicate: se saca en segundos y el pez sufre mucho menos.' },
+  { c: 'esencia', f: 'Diez es el máximo, no la meta.', t: 'El tope legal es de 10 ejemplares por jornada. Llévate solo lo que vas a comer.' },
   { c: 'devolver', t: 'Con carnada, el anzuelo circular suele clavar en la comisura de la boca y no en la garganta. Facilita devolver.' },
   { c: 'devolver', t: 'Cambia los anzuelos triples de tus señuelos por simples: pierdes muy pocos peces y los devuelves sin daño.' },
   { c: 'devolver', t: 'Al soltarlo, sostenlo en el agua mirando hacia la corriente hasta que nade solo.' },
   { c: 'lugar', t: 'Llévate tu basura y, si puedes, un poco de la que encuentres. La playa queda mejor de como la encontraste.' },
+  { c: 'esencia', f: 'Conoce el pez antes de llevártelo.', t: 'Revisa su ficha en la Guía: talla, veda y si conviene devolverlo.' },
   { c: 'lugar', t: 'Los restos de línea y anzuelos atrapan aves, lobos marinos y pingüinos. Guárdalos en un frasco y bótalos en casa.' },
   { c: 'lugar', t: 'Las bolsas de carnada y los envoltorios se los lleva el viento al mar. Ciérralos y guárdalos en la mochila.' },
   { c: 'fauna', t: 'Si ves un animal marino varado o herido, no lo toques ni lo devuelvas al mar. Llama a Sernapesca al 800 320 032.' },
   { c: 'fauna', t: 'No alimentes a lobos marinos ni aves con restos de pescado: se acostumbran, se acercan a los anzuelos y salen heridos.' },
+  { c: 'esencia', f: 'Lee el mar, respeta la talla, deja el lugar mejor.', t: '' },
   { c: 'fauna', t: 'Por la influenza aviar, no toques aves ni animales marinos muertos o enfermos. Avisa a Sernapesca al 800 320 032.' },
   { c: 'normas', t: 'Si el pez está bajo la talla mínima o en veda, se devuelve siempre. Revisa la ficha de la especie en Guía.' },
   { c: 'normas', t: 'Aunque la ley te permita llevarlo, si es chico, déjalo crecer: es el pez que vas a sacar el próximo verano.' },
   { c: 'equipo', t: 'Al llegar a casa, lava caña, carrete y señuelos con agua dulce, sin chorro a presión sobre el carrete. La sal los corroe.' },
+  { c: 'esencia', f: 'Un buen día de pesca no se cuenta en peces.', t: 'Cuenta lo que aprendiste del lugar, del pez y del mar.' },
   { c: 'equipo', t: 'Rehaz el nudo del leader cada pocas salidas o después de un pez grande. Pasa los dedos por el leader: si está raspado, cámbialo.' },
   { c: 'equipo', t: 'Afloja el freno del carrete al guardarlo: así el freno dura más.' },
   { c: 'equipo', t: 'En roca, usa un plomo atado con línea más delgada: si se engancha, pierdes solo el plomo y no todo el armado en el fondo.' }
@@ -2606,7 +2622,7 @@ const ICO_HOJA = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke
 function consejoDelDia() {
   if (store.get('consejosOff', false) || store.get('consejoVisto', '') === hoyClave) return '';
   const n = Math.floor(Date.now() / dayMs), c = CONSEJOS[n % CONSEJOS.length];
-  return `<div class="consejo" id="consejo">${ICO_HOJA}<div><p><b>Pesca y cuida.</b> ${c.t}</p><div class="consejo-acc"><button type="button" class="enlace-nudo" data-consejo="ok">Entendido</button><button type="button" class="enlace-nudo tenue" data-consejo="off">No mostrar más consejos</button></div></div></div>`;
+  return `<div class="consejo" id="consejo">${ICO_HOJA}<div><p>${c.f ? `<b>${c.f}</b>${c.t ? ' ' + c.t : ''}` : `<b>Pesca y cuida.</b> ${c.t}`}</p><div class="consejo-acc"><button type="button" class="enlace-nudo" data-consejo="ok">Entendido</button><button type="button" class="enlace-nudo tenue" data-consejo="off">No mostrar más consejos</button></div></div></div>`;
 }
 function accionConsejo(k) {
   if (k === 'ok') store.set('consejoVisto', hoyClave);
@@ -3149,6 +3165,7 @@ function renderArmados() {
   const el = $('#g-armados'); if (!el) return;
   const usados = id => D.lista.filter(r => r.armado === id).reduce((s, r) => s + (r.cantidad || 1), 0);
   el.innerHTML = `<p class="esp-intro">Cómo armar la línea según lo que vas a pescar. Toca un nudo para ver cómo se hace.</p>
+    ${KIT_VISIBLE ? '<button type="button" class="panel kit-link" data-kit><b>¿Recién empiezas?</b><span class="nota">Equipo recomendado para partir en orilla, roca o bote.</span></button>' : ''}
     ${ARMADOS.map(a => { const n = usados(a.id); return `<article class="armado"><h3>${a.nombre}</h3><p class="cient">${a.esp}${n ? ` · ${n} ${n === 1 ? 'pez' : 'peces'} en tu diario` : ''}</p>
       <ol class="cadena">${a.pasos.map(p => p[0] === 'nudo' ? `<li class="eslabon-nudo"><span>Se une con</span> ${p.slice(1).map(linkNudo).join(' o ')}</li>` : `<li class="eslabon"><b>${p[0]}</b>${p[1] ? `<small>${p[1]}</small>` : ''}</li>`).join('')}</ol>
       <ul class="nudo-tips">${a.ojo.map(t => `<li>${t}</li>`).join('')}</ul></article>`; }).join('')}
@@ -3785,7 +3802,7 @@ function renderDiario() {
   const lista = todas.filter(r => (!D.filtroEsp || r.especie === D.filtroEsp) && (!D.filtroLugar || r.lugar.nombre === D.filtroLugar));
   const sub = D.sub || 'capturas';
   const nAm = new Set((D.amigos || []).map(r => r.de)).size;
-  const subs = [['capturas', 'Capturas'], ['stats', 'Estadísticas'], ['caja', 'Mi caja'], ['amigos', `Amigos${nAm ? ` (${nAm})` : ''}`], ['mas', 'Respaldo y licencia']];
+  const subs = [['capturas', 'Capturas'], ['stats', 'Estadísticas'], ['caja', 'Caja y álbum'], ['amigos', `Amigos${nAm ? ` (${nAm})` : ''}`], ['mas', 'Respaldo y licencia']];
   const cab = `<div class="diario-cab"><div><h2>Diario del pescador</h2><p>${todas.length ? `${nPeces} ${nPeces === 1 ? 'pez' : 'peces'}, ${nEsp} ${nEsp === 1 ? 'especie' : 'especies'}${nDev ? `, ${nDev} ${nDev === 1 ? 'devuelto' : 'devueltos'} al agua` : ''}` : 'Tus capturas, con foto, lugar y condiciones.'}</p></div>
       <button type="button" class="btn prim" data-d="nueva">+ Registrar captura</button></div>
     <nav class="subtabs" aria-label="Secciones del diario">${subs.map(([k, t]) => `<button type="button" data-sub="${k}" aria-pressed="${k === sub}">${t}</button>`).join('')}</nav>
@@ -3793,6 +3810,8 @@ function renderDiario() {
   let cuerpo = '';
   if (sub === 'capturas') {
     cuerpo = `${tarjetaPasarDatos(todas)}
+    ${tarjetaPrincipiante()}
+    ${tarjetaAlbum()}
     ${D.consejoPost ? `<div class="consejo" id="consejo-post">${ICO_HOJA}<div><p>${D.consejoPost}</p><div class="consejo-acc"><button type="button" class="enlace-nudo" data-consejo="post">Entendido</button></div></div></div>` : ''}
     ${D.ultimosAvisos ? `<div class="panel"><h3>Ojo con la normativa: ${D.ultimosAvisos.esp}</h3>${htmlAvisos(D.ultimosAvisos.avisos)}<p class="nota">Según ${NORMA_FUENTE}.</p></div>` : ''}
     ${!todas.length && !D.error ? `<div class="panel vacio"><p><b>Todavía no hay capturas.</b></p><p>Cuando saques un pez, tócale una foto y regístralo aquí. Pique guarda la hora, el lugar en el mapa, la carnada y las condiciones del mar en ese momento.</p></div>` : ''}
@@ -4093,6 +4112,76 @@ function renderAvisoNormaForm() {
   box.innerHTML = especie ? `<p class="norma-tit">Normativa: ${textoNorma(especie)}</p>${htmlAvisos(av.filter(a => a.nivel !== 'ok' || !v.devuelto))}` : '';
 }
 
+/* ---------- Dónde pica: altura del agua donde se busca cada especie (según su hábitat en las fuentes de la Guía) ---------- */
+const AGUA = {
+  sup: { t: 'En la superficie y a media agua, persiguiendo cardúmenes.', sen: ['jig', 'paseante', 'popper', 'cuchara'] },
+  media: { t: 'A media agua, cerca de la costa.', sen: ['minnow', 'jig', 'vinilo'] },
+  roca: { t: 'Cerca del fondo, entre rocas y huiros.', sen: ['vinilo', 'bucktail', 'jig'] },
+  arena: { t: 'En el fondo, sobre arena.', sen: ['vinilo'], carnada: true },
+  hondo: { t: 'Cerca del fondo, mar adentro.', sen: ['slow', 'jig'], carnada: true }
+};
+const DONDE_PICA = {};
+[['sup', 'Jurel,Caballa,Bonito,Sierra,Vidriola,Palometa,Pez aguja,Albacora,Atún aleta azul del sur,Tiburón azul,Marrajo,Lisa'],
+ ['media', 'Pejerrey de mar,Cojinoba del norte,Pampanito,Róbalo,Cabinza,Castañeta'],
+ ['roca', 'Vieja,Vieja colorada,Cabrilla,Jerguilla,Pejeperro,Baunco,Pintacha,Sargo,Sargo de peña,Sargo del norte,Acha,San Pedro,Apañao,Chancharro,Torito,Pejesapo,Tomoyo,Chasque,Borrachilla,Morena,Chanchito,Pez ballesta,Congrio,Congrio negro'],
+ ['arena', 'Lenguado,Lenguado de ojo chico,Corvina,Roncacho,Rollizo,Blanquillo,Pejegallo,Tollo común,Raya volantín'],
+ ['hondo', 'Merluza común,Reineta,Cojinoba moteada,Cojinoba del sur,Pejefino']].forEach(([k, l]) => l.split(',').forEach(n => { DONDE_PICA[n] = k; }));
+const SOLO_CARNADA = ['Lisa', 'Borrachilla', 'Cojinoba del sur', 'Pejesapo', 'Torito', 'Chanchito', 'Castañeta', 'Merluza común'];
+function textoDondePica(e) {
+  const a = AGUA[DONDE_PICA[e.nombre]]; if (!a) return '';
+  if (e.cat === 'devolver' || e.cat === 'protegida') return a.t;
+  if (SOLO_CARNADA.includes(e.nombre)) return `${a.t} Se pesca con carnada.`;
+  const chips = a.sen.map(id => ALBUM.find(x => x.id === id)).filter(Boolean).map(x => `<button type="button" class="chip-sen${itemsAlbum(x).length ? ' si' : ''}" data-album="${x.id}">${x.n}</button>`).join('');
+  return `${a.t}<span class="chips-sen">Prueba con: ${chips}${a.carnada ? '<span class="nota"> o carnada al fondo</span>' : ''}</span>`;
+}
+/* ---------- Equipo para empezar (borrador: lo revisa el grupo antes de mostrarlo) ---------- */
+const KIT_VISIBLE = false;
+const KIT = {
+  orilla: { tit: 'Orilla (playa)', items: [
+    ['Caña', 'De 3,6 a 4,2 m, para lanzar plomos de unos 60 a 150 g. Si vas a pescar sobre todo con señuelos, una más corta, de 2,7 a 3,3 m.'],
+    ['Carrete', 'De spinning (frontal), tamaño 4000 a 5000.'],
+    ['Línea', 'Para partir, nylon de 0,30 a 0,35 mm: es barato, perdona errores y se enreda menos. Más adelante, multifilamento de 0,16 a 0,20 mm con 1 a 2 m de leader de 0,40 a 0,50 mm, unido con nudo FG o Albright.'],
+    ['Armado', 'Armado de fondo con 1 o 2 anzuelos y un plomo pirámide de 80 a 120 g según el oleaje. La carnada, según tu zona.'],
+    ['Señuelos', 'jig', 'vinilo', 'minnow']] },
+  roca: { tit: 'Roca', items: [
+    ['Caña', 'De 2,7 a 3,3 m, firme, para lanzar de 20 a 80 g.'],
+    ['Carrete', 'De spinning, tamaño 4000 a 5000.'],
+    ['Línea', 'Multifilamento de 0,18 a 0,23 mm con un leader más grueso, de 0,45 a 0,60 mm: la roca corta la línea.'],
+    ['Armado', 'Plomo atado con un nylon más delgado que la línea, para perder solo el plomo si se engancha en las rocas.'],
+    ['Señuelos', 'jig', 'vinilo', 'cuchara']] },
+  bote: { tit: 'Bote', items: [
+    ['Caña', 'Corta y firme, de 1,8 a 2,4 m.'],
+    ['Carrete', 'De spinning tamaño 3000 a 5000, o uno rotativo chico para jigging.'],
+    ['Línea', 'Multifilamento de 0,18 a 0,23 mm con 1,5 a 3 m de leader de 0,40 a 0,60 mm.'],
+    ['Armado', 'Para pescar al fondo, plomo según la profundidad y la corriente.'],
+    ['Señuelos', 'jig', 'slow', 'vinilo']] }
+};
+const KIT_SIEMPRE = ['Licencia de pesca al día', 'Alicate o desanzuelador', 'Frasco o bolsa para los restos de línea', 'Regla para medir tallas', 'Linterna frontal si sales temprano', 'Avisar a alguien dónde vas', 'En bote: chaleco salvavidas siempre puesto'];
+function tarjetaPrincipiante() {
+  if (!KIT_VISIBLE || store.get('principiante', null) !== null) return '';
+  return `<div class="panel kit-preg"><b>¿Recién empiezas a pescar?</b><p class="nota" style="margin:4px 0 10px">Te recomendamos un equipo simple para partir, sin marcas.</p>
+    <div class="consejo-acc"><button type="button" class="btn prim" data-kit-si>Sí, muéstramelo</button><button type="button" class="btn" data-kit-no>Ya pesco</button></div></div>`;
+}
+function abrirKit(modo) {
+  const m = KIT[modo] ? modo : (KIT[S.modo] ? S.modo : 'orilla'), k = KIT[m];
+  abrirHoja(`<div class="sos-cab"><h2 id="hoja-tit" style="color:var(--texto)">Equipo para empezar</h2><button type="button" class="sos-cerrar" data-h="cerrar">Cerrar</button></div>
+    <div class="seg" role="group" aria-label="Modalidad">${Object.entries(KIT).map(([id, x]) => `<button type="button" data-kit-modo="${id}" aria-pressed="${id === m}">${x.tit.split(' ')[0]}</button>`).join('')}</div>
+    <dl class="kit">${k.items.map(([t, ...v]) => t === 'Señuelos'
+      ? `<dt>${t}</dt><dd><span class="kit-sen">${v.map(id => { const a = ALBUM.find(x => x.id === id); return a ? `<button type="button" class="alb${itemsAlbum(a).length ? ' si' : ''}" data-album="${a.id}">${a.svg}<span><b>${a.n}</b><small>${a.sub}</small></span></button>` : ''; }).join('')}</span></dd>`
+      : `<dt>${t}</dt><dd>${v[0]}</dd>`).join('')}</dl>
+    <h3 style="margin:14px 0 6px">Siempre en tu bolso</h3><ul class="nudo-tips">${KIT_SIEMPRE.map(x => `<li>${x}</li>`).join('')}</ul>
+    <p class="nota">Medidas orientativas, sin marcas. Pregunta en tu tienda local: cuéntale dónde y desde dónde pescas. Cuando lo tengas, agrégalo a tu caja.</p>
+    <p class="nota">Recomendado por el grupo de pescadores de Pique.</p>`);
+}
+/* ---------- Aviso de versión nueva ---------- */
+function avisoActualizar() {
+  if ($('#act-nueva')) return;
+  const d = document.createElement('div'); d.id = 'act-nueva'; d.className = 'act-nueva'; d.setAttribute('role', 'status');
+  d.innerHTML = '<span>Hay una versión nueva de Pique.</span><button type="button" class="btn prim">Actualizar</button><button type="button" class="act-x" aria-label="Más tarde">×</button>';
+  d.querySelector('.btn').onclick = () => location.reload();
+  d.querySelector('.act-x').onclick = () => d.remove();
+  document.body.appendChild(d);
+}
 /* ---------- Álbum de señuelos: siluetas propias que se desbloquean al agregar el señuelo a Mi caja ---------- */
 const SIL = (d, extra = '') => `<svg viewBox="0 0 100 40" aria-hidden="true"><path d="${d}" fill="currentColor"/>${extra}</svg>`;
 const ANZ = (x, y) => `<path d="M${x} ${y}v5a3 3 0 0 0 6 0M${x + 3} ${y + 5}v3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>`;
@@ -4145,6 +4234,13 @@ function panelAlbum() {
     ${propios.length ? `<p class="caja-gt" style="margin-top:12px">Tus señuelos propios <small>${propios.length}</small></p><div class="album-gal">${propios.map(it => { const n = pecesConItem(it); return `<button type="button" class="alb si propio" data-d="caja-ver" data-id="${it.id}">${it.foto ? `<img src="${it.foto}" alt="" loading="lazy">` : SIL_GEN}<span><b>${escH(it.cual)}</b><small>${n ? `${n} ${n === 1 ? 'pez' : 'peces'}` : 'Sin capturas aún'}</small></span></button>`; }).join('')}</div>
     <button type="button" class="enlace-nudo" data-album-sugerir style="margin:6px 0 0">Sugerir uno de estos para el álbum</button>` : ''}
     <p class="nota" style="margin:2px 0 12px">${ok < ALBUM.length ? 'Se completa al agregar señuelos a tu caja. Toca uno para ver para qué sirve.' : '¡Completaste el álbum!'}</p></div>`;
+}
+function tarjetaAlbum() {
+  const ok = ALBUM.filter(a => itemsAlbum(a).length), resto = ALBUM.filter(a => !itemsAlbum(a).length), muestra = [...ok, ...resto].slice(0, 6);
+  return `<button type="button" class="panel alb-tarjeta" data-ir-album><span class="alb-tt"><b>Tu álbum de señuelos</b><small>${ok.length} de ${ALBUM.length}</small></span>
+    <span class="alb-barra"><i style="width:${Math.round(100 * ok.length / ALBUM.length)}%"></i></span>
+    <span class="alb-mini">${muestra.map(a => `<span class="${itemsAlbum(a).length ? 'si' : ''}">${a.svg}</span>`).join('')}</span>
+    <span class="nota">${ok.length ? 'Toca para ver tu caja y completar el álbum.' : 'Agrega tus señuelos a la caja y ve completando el álbum.'}</span></button>`;
 }
 function abrirAlbum(id) {
   const a = ALBUM.find(x => x.id === id); if (!a) return;
@@ -4493,6 +4589,11 @@ function init() {
     const cp = e.target.closest('[data-comp-punto]'); if (cp) { compartirPunto(cp.dataset.compPunto); return; }
     if (e.target.closest('[data-novedades]')) { abrirNovedades(); return; }
     const alb = e.target.closest('[data-album]'); if (alb) { abrirAlbum(alb.dataset.album); return; }
+    if (e.target.closest('[data-kit-si]')) { store.set('principiante', true); renderDiario(); abrirKit(); return; }
+    if (e.target.closest('[data-kit-no]')) { store.set('principiante', false); renderDiario(); return; }
+    const km = e.target.closest('[data-kit-modo]'); if (km) { abrirKit(km.dataset.kitModo); return; }
+    if (e.target.closest('[data-kit]')) { abrirKit(); return; }
+    if (e.target.closest('[data-ir-album]')) { D.sub = 'caja'; renderDiario(); setTimeout(() => { const a = $('.album'); if (a) a.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 60); return; }
     if (e.target.closest('[data-album-otro]')) { const f = $('#f-caja'); if (f) { f.k.value = 'senuelo'; f.cual.value = ''; f.scrollIntoView({ block: 'center' }); f.cual.focus(); } return; }
     if (e.target.closest('[data-album-sugerir]')) { const l = miCaja().filter(it => it.k === 'senuelo' && !tipoAlbum(it)).map(it => '- ' + textoItem(it)).join('\n'); location.href = `mailto:contacto@alpique.cl?subject=${encodeURIComponent('Pique: señuelo para el álbum')}&body=${encodeURIComponent('Me gustaría que el álbum tuviera:\n' + l + '\n\nCómo le dicen en mi zona: \nPara qué lo uso: \n')}`; return; }
     const at = e.target.closest('[data-album-tengo]'); if (at) { const x = ALBUM.find(y => y.id === at.dataset.albumTengo); cerrarHoja(); D.sub = 'caja'; location.hash = '#diario'; renderDiario(); setTimeout(() => { const f = $('#f-caja'); if (f && x) { f.k.value = 'senuelo'; f.cual.value = x.n; f.scrollIntoView({ block: 'center' }); f.color.focus(); } }, 150); return; }
@@ -4561,7 +4662,11 @@ function init() {
   pr.addEventListener('pointercancel', () => { arrastrando = false; });
   pr.addEventListener('keydown', e => { if (e.target.id !== 'reloj-svg') return; if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { ponerHora(S.hora + 1); e.preventDefault(); } if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { ponerHora(S.hora - 1); e.preventDefault(); } });
   ruta(); cargar();
-  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    const habia = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.register('sw.js').then(reg => { document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); }); }).catch(() => {});
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (habia) avisoActualizar(); });
+  }
 }
 init();
 })();
