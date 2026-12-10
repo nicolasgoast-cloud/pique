@@ -746,12 +746,12 @@ html[data-tema="claro"] .ig-seguir{color:#fff}
 function quitar(rapido){var it=document.getElementById('intro');if(!it)return fin();if(rapido){it.classList.add('fuera');setTimeout(function(){it.remove();fin()},220)}else{it.remove();fin()}}
 try{if(de.classList.contains('sin-intro')){fin();return}var corta=de.classList.contains('intro-corta'),dura=corta?950:2400,it=document.getElementById('intro');
 it.addEventListener('pointerdown',function(){quitar(true)},{once:true});setTimeout(function(){quitar(false)},dura);
-var cv=document.getElementById('intro-cv'),g=cv.getContext('2d'),dpr=Math.min(2,window.devicePixelRatio||1),W=innerWidth,H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;
-var im=new Image(),quieto=matchMedia('(prefers-reduced-motion: reduce)').matches,t0=0,T=corta?.9:2.3,off=document.createElement('canvas');
-im.onload=function(){off.width=cv.width;off.height=cv.height;var o=off.getContext('2d'),k=Math.max(off.width/400,off.height/860),w=400*k,h=860*k;o.fillStyle='#121210';o.fillRect(0,0,off.width,off.height);o.drawImage(im,(off.width-w)/2,(off.height-h)/2,w,h);
-if(quieto){g.drawImage(off,0,0);return}var paso=Math.round(3*dpr),A0=10*dpr;
-function f(t){if(!document.getElementById('intro'))return;if(!t0)t0=t;var s=(t-t0)/1000,A=A0*Math.max(.25,1-s/T);g.fillStyle='#121210';g.fillRect(0,0,cv.width,cv.height);
-for(var y=0;y<cv.height;y+=paso){var dx=A*Math.sin(y/(46*dpr)-s*4.6)+A*.4*Math.sin(y/(19*dpr)+s*2.7);g.drawImage(off,0,y,cv.width,paso,dx-A0*1.5,y,cv.width+A0*3,paso)}requestAnimationFrame(f)}requestAnimationFrame(f)};im.src='img/intro-fondo.svg'}catch(e){fin()}})();</script>
+var cv=document.getElementById('intro-cv'),g=cv.getContext('2d'),dpr=Math.min(3,window.devicePixelRatio||1),W=innerWidth,H=innerHeight;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
+var im=new Image(),quieto=matchMedia('(prefers-reduced-motion: reduce)').matches,t0=0,T=corta?.9:2.3,off=document.createElement('canvas'),A0=10*dpr,pad=Math.ceil(A0*1.5);
+im.onload=function(){off.width=cv.width+2*pad;off.height=cv.height;var o=off.getContext('2d'),k=Math.max(off.width/400,off.height/860),w=400*k,h=860*k;o.fillStyle='#121210';o.fillRect(0,0,off.width,off.height);o.drawImage(im,(off.width-w)/2,(off.height-h)/2,w,h);
+if(quieto){g.drawImage(off,pad,0,cv.width,cv.height,0,0,cv.width,cv.height);return}var paso=Math.max(1,Math.round(dpr)),n=0,suma=0,ant=0;
+function f(t){if(!document.getElementById('intro'))return;if(!t0)t0=t;if(ant){suma+=t-ant;n++;if(n===6){if(suma/n>22)paso*=2;n=0;suma=0}}ant=t;var s=(t-t0)/1000,A=A0*Math.max(.25,1-s/T);
+for(var y=0;y<cv.height;y+=paso){var dx=A*Math.sin(y/(46*dpr)-s*4.6)+A*.18*Math.sin(y/(34*dpr)+s*2.7),hh=Math.min(paso,cv.height-y);g.drawImage(off,pad-dx,y,cv.width,hh,0,y,cv.width,hh)}requestAnimationFrame(f)}requestAnimationFrame(f)};im.src='img/intro-fondo.svg'}catch(e){fin()}})();</script>
 <header class="cab">
   <div class="wrap">
     <div class="cab-fila">
