@@ -532,6 +532,12 @@ html[data-tema="claro"] .leaflet-control-attribution{background:rgba(255,255,255
 .recuperar{margin:0 0 14px}.recuperar .enlace-nudo{font-weight:700}
 .con-foto .pd .seg{background:rgba(10,15,20,.6)}.con-foto .pd .pd-chips .btn,.con-foto .pd .btn:not(.prim){background:rgba(10,15,20,.62);color:#F3EEE3;border-color:rgba(243,238,227,.28)}.con-foto .pd-otro span{color:#E3DDD0}.con-foto .pd-otro select{background:rgba(10,15,20,.7);color:#F3EEE3}
 .pt-esp{margin:8px 0 0;font-size:14px;line-height:1.35;color:var(--suave)}.pt-esp b{color:var(--texto)}
+.album-gal{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:6px 0}
+.alb{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border-radius:12px;background:rgba(255,255,255,.04);border:1px dashed rgba(255,255,255,.18);color:rgba(150,170,185,.35);font:inherit;cursor:pointer}
+.alb svg{width:100%;height:auto}.alb small{font-size:10.5px;line-height:1.15;color:var(--suave);text-align:center}
+.alb.si{border-style:solid;border-color:rgba(79,182,240,.45);color:var(--acento,#4FB6F0);background:rgba(79,182,240,.08)}.alb.si small{color:var(--texto)}
+.alb-grande{color:rgba(150,170,185,.35);padding:8px 24px}.alb-grande.si{color:var(--acento,#4FB6F0)}.alb-grande svg{width:100%;height:auto}
+.caja-gt small{font-weight:600;color:var(--suave)}
 .nov-pie{margin-top:14px;padding-top:14px;border-top:1px solid var(--borde,rgba(255,255,255,.12));display:flex;flex-direction:column;gap:10px;align-items:flex-start}.nov-pie p{margin:0}
 .esp-grupo{margin:18px 0 10px;font-size:19px}.esp-grupo small{font-size:13px;color:var(--suave);font-weight:600}
 .esp-zonas{margin:-2px 0 8px;font-size:13px;color:var(--suave)}
@@ -2319,7 +2325,7 @@ function pito() {
 }
 
 /* ---------- Diario del pescador ---------- */
-const VERSION = '21.3, diciembre 2026';
+const VERSION = '21.4, diciembre 2026';
 const DB = { p: null };
 function abrirDB() {
   if (DB.p) return DB.p;
@@ -2401,6 +2407,7 @@ function panelCaja() {
   const fila = x => { const n = pecesConItem(x); return `<li>${miniItem(x)}<span>${escH(textoItem(x))}<small>${TIPO_CAJA[x.k]}${n ? `, ${n} ${n === 1 ? 'pez' : 'peces'}` : ''}</small></span><button type="button" class="quitar" data-d="caja-editar" data-id="${x.id}" aria-label="Editar ${escH(x.cual)}">Editar</button><button type="button" class="quitar reco" data-d="caja-reco" data-id="${x.id}" aria-label="Recomendar ${escH(x.cual)}">Recomendar</button></li>`; };
   return `<div class="panel" id="p-caja"><h3>Mi caja</h3>
     <p class="nota" style="margin:0 0 10px">Guarda tus señuelos, carnadas y equipos. Al registrar una captura los eliges con un toque, y aquí ves cuántos peces sacaste con cada uno.</p>
+    ${panelAlbum()}
     ${['senuelo', 'carnada', 'cana', 'carrete', 'linea', 'leader', 'equipo'].filter(k => grupo(k).length).map(k => `<p class="caja-gt">${TIPO_CAJA[k]}${grupo(k).length > 1 ? 's' : ''}</p><div class="caja-gal">${grupo(k).map(tile).join('')}</div>`).join('')}
     ${c.length ? '<p class="nota" style="margin:-4px 0 12px">Toca una imagen para verla en grande, editarla o recomendarla.</p>' : ''}
     <form id="f-caja" class="caja-form">
@@ -2608,11 +2615,11 @@ function accionConsejo(k) {
 const consejoAzar = c => { const l = CONSEJOS.filter(x => x.c === c); return l[Math.floor(Math.random() * l.length)].t; };
 
 // Novedades de la versión: se muestran una vez a quien ya usaba Pique
-const NOVEDADES = { v: '21.3', items: [
+const NOVEDADES = { v: '21.4', items: [
+  ['Álbum de señuelos', 'Ahora en Mi caja tienes un álbum con 10 tipos de señuelo: se completa a medida que agregas los tuyos y cada uno te dice para qué sirve y qué especies de tu zona lo atacan.'],
   ['Guía de especies completa', 'Ahora puedes ver 56 especies de Chile, según tu zona y si pescas desde orilla, roca o bote: las más buscadas, las que también pueden salir y las que conviene devolver.'],
   ['Especies según tu zona', 'Ahora la Guía y "Qué pescar hoy" muestran solo las especies que viven en la zona que eliges, de Arica a Magallanes. Y llegó la cabinza.'],
-  ['Tu índice', 'Ahora Pique aprende de tus capturas y te dice cómo viene hoy tu horario favorito, arriba en Pronóstico.'],
-  ['Modo sol', 'Ahora puedes leer la app a pleno sol, con alto contraste. Se activa al final del Diario, en Apariencia.']] };
+  ['Tu índice', 'Ahora Pique aprende de tus capturas y te dice cómo viene hoy tu horario favorito, arriba en Pronóstico.']] };
 function abrirNovedades() {
   store.set('novedades', NOVEDADES.v);
   abrirHoja(`<div class="sos-cab"><h2 id="hoja-tit" style="color:var(--texto)">Novedades de Pique</h2><button type="button" class="sos-cerrar" data-h="cerrar">Cerrar</button></div>
@@ -4084,6 +4091,54 @@ function renderAvisoNormaForm() {
   box.innerHTML = especie ? `<p class="norma-tit">Normativa: ${textoNorma(especie)}</p>${htmlAvisos(av.filter(a => a.nivel !== 'ok' || !v.devuelto))}` : '';
 }
 
+/* ---------- Álbum de señuelos: siluetas propias que se desbloquean al agregar el señuelo a Mi caja ---------- */
+const SIL = (d, extra = '') => `<svg viewBox="0 0 100 40" aria-hidden="true"><path d="${d}" fill="currentColor"/>${extra}</svg>`;
+const ANZ = (x, y) => `<path d="M${x} ${y}v5a3 3 0 0 0 6 0M${x + 3} ${y + 5}v3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>`;
+const ALBUM = [
+  { id: 'jig', n: 'Jig metálico', re: /jig(?!.*(bucktail|pelo))|metal/, svg: SIL('M8 20c6-6 30-9 62-6 10 1 18 3 22 6-4 3-12 5-22 6-32 3-56 0-62-6z', ANZ(8, 21)),
+    que: 'Pieza de metal pesada que se lanza muy lejos y baja rápido.', rec: 'Lanza y recoge rápido a tirones. Desde bote, suéltalo al fondo y súbelo a tirones (jigging).' },
+  { id: 'minnow', n: 'Minnow', re: /minnow|rapala|crank/, svg: SIL('M14 20c4-8 26-11 52-8 10 1 18 4 22 8-4 4-12 7-22 8-26 3-48 0-52-8zM14 18l-10 6 2 2 9-4z', ANZ(38, 27) + ANZ(68, 26)),
+    que: 'Imita un pez chico. La paleta de la boca lo hace nadar a una profundidad fija.', rec: 'Recogida constante a media agua, con pausas cortas.' },
+  { id: 'jerk', n: 'Jerkbait', re: /jerk/, svg: SIL('M10 20c4-5 30-7 60-5 12 1 20 2 24 5-4 3-12 4-24 5-30 2-56 0-60-5zM10 19l-6 3 1 1 6-2z', ANZ(36, 23) + ANZ(70, 23)),
+    que: 'Minnow largo y delgado que se mueve a tirones, como un pez herido.', rec: 'Tirones cortos con la puntera y pausas. Muchas veces pica en la pausa.' },
+  { id: 'paseante', n: 'Paseante', re: /paseante|stick|walk/, svg: SIL('M6 20c2-6 22-8 56-6 16 1 26 3 32 6-6 3-16 5-32 6-34 2-54 0-56-6z', ANZ(34, 24) + ANZ(72, 24)),
+    que: 'Señuelo de superficie sin paleta que camina de lado a lado.', rec: 'Golpes rítmicos de puntera para que zigzaguee (walking the dog).' },
+  { id: 'popper', n: 'Popper', re: /popper/, svg: SIL('M12 13c4 3 4 11 0 14 6 2 30 3 52 1 8-1 14-4 16-8-2-4-8-7-16-8-22-2-46-1-52 1z', '<path d="M80 20l12-6M80 20l13 0M80 20l12 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>' + ANZ(36, 26) + ANZ(62, 26)),
+    que: 'Señuelo de superficie con boca cóncava que salpica y hace ruido.', rec: 'Tirones secos para que salpique, con pausas. Ideal cuando los peces comen arriba.' },
+  { id: 'vinilo', n: 'Vinilo con cabeza plomada', re: /vinil|shad|goma|paddle|blando/, svg: SIL('M8 20a7 7 0 1 1 14 0 7 7 0 1 1-14 0zM22 16c14-2 40-2 54 1 4 1 6 2 6 3s-2 2-6 3c-14 3-40 3-54 1zM82 20l10-9v18z', '<path d="M15 13V5c0-2 4-2 4 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>'),
+    que: 'Cuerpo blando de goma montado en un anzuelo con plomo en la cabeza.', rec: 'Déjalo tocar fondo y recoge lento con saltitos. Muchos peces pican en la caída.' },
+  { id: 'cuchara', n: 'Cuchara', re: /cuchar|spinner|ondulante/, svg: SIL('M16 20c0-7 14-11 34-11s30 5 30 11-10 11-30 11-34-4-34-11z', '<path d="M16 20H6M80 20h6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>' + ANZ(86, 15)),
+    que: 'Lámina de metal que brilla y vibra al nadar. Hay ondulantes y giratorias (cucharillas).', rec: 'Recogida constante: más lenta para que ondule, más rápida si hay corriente.' },
+  { id: 'bucktail', n: 'Bucktail', re: /bucktail|pelo/, svg: SIL('M8 20a8 8 0 1 1 16 0 8 8 0 1 1-16 0zM24 17c20-4 44-6 68-4-16 2-20 4-22 7 2 3 6 5 22 7-24 2-48 0-68-4z', '<path d="M16 12V4c0-2 5-2 5 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>'),
+    que: 'Cabeza plomada con pelo o fibra que ondula en el agua.', rec: 'Saltos cerca del fondo con pausas, o recogida lenta y continua.' },
+  { id: 'potera', n: 'Potera', re: /poter|calamar|jibia|squid|egi/, svg: SIL('M14 20c4-6 24-8 50-6 8 1 12 3 14 6-2 3-6 5-14 6-26 2-46 0-50-6zM6 18l8 1v2l-8 1z', '<path d="M80 20l10-8M80 20h12M80 20l10 8M84 20l8-4M84 20l8 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>'),
+    que: 'Señuelo con coronas de agujas sin rebarba, hecho para jibia y calamar.', rec: 'Desde bote o muelle, al atardecer o de noche: súbela lento y déjala caer.' },
+  { id: 'pluma', n: 'Pluma de trolling', re: /pluma|pato|troll|curric/, svg: SIL('M8 20c0-6 6-8 14-8h8v16h-8c-8 0-14-2-14-8z', '<path d="M30 13c20-2 40 0 62-4M30 17c22 0 42 1 62-1M30 20h62M30 23c22 0 42-1 62 1M30 27c20 2 40 0 62 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/>'),
+    que: 'Cabeza con faldón de plumas o fibras, para arrastrar detrás de un bote en marcha.', rec: 'Curricán: arrástrala a velocidad constante detrás del bote.' }
+];
+const tipoAlbum = it => it && (it.k === 'senuelo' || it.k === 'carnada') ? (ALBUM.find(a => a.re.test(minus(it.cual))) || null) : null;
+const itemsAlbum = a => miCaja().filter(it => tipoAlbum(it) === a);
+function especiesAlbum(a) {
+  const zona = lugarActual().zona || masCercano(lugarActual()).l.zona;
+  return Object.entries(SENUELOS).filter(([n, l]) => l.some(x => a.re.test(minus(x.s)) || (a.id === 'cuchara' && /cuchar/.test(minus(x.s))))).map(([n]) => n)
+    .filter(n => { const e = ESPECIES.find(x => x.nombre === n); return e && (!e.zonas || e.zonas.includes(zona)); });
+}
+function panelAlbum() {
+  const ok = ALBUM.filter(a => itemsAlbum(a).length).length;
+  return `<div class="album"><p class="caja-gt">Álbum de señuelos <small>${ok} de ${ALBUM.length}</small></p>
+    <div class="album-gal">${ALBUM.map(a => { const t = itemsAlbum(a).length; return `<button type="button" class="alb${t ? ' si' : ''}" data-album="${a.id}" aria-label="${a.n}${t ? '' : ', aún no lo tienes'}">${a.svg}<small>${a.n}</small></button>`; }).join('')}</div>
+    <p class="nota" style="margin:2px 0 12px">${ok < ALBUM.length ? 'Se completa al agregar señuelos a tu caja. Toca uno para ver para qué sirve.' : '¡Completaste el álbum!'}</p></div>`;
+}
+function abrirAlbum(id) {
+  const a = ALBUM.find(x => x.id === id); if (!a) return;
+  const its = itemsAlbum(a), esp = especiesAlbum(a), peces = its.reduce((n, it) => n + pecesConItem(it), 0);
+  abrirHoja(`<div class="sos-cab"><h2 id="hoja-tit" style="color:var(--texto)">${a.n}</h2><button type="button" class="sos-cerrar" data-h="cerrar">Cerrar</button></div>
+    <div class="alb-grande${its.length ? ' si' : ''}">${a.svg}</div>
+    <p>${a.que}</p><p><b>Cómo se usa.</b> ${a.rec}</p>
+    <p><b>En tu zona lo atacan:</b> ${esp.length ? esp.join(', ') : 'el grupo aún no lo confirma. Si te funcionó, cuéntanos.'}</p>
+    ${its.length ? `<p class="sen-tu">En tu caja: ${its.map(it => escH(textoItem(it))).join('; ')}. ${peces ? `${peces} ${peces === 1 ? 'pez' : 'peces'} en tu diario.` : 'Aún sin capturas con él.'}</p>`
+      : `<p class="nota">Aún no está en tu caja. Cuando lo tengas, agrégalo y se desbloquea.</p><button type="button" class="btn prim grande" data-album-tengo="${a.id}" style="width:100%">Ya lo tengo</button>`}`);
+}
 /* ---------- Qué tirar hoy: señuelos sugeridos ---------- */
 const SENUELOS = {
   'Bonito': [
@@ -4119,7 +4174,7 @@ function renderSenuelos(d) {
   const especies = ESPECIES.filter(e => SENUELOS[e.nombre] && e.modos.includes(S.modo) && e.meses.includes(mes) && (!e.zonas || e.zonas.includes(zona)) && !enVeda(NORMAS[e.nombre], d.fecha, zona)).slice(0, 3);
   if (!especies.length) { el.hidden = true; el.innerHTML = ''; return; }
   const turbia = aguaTurbia(x), luz = lunaYLuz(d, h), pesado = (r.viento != null && r.viento >= 20) || (r.ola != null && r.ola >= 1.5);
-  const color = turbia || luz !== 'sol' ? (luz === 'noche' ? 'oscuros que marquen silueta (negro, morado) o con brillo' : 'fuertes o con brillo (chartreuse, rosado, dorado)') : 'naturales y plateados (sardina, blanco perla)';
+  const color = (turbia || luz !== 'sol' ? (luz === 'noche' ? 'oscuros que marquen silueta (negro, morado) o con brillo' : 'fuertes o con brillo (chartreuse, rosado, dorado)') : 'naturales y plateados (sardina, blanco perla)') + (S.modo === 'bote' ? '; en jig bajo los 20 m, fosforescentes o UV' : '');
   el.hidden = false;
   el.innerHTML = `<h3>Qué pescar hoy y con qué<small>mejor ventana ${textoVentana(w)}, actividad ${TXT_ACT[actividad(w.v)].toLowerCase()}</small></h3>
     <p class="nota" style="margin:0 0 10px">Para esa hora: ${luz === 'noche' ? 'de noche' : luz === 'penumbra' ? 'con poca luz' : 'con sol'}, ${turbia ? 'agua probablemente turbia por el oleaje o la lluvia' : 'agua probablemente clara'}${r.viento != null ? `, viento ${Math.round(r.viento)} km/h` : ''}. Colores ${color}${pesado ? '; usa el peso alto del rango para lanzar lejos y mantenerlo abajo' : ''}.</p>
@@ -4419,6 +4474,8 @@ function init() {
     const pl = e.target.closest('[data-plan="abrir"]'); if (pl) abrirPlan();
     const cp = e.target.closest('[data-comp-punto]'); if (cp) { compartirPunto(cp.dataset.compPunto); return; }
     if (e.target.closest('[data-novedades]')) { abrirNovedades(); return; }
+    const alb = e.target.closest('[data-album]'); if (alb) { abrirAlbum(alb.dataset.album); return; }
+    const at = e.target.closest('[data-album-tengo]'); if (at) { const x = ALBUM.find(y => y.id === at.dataset.albumTengo); cerrarHoja(); D.sub = 'caja'; location.hash = '#diario'; renderDiario(); setTimeout(() => { const f = $('#f-caja'); if (f && x) { f.k.value = 'senuelo'; f.cual.value = x.n; f.scrollIntoView({ block: 'center' }); f.color.focus(); } }, 150); return; }
     const et = e.target.closest('[data-esp-todas]'); if (et) { S.espTodas = et.dataset.espTodas === '1'; renderEspecies(); return; }
     const pdm = e.target.closest('[data-pd-modo]'); if (pdm) { S.modo = pdm.dataset.pdModo; store.set('modo', S.modo); document.querySelectorAll('[data-pd-modo]').forEach(b => b.setAttribute('aria-pressed', b === pdm)); render(); return; }
     const pdl = e.target.closest('[data-pd-lugar]'); if (pdl) { irDestino(pdl.dataset.pdLugar); return; }
