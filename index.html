@@ -532,6 +532,7 @@ html[data-tema="claro"] .leaflet-control-attribution{background:rgba(255,255,255
 .recuperar{margin:0 0 14px}.recuperar .enlace-nudo{font-weight:700}
 .con-foto .pd .seg{background:rgba(10,15,20,.6)}.con-foto .pd .pd-chips .btn,.con-foto .pd .btn:not(.prim){background:rgba(10,15,20,.62);color:#F3EEE3;border-color:rgba(243,238,227,.28)}.con-foto .pd-otro span{color:#E3DDD0}.con-foto .pd-otro select{background:rgba(10,15,20,.7);color:#F3EEE3}
 .pt-esp{margin:8px 0 0;font-size:14px;line-height:1.35;color:var(--suave)}.pt-esp b{color:var(--texto)}
+.nov-pie{margin-top:14px;padding-top:14px;border-top:1px solid var(--borde,rgba(255,255,255,.12));display:flex;flex-direction:column;gap:10px;align-items:flex-start}.nov-pie p{margin:0}
 .esp-grupo{margin:18px 0 10px;font-size:19px}.esp-grupo small{font-size:13px;color:var(--suave);font-weight:600}
 .esp-zonas{margin:-2px 0 8px;font-size:13px;color:var(--suave)}
 .pd-chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}.pd-chips .btn{border-radius:999px}
@@ -2318,7 +2319,7 @@ function pito() {
 }
 
 /* ---------- Diario del pescador ---------- */
-const VERSION = '19, diciembre 2026';
+const VERSION = '21.3, diciembre 2026';
 const DB = { p: null };
 function abrirDB() {
   if (DB.p) return DB.p;
@@ -2616,6 +2617,7 @@ function abrirNovedades() {
   store.set('novedades', NOVEDADES.v);
   abrirHoja(`<div class="sos-cab"><h2 id="hoja-tit" style="color:var(--texto)">Novedades de Pique</h2><button type="button" class="sos-cerrar" data-h="cerrar">Cerrar</button></div>
     <ul class="nudo-tips">${NOVEDADES.items.map(([t, d]) => `<li><b>${t}.</b> ${d}</li>`).join('')}</ul>
+    <div class="nov-pie"><p><b>Pique la hacemos entre todos.</b> ¿Una idea, un error o un dato de tu zona? Escríbenos.</p><a class="btn" href="${enlaceContacto()}">Enviar sugerencia</a></div>
     <button type="button" class="btn prim grande" data-h="cerrar" style="width:100%;margin-top:12px">Entendido</button>`);
 }
 function revisarNovedades() {
