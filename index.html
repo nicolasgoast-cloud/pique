@@ -2503,6 +2503,9 @@ function revisarPreguntaDestino() {
   S.pdPendiente = true;
   setTimeout(() => { if ($('#hoja').hidden) preguntaDestino(); else { S.pdPendiente = false; } }, quieto ? 700 : 2250);
 }
+/* Nombres de ejemplo en los formularios: cambian cada vez */
+const EJEMPLOS = [['Camila', 'La Roquera'], ['Matías', 'El Lenguadero'], ['Fernanda', 'La del Jig'], ['Tomás', 'El Paciente'], ['Javiera', 'La Madrugadora'], ['Diego', 'El Pejerrey']];
+const EJ = EJEMPLOS[Math.floor(Math.random() * EJEMPLOS.length)];
 const CONTACTO_VISIBLE = true; // reactivado el 9-12-2026 (v19)
 // Correo de contacto con versión y equipo, para entender el problema
 function enlaceContacto() {
@@ -2586,9 +2589,9 @@ function abrirBienvNombre() {
     ${puntosBienv(3)}
     <h2 id="hoja-tit">¿Cómo te llaman en la pesca?</h2>
     <p>Sin correo ni contraseña. Tu nombre, tu apodo y tu código aparecen cuando compartes una captura o tu diario.</p>
-    <label class="bienv-nombre">Tu nombre (obligatorio)<input id="bienv-nombre" maxlength="30" autocomplete="given-name" placeholder="Ej. Sebastián" required value="${escH(store.get('pescador', '') || '')}"></label>
-    <label class="bienv-nombre">Tu apodo de pescador (opcional)<input id="bienv-apodo" maxlength="24" autocomplete="off" placeholder="Ej. El Corvinero" value="${escH(store.get('apodo', '') || '')}"></label>
-    <p class="firma-prev" id="firma-prev" aria-live="polite">Así te verán tus amigos: <b>${escH(firmaPescador(store.get('pescador', '') || 'Sebastián', store.get('apodo', '') || 'El Corvinero'))}</b></p>
+    <label class="bienv-nombre">Tu nombre (obligatorio)<input id="bienv-nombre" maxlength="30" autocomplete="given-name" placeholder="Ej. ${EJ[0]}" required value="${escH(store.get('pescador', '') || '')}"></label>
+    <label class="bienv-nombre">Tu apodo de pescador (opcional)<input id="bienv-apodo" maxlength="24" autocomplete="off" placeholder="Ej. ${EJ[1]}" value="${escH(store.get('apodo', '') || '')}"></label>
+    <p class="firma-prev" id="firma-prev" aria-live="polite">Así te verán tus amigos: <b>${escH(firmaPescador(store.get('pescador', '') || EJ[0], store.get('apodo', '') || EJ[1]))}</b></p>
     <small class="ayuda" style="color:#D3CDBF">El código #${cod} es solo tuyo: lo crea tu teléfono al azar y te distingue de otros pescadores con el mismo nombre. Se guarda en tu respaldo del diario.</small>
     <p class="bienv-error" id="bienv-error" hidden>Escribe tu nombre para continuar (al menos 2 letras).</p>
     <div class="bienv-acc"><button type="button" class="btn prim grande" data-h="bienv-ok">Continuar</button></div>
@@ -3565,7 +3568,7 @@ function renderDiario() {
   if (sub === 'amigos') cuerpo = panelAmigos() + panelRecos();
   if (sub === 'mas') cuerpo = `<div class="panel respaldo"><h3>Respaldo</h3><p class="nota" style="margin:0 0 10px">Tu diario, tu caja, tus limpiezas, puntos, lugares útiles y senderos se guardan solo en este teléfono. Si borras la app o los datos del navegador, se pierden. Haz un respaldo de vez en cuando y guárdalo en Archivos, Drive o tu correo.</p>
       <div class="cal-btns" style="margin:0"><button type="button" class="btn" data-d="exportar">Guardar mis datos</button><label class="btn"><input type="file" accept="application/json,.json" class="sr" id="d-importar">Traer mis datos</label></div><p class="nota" id="d-msg"></p></div>
-      <div class="panel"><h3>Tu nombre de pescador</h3><form id="f-nombre" class="caja-form"><label class="ancho">Nombre<input name="nombre" maxlength="30" autocomplete="given-name" value="${escH(store.get('pescador', '') || '')}" placeholder="Ej. Sebastián"></label><label class="ancho">Apodo (opcional)<input name="apodo" maxlength="24" autocomplete="off" value="${escH(store.get('apodo', '') || '')}" placeholder="Ej. El Corvinero"></label><p class="nota ancho" style="margin:0">Así apareces al compartir: <b>${escH(firmaPescador() || 'escribe tu nombre')}</b>. El código #${codigoPescador()} lo crea tu teléfono y viaja en tu respaldo.</p><button type="submit" class="btn ancho">Guardar</button></form></div>
+      <div class="panel"><h3>Tu nombre de pescador</h3><form id="f-nombre" class="caja-form"><label class="ancho">Nombre<input name="nombre" maxlength="30" autocomplete="given-name" value="${escH(store.get('pescador', '') || '')}" placeholder="Ej. ${EJ[0]}"></label><label class="ancho">Apodo (opcional)<input name="apodo" maxlength="24" autocomplete="off" value="${escH(store.get('apodo', '') || '')}" placeholder="Ej. ${EJ[1]}"></label><p class="nota ancho" style="margin:0">Así apareces al compartir: <b>${escH(firmaPescador() || 'escribe tu nombre')}</b>. El código #${codigoPescador()} lo crea tu teléfono y viaja en tu respaldo.</p><button type="submit" class="btn ancho">Guardar</button></form></div>
       <div class="panel"><h3>Privacidad y datos</h3><ul class="priv">
         <li><b>Tus datos quedan en este teléfono.</b> Capturas, fotos, puntos, caja, limpiezas y tu nombre se guardan solo aquí. Pique no tiene cuentas ni publicidad.</li>
         <li><b>Contador anónimo.</b> Para saber a cuántos pescadores llegamos, Pique cuenta las aperturas y algunos hitos (instalarla, completar la bienvenida, registrar o compartir una captura) con GoatCounter, sin cookies y sin tu nombre, ubicación, fotos ni datos de tus capturas.</li>
@@ -4162,7 +4165,7 @@ function init() {
     }
   });
   hoja.addEventListener('submit', e => { if (e.target.id === 'f-cap') { e.preventDefault(); guardarCaptura(e.target); } if (e.target.id === 'f-limp') { e.preventDefault(); guardarLimpieza(e.target); } if (e.target.id === 'f-caja-ed') { e.preventDefault(); guardarEditarCaja(e.target); } if (e.target.id === 'f-plan') { e.preventDefault(); guardarPlan(e.target); } });
-  hoja.addEventListener('input', e => { if (e.target.closest('#f-cap')) renderAvisoNormaForm(); if (e.target.id === 'bienv-nombre' || e.target.id === 'bienv-apodo') { const fp = $('#firma-prev'); if (fp) fp.innerHTML = `Así te verán tus amigos: <b>${escH(firmaPescador($('#bienv-nombre').value || 'Sebastián', $('#bienv-apodo').value))}</b>`; } });
+  hoja.addEventListener('input', e => { if (e.target.closest('#f-cap')) renderAvisoNormaForm(); if (e.target.id === 'bienv-nombre' || e.target.id === 'bienv-apodo') { const fp = $('#firma-prev'); if (fp) fp.innerHTML = `Así te verán tus amigos: <b>${escH(firmaPescador($('#bienv-nombre').value || EJ[0], $('#bienv-apodo').value || ($('#bienv-nombre').value ? '' : EJ[1])))}</b>`; } });
   hoja.addEventListener('change', e => { if (e.target.closest('#f-cap')) setTimeout(renderAvisoNormaForm, 0); if (e.target.id === 'env-lugar' && F.envIds) prepararEnlaceCapturas(F.envIds); });
   let tEnl = null;
   hoja.addEventListener('input', e => {
