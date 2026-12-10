@@ -855,7 +855,7 @@ lanzar(de.classList.contains('intro-corta'))})();</script>
     <p class="esp-intro" id="esp-intro"></p>
     <div class="fichas" id="fichas"></div>
     <p class="nota" style="margin:0 0 10px">¿Tienes fotos de las especies sin foto? Regístralas en tu diario y envíalas al grupo: las sumamos con tu crédito.</p>
-    <p class="nota">Zonas, épocas reproductivas y conservación: Godoy y otros (2024), "Peces litorales óseos de Chile continental" (The Nature Conservancy, Oceanósfera y SECOS); Reyes y Hüne, "Peces del Sur de Chile"; The Nature Conservancy (2020), "Peces litorales de Chile". Las zonas son generales: no aseguran que la especie esté en una playa puntual.</p>
+    <p class="nota">Zonas, épocas reproductivas y conservación: Godoy y otros (2024), "Peces litorales óseos de Chile continental" (The Nature Conservancy, Oceanósfera y SECOS); Reyes y Hüne, "Peces del Sur de Chile"; The Nature Conservancy (2020), "Peces litorales de Chile"; Sernapesca (2012), "Fichas ícticas de especies para la pesca recreativa en Chile"; Medina, Vega y Araya (2004), "Guía de peces marinos de la zona norte de Chile" (Universidad Arturo Prat). Las zonas son generales: no aseguran que la especie esté en una playa puntual.</p>
     <p class="aviso-legal">Antes de salir, revisa vedas y tallas mínimas en Sernapesca, y el estado del puerto con la Capitanía de Puerto. Si el puerto está cerrado, no se pesca desde roca ni en bote. Las temporadas son orientativas. Normativa según Subpesca, Res. Ex. N° 443 (17-02-2025) y resumen de Sernapesca 2024-2025: tope de 10 ejemplares por jornada sumando las especies reguladas; una vez alcanzado el límite, todo lo demás se devuelve al mar. Esta información no reemplaza la norma oficial. Fotos propias del grupo y de Wikimedia Commons bajo licencias Creative Commons que permiten su uso, con su autor en cada imagen.</p>
     </div>
     <div id="g-nudos" hidden></div>
@@ -973,13 +973,13 @@ const ESPECIES = [
     carnada: 'Gusano, camarón o pulga de mar.', tecnica: 'Pesca de fondo en desembocaduras y esteros (Aconcagua, Maipo).', cuando: 'Con marea llenante.' },
   { nombre: 'Rollizo', cient: 'Pinguipes chilensis', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'sur', 'austral'], modos: ['roca', 'bote'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
     carnada: 'Jaiba, choro, lapa o camarón.', tecnica: 'Fondo entre rocas con plomo corredizo y anzuelo firme.', cuando: 'Mar moderado, con algo de espuma en la roca.' },
-  { nombre: 'Vieja', cient: 'Graus nigra', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'sur'], modos: ['roca'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
+  { nombre: 'Vieja', cient: 'Graus nigra', zonas: ['norte', 'nortechico', 'centro', 'centrosur'], modos: ['roca'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
     carnada: 'Jaiba, cangrejo o choro.', tecnica: 'Fondo pegado a la roca, en cuevas y grietas. Hay que sacarla rápido de la piedra.', cuando: 'Mar con movimiento suave.' },
   { nombre: 'Cabrilla', cient: 'Paralabrax humeralis', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'sur', 'austral'], modos: ['roca', 'bote'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
     carnada: 'Jibia o camarón. Jigs y vinilos.', tecnica: 'Fondos rocosos. Desde bote, jig vertical sobre las piedras.', cuando: 'Cambios de marea.' },
-  { nombre: 'Jerguilla', cient: 'Aplodactylus punctatus', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'sur'], modos: ['roca'], meses: [10,11,12,1,2,3], mar: 'calma',
+  { nombre: 'Jerguilla', cient: 'Aplodactylus punctatus', zonas: ['norte', 'nortechico', 'centro', 'centrosur'], modos: ['roca'], meses: [10,11,12,1,2,3], mar: 'calma',
     carnada: 'Huiro, luga o choro picado.', tecnica: 'Boya cerca de los bosques de algas.', cuando: 'Mar tranquilo y agua clara.' },
-  { nombre: 'Blanquillo', cient: 'Prolatilus jugularis', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'sur', 'austral'], modos: ['bote'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'calma',
+  { nombre: 'Blanquillo', cient: 'Prolatilus jugularis', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'sur'], modos: ['bote'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'calma',
     carnada: 'Jibia o camarón.', tecnica: 'Fondo sobre arena desde bote, entre 20 y 60 m.', cuando: 'Mar calmo y poco viento.' },
   { nombre: 'Jurel', cient: 'Trachurus murphyi', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'sur', 'austral'], modos: ['bote', 'roca'], meses: [12,1,2,3,4], mar: 'any',
     carnada: 'Plumas, jigs metálicos o jibia.', tecnica: 'Buscar cardúmenes y aves trabajando sobre el agua.', cuando: 'Verano, con agua más templada.' },
@@ -999,10 +999,20 @@ const ESPECIES = [
     carnada: 'Come sobre todo algas y anda en grupos entre roca y arena.', tecnica: 'Cerca de las rocas y de los fondos de arena, donde anda en grupos.', cuando: 'Todo el año; evita enero y febrero, su época reproductiva.' },
   { nombre: 'Baunco', cient: 'Girella laevifrons', tambien: 'alpargata', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'sur'], modos: ['roca'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'mov',
     carnada: 'Come pequeños moluscos y algas: prueba con choro o lapa.', tecnica: 'Roqueríos con mucho oleaje y poca profundidad, en grupos de 5 a 10.', cuando: 'Todo el año; evita enero y febrero, su época reproductiva.' },
-  { nombre: 'Pintacha', cient: 'Cheilodactylus variegatus', tambien: 'bilagay', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'sur'], modos: ['roca', 'bote'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
+  { nombre: 'Pintacha', cient: 'Cheilodactylus variegatus', tambien: 'bilagay', zonas: ['norte', 'nortechico', 'centro', 'centrosur'], modos: ['roca', 'bote'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
     carnada: 'Come crustáceos, moluscos y erizos: prueba con jaiba, choro o camarón.', tecnica: 'Fondos rocosos con huiros (bosques de algas pardas).', cuando: 'Todo el año; evita abril y mayo, su época reproductiva.' },
   { nombre: 'Chancharro', cient: 'Sebastes oculatus', tambien: 'cabrilla o cascajo', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'sur', 'austral'], modos: ['roca', 'bote'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
-    carnada: 'Come peces y crustáceos: jibia, camarón o pescado.', tecnica: 'Fondos rocosos, desde la costa hasta mucha profundidad.', cuando: 'Todo el año; evita junio y julio, su época reproductiva.' }
+    carnada: 'Come peces y crustáceos: jibia, camarón o pescado.', tecnica: 'Fondos rocosos, desde la costa hasta mucha profundidad.', cuando: 'Todo el año; evita junio y julio, su época reproductiva.' },
+  { nombre: 'Lenguado de ojo chico', cient: 'Paralichthys microps', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'sur', 'austral'], modos: ['orilla', 'bote'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'calma',
+    carnada: 'Le gustan especialmente los pejerreyes; también otros peces chicos.', tecnica: 'Fondos de arena entre 10 y 40 m; sale a cazar hasta el borde de la playa.', cuando: 'Todo el año, con mar calmo.' },
+  { nombre: 'Roncacho', cient: 'Sciaena deliciosa', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'sur'], modos: ['orilla', 'bote'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
+    carnada: 'Come pequeños crustáceos y gusanos de mar, y a veces sardina: prueba con gusano de mar o camarón.', tecnica: 'Fondos de arena de la costa.', cuando: 'Todo el año.' },
+  { nombre: 'Cojinoba del norte', cient: 'Seriolella violacea', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'sur'], modos: ['bote'], meses: [1,2,3,4,5,6,7,9,10,11,12], mar: 'any',
+    carnada: 'Come peces chicos (sardina, anchoveta, jurel chico) y pequeños crustáceos.', tecnica: 'Anda en cardúmenes, a media agua, sobre la plataforma cerca de la costa.', cuando: 'Todo el año; en Arica a Coquimbo está en veda todo agosto.' },
+  { nombre: 'Pejeperro', cient: 'Semicossyphus darwini', zonas: ['norte', 'nortechico', 'centro', 'centrosur'], modos: ['roca', 'bote'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
+    carnada: 'Come chitones, almejas, crustáceos y erizos.', tecnica: 'Roqueríos con huiros. Es una especie muy disminuida: si la sacas con línea, devuélvela.', cuando: 'Todo el año; evita el verano, su época reproductiva.' },
+  { nombre: 'Acha', cient: 'Medialuna ancietae', tambien: 'chino', zonas: ['norte'], modos: ['roca'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'mov',
+    carnada: 'Come algas y pequeños crustáceos de los choritos.', tecnica: 'Roqueríos con mucho oleaje, de 1 a 2,5 m. Muestra una disminución dramática: si la sacas con línea, devuélvela.', cuando: 'Todo el año; evita diciembre y enero, su época reproductiva.' }
 ];
 
 /* Fotos con licencia libre (Wikimedia Commons e iNaturalist), con su crédito */
@@ -1817,7 +1827,7 @@ const CIENCIA = {
   'Cabrilla': { repro: 'marzo a mayo', cons: 'media', libera: true }, 'Róbalo': { repro: 'enero y febrero', cons: 'media', libera: true },
   'Sierra': { repro: 'enero a marzo', cons: 'muy alta' }, 'Baunco': { repro: 'enero y febrero', cons: 'media', libera: true },
   'Vieja': { repro: 'octubre y noviembre', cons: 'muy alta', libera: true }, 'Chancharro': { repro: 'junio y julio', cons: 'media', libera: true },
-  'Lenguado': { repro: 'agosto y septiembre', cons: 'muy alta' }, 'Congrio': { repro: 'agosto a octubre y diciembre a marzo (congrio colorado)', cons: 'muy alta' }
+  'Lenguado': { repro: 'agosto y septiembre', cons: 'muy alta' }, 'Pejeperro': { repro: 'enero y febrero', cons: 'muy alta', libera: true }, 'Acha': { repro: 'diciembre y enero', cons: 'muy alta', libera: true }, 'Congrio': { repro: 'agosto a octubre y diciembre a marzo (congrio colorado)', cons: 'muy alta' }
 };
 function textoCuidar(n) {
   const c = CIENCIA[n]; if (!c) return '';
