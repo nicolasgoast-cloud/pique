@@ -860,7 +860,7 @@ lanzar(de.classList.contains('intro-corta'))})();</script>
     <div class="fichas" id="fichas"></div>
     <p class="aviso-legal">Revisa vedas y tallas en Sernapesca y el estado del puerto antes de salir. Esta guía no reemplaza la norma oficial.</p>
     <details class="plg fuentes"><summary><h3>Fuentes y créditos</h3></summary>
-      <p class="nota">Zonas, épocas reproductivas y conservación: Godoy y otros (2024), "Peces litorales óseos de Chile continental" (The Nature Conservancy, Oceanósfera y SECOS); Reyes y Hüne, "Peces del Sur de Chile"; The Nature Conservancy (2020), "Peces litorales de Chile"; Sernapesca (2012), "Fichas ícticas de especies para la pesca recreativa en Chile"; Medina, Vega y Araya (2004), "Guía de peces marinos de la zona norte de Chile" (Universidad Arturo Prat).</p>
+      <p class="nota">Zonas, épocas reproductivas y conservación: Godoy y otros (2024), "Peces litorales óseos de Chile continental" (The Nature Conservancy, Oceanósfera y SECOS); Reyes y Hüne, "Peces del Sur de Chile"; The Nature Conservancy (2020), "Peces litorales de Chile"; Sernapesca (2012), "Fichas ícticas de especies para la pesca recreativa en Chile"; Medina, Vega y Araya (2004), "Guía de peces marinos de la zona norte de Chile" (Universidad Arturo Prat); FishBase. Estado de conservación según la Lista Roja de la UICN.</p>
       <p class="nota">Las zonas y temporadas son orientativas: no aseguran que la especie esté en una playa puntual. Si el puerto está cerrado, no se pesca desde roca ni en bote.</p>
       <p class="nota">Normativa: Subpesca, Res. Ex. N° 443 (17-02-2025) y resumen de Sernapesca 2024-2025. Tope de 10 ejemplares por jornada sumando las especies reguladas; alcanzado el límite, todo lo demás se devuelve al mar.</p>
       <p class="nota">Fotos propias del grupo y de Wikimedia Commons bajo licencias Creative Commons que permiten su uso, con su autor en cada imagen.</p>
@@ -1066,7 +1066,23 @@ const ESPECIES = [
   { nombre: 'Pejegallo', cient: 'Callorhinchus callorynchus', cat: 'protegida', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'sur', 'austral'], modos: ['orilla', 'bote'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
     carnada: 'No se debe retener.', tecnica: 'Fondos de arena. Si lo sacas, devuélvelo de inmediato al agua.', cuando: 'Solo captura y devolución todo el año.' },
   { nombre: 'Tollo común', cient: 'Mustelus mento', cat: 'protegida', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'sur', 'austral'], modos: ['orilla', 'bote'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
-    carnada: 'No se debe retener.', tecnica: 'Fondos de arena. Si lo sacas, devuélvelo de inmediato al agua.', cuando: 'Solo captura y devolución todo el año.' }
+    carnada: 'No se debe retener.', tecnica: 'Fondos de arena. Si lo sacas, devuélvelo de inmediato al agua.', cuando: 'Solo captura y devolución todo el año.' },
+  { nombre: 'Pampanito', cient: 'Stromateus stellatus', tambien: 'cagavino o pámpano', cat: 'buscada', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'sur', 'austral'], modos: ['orilla', 'roca', 'bote'], meses: [9,10,11,12,1,2,3], mar: 'any',
+    carnada: 'Cerca de la costa come crustáceos chicos, gusanos y luche; mar adentro, sardina y anchoveta.', tecnica: 'En cardúmenes cerca de la costa, sobre arena, fango y cerca de rocas sumergidas.', cuando: 'Primavera y verano; en otoño e invierno se va mar adentro.' },
+  { nombre: 'Borrachilla', cient: 'Scartichthys viridis', tambien: 'borracho', cat: 'tambien', zonas: ['norte', 'nortechico', 'centro'], modos: ['roca'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
+    carnada: 'Come sobre todo algas; a veces pulgas de mar, jaibas chicas, gusanos y choritos.', tecnica: 'Pozas y roqueríos de poca profundidad, hasta 10 m.', cuando: 'Todo el año. Los pescadores dicen que comerla da malestar y sueño.' },
+  { nombre: 'Cojinoba del sur', cient: 'Seriolella porosa', tambien: 'cojinova', cat: 'tambien', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'sur', 'austral'], modos: ['bote'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
+    carnada: 'Come krill, calamares y sardinas chicas.', tecnica: 'Cerca del fondo, entre 10 y 100 m. En la zona central se acerca a la costa en mayo y junio.', cuando: 'Todo el año.' },
+  { nombre: 'Albacora', cient: 'Xiphias gladius', tambien: 'pez espada', cat: 'tambien', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'sur', 'austral'], modos: ['bote'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
+    carnada: 'Come sobre todo jibia, también calamar y peces.', tecnica: 'Muy mar adentro, cerca de la superficie. Pesca mayor: requiere embarcación y equipo especial. En el sur llega hasta Aysén.', cuando: 'Más al sur en verano, siguiendo el agua de unos 18 °C.' },
+  { nombre: 'Raya volantín', cient: 'Zearaja chilensis', cat: 'devolver', zonas: ['centro', 'centrosur', 'sur', 'austral'], modos: ['bote'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
+    carnada: 'Come crustáceos, peces y moluscos.', tecnica: 'Fondos de arena y fango. Está en peligro: si la sacas, devuélvela.', cuando: 'Vive hasta 22 años y se reproduce pocas veces: mejor devolverla siempre.' },
+  { nombre: 'Atún aleta azul del sur', cient: 'Thunnus maccoyii', tambien: 'atún del sur', cat: 'devolver', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'sur', 'austral'], modos: ['bote'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
+    carnada: 'Cerca de la costa come peces como el jurel y calamares chicos.', tecnica: 'Mar adentro, muy migratorio. Está en peligro: devuélvelo.', cuando: 'Hay otros atunes en Chile; para saber cuál sacaste, envíanos la foto.' },
+  { nombre: 'Tiburón azul', cient: 'Prionace glauca', tambien: 'azulejo o tintorera', cat: 'devolver', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'sur'], modos: ['bote'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
+    carnada: 'Los jóvenes comen anchoveta; también jibia y peces.', tecnica: 'A pocas millas de la costa, cerca de la superficie y de huiros a la deriva.', cuando: 'Casi amenazado: devuélvelo con cuidado, sin subirlo al bote si puedes.' },
+  { nombre: 'Marrajo', cient: 'Isurus oxyrinchus', tambien: 'mako', cat: 'devolver', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'sur'], modos: ['bote'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
+    carnada: 'Come sobre todo peces y también calamares.', tecnica: 'Mar adentro; cerca de la costa entre Arica y Valdivia. Es peligroso: cuidado al soltarlo.', cuando: 'Vulnerable: devuélvelo sin subirlo al bote.' }
 ];
 
 /* Fotos con licencia libre (Wikimedia Commons e iNaturalist), con su crédito */
@@ -1882,6 +1898,8 @@ const CIENCIA = {
   'Sierra': { repro: 'enero a marzo', cons: 'muy alta' }, 'Baunco': { repro: 'enero y febrero', cons: 'media', libera: true },
   'Vieja': { repro: 'octubre y noviembre', cons: 'muy alta', libera: true }, 'Chancharro': { repro: 'junio y julio', cons: 'media', libera: true },
   'Lenguado': { repro: 'agosto y septiembre', cons: 'muy alta' },
+  'Pampanito': { repro: 'primavera (principal) y fines del verano' }, 'Raya volantín': { cons: 'muy alta', libera: true },
+  'Atún aleta azul del sur': { cons: 'muy alta', libera: true }, 'Tiburón azul': { cons: 'alta', libera: true }, 'Marrajo': { cons: 'muy alta', libera: true },
   'Caballa': { repro: 'enero a marzo', cons: 'media' }, 'Lisa': { repro: 'marzo a septiembre', cons: 'media' },
   'Apañao': { repro: 'enero y febrero', cons: 'alta', libera: true }, 'Vieja colorada': { repro: 'enero y febrero', cons: 'alta', libera: true },
   'San Pedro': { repro: 'enero y febrero', cons: 'muy alta', libera: true }, 'Congrio negro': { repro: 'julio a septiembre y diciembre a febrero', cons: 'muy alta' },
@@ -2589,8 +2607,8 @@ function accionConsejo(k) {
 const consejoAzar = c => { const l = CONSEJOS.filter(x => x.c === c); return l[Math.floor(Math.random() * l.length)].t; };
 
 // Novedades de la versión: se muestran una vez a quien ya usaba Pique
-const NOVEDADES = { v: '21.2', items: [
-  ['Guía de especies completa', 'Ahora puedes ver 48 especies de Chile, según tu zona y si pescas desde orilla, roca o bote: las más buscadas, las que también pueden salir y las que conviene devolver.'],
+const NOVEDADES = { v: '21.3', items: [
+  ['Guía de especies completa', 'Ahora puedes ver 56 especies de Chile, según tu zona y si pescas desde orilla, roca o bote: las más buscadas, las que también pueden salir y las que conviene devolver.'],
   ['Especies según tu zona', 'Ahora la Guía y "Qué pescar hoy" muestran solo las especies que viven en la zona que eliges, de Arica a Magallanes. Y llegó la cabinza.'],
   ['Tu índice', 'Ahora Pique aprende de tus capturas y te dice cómo viene hoy tu horario favorito, arriba en Pronóstico.'],
   ['Modo sol', 'Ahora puedes leer la app a pleno sol, con alto contraste. Se activa al final del Diario, en Apariencia.']] };
