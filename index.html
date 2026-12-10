@@ -429,7 +429,7 @@ button,select{font:inherit;color:inherit}
   display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:var(--safe-b);z-index:30}
 .tabs a{color:var(--tenue);text-decoration:none;text-align:center;padding:8px 0 9px;font-weight:600;font-size:10.5px;display:flex;flex-direction:column;align-items:center;gap:3px}
 .tabs a svg{width:26px;height:26px;overflow:visible}
-.tabs::before{content:"";position:absolute;inset:0;background:url(img/fondo-curvas.svg) center 40%/cover no-repeat;opacity:.13;pointer-events:none}
+.tabs::before{content:"";position:absolute;inset:0;background:url(img/intro-fondo.webp) center 45%/cover no-repeat;opacity:.09;pointer-events:none}
 .tabs a{position:relative}
 .tabs .cv{stroke-width:.8;opacity:.42}
 .tabs .sol{fill:#E08A2C;stroke:none}
@@ -626,7 +626,7 @@ html[data-tema="claro"] .subtabs button[aria-pressed="true"]{color:#fff}
 .bienv-logo{width:56px;height:56px;border-radius:16px;background:rgba(79,182,240,.12);display:grid;place-items:center;color:var(--acento)}
 .bienv-logo svg{width:32px;height:32px}
 .bienv h2{font-size:30px;font-weight:800;font-stretch:85%;margin:12px 0 6px}
-.fondo-curvas{position:fixed;inset:-12%;z-index:0;pointer-events:none;background:url(img/fondo-curvas.svg) center/cover no-repeat;opacity:.24;animation:olas 48s ease-in-out infinite alternate;will-change:transform}
+.fondo-curvas{position:fixed;inset:-12%;z-index:0;pointer-events:none;background:url(img/intro-fondo.webp) center/cover no-repeat;opacity:.24;animation:olas 48s ease-in-out infinite alternate;will-change:transform}
 main.wrap{position:relative;z-index:1}
 .fondo-curvas.f2{opacity:.07;animation-duration:31s;animation-direction:alternate-reverse}
 @keyframes olas{0%{transform:translate3d(-2.5%,-1.5%,0) scale(1.04) rotate(-1deg)}50%{transform:translate3d(2%,1.5%,0) scale(1.09) rotate(.7deg)}100%{transform:translate3d(-1%,2.5%,0) scale(1.05) rotate(1.4deg)}}
@@ -2789,7 +2789,7 @@ async function compartirTemporada() {
   const t = datosTemporada(), W = 1080, Hc = 1920, cv = document.createElement('canvas'); cv.width = W; cv.height = Hc;
   const g = cv.getContext('2d'); g.fillStyle = '#121210'; g.fillRect(0, 0, W, Hc);
   const cargar = src => new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
-  const fondo = await cargar('img/intro-fondo.svg'); if (fondo) { g.globalAlpha = .35; const k = Math.max(W / 400, Hc / 860); g.drawImage(fondo, (W - 400 * k) / 2, (Hc - 860 * k) / 2, 400 * k, 860 * k); g.globalAlpha = 1; }
+  const fondo = await cargar('img/intro-fondo.webp'); if (fondo) { g.globalAlpha = .4; const iw = fondo.naturalWidth, ih = fondo.naturalHeight, k = Math.max(W / iw, Hc / ih); g.drawImage(fondo, (W - iw * k) / 2, (Hc - ih * k) / 2, iw * k, ih * k); g.globalAlpha = 1; }
   const grad = g.createLinearGradient(0, 0, 0, Hc); grad.addColorStop(0, 'rgba(18,18,16,.2)'); grad.addColorStop(.5, 'rgba(18,18,16,.75)'); grad.addColorStop(1, 'rgba(18,18,16,.2)'); g.fillStyle = grad; g.fillRect(0, 0, W, Hc);
   g.textAlign = 'center'; g.fillStyle = '#EDE6D6'; g.font = '800 84px Archivo, sans-serif'; g.fillText('Mi temporada', W / 2, 330);
   g.fillStyle = '#4FB6F0'; g.font = '700 50px Archivo, sans-serif'; g.fillText(t.titulo.replace('Temporada ', ''), W / 2, 405);
