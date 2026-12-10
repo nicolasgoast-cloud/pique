@@ -713,6 +713,7 @@ html[data-tema="claro"] .ig-seguir{color:#fff}
 /* Foto pendiente */
 .foto-pend{display:grid;place-items:center;text-align:center;aspect-ratio:16/9;background:var(--panel-2);border:1px dashed var(--linea);border-radius:12px;color:var(--suave);font-size:13.5px;padding:14px;margin:0 0 10px}
 .foto-pend b{display:block;color:var(--texto);font-size:14.5px}
+.foto-pend{gap:10px;align-content:center}.foto-pend .btn{font-size:14px;padding:8px 14px}
 .reco-cab{display:flex;gap:14px;align-items:center;margin:0 0 12px}
 .reco-cab b{display:block;font-size:18px}
 .reco-cab small{display:block;color:var(--suave);font-size:13.5px;margin-top:2px}
@@ -1841,7 +1842,9 @@ function renderEspecies() {
   const zona = lugarActual().zona || masCercano(lugarActual()).l.zona, nomZona = (ZONAS.find(z => z.id === zona) || {}).nombre || '';
   const mesAct = new Date().getMonth() + 1, lista = ESPECIES.filter(e => e.modos.includes(S.modo) && (!e.zonas || e.zonas.includes(zona)));
   $('#esp-intro').textContent = `${lista.length} especies que se pescan desde ${MODOS[S.modo].nombre} en la zona ${nomZona} (${lugarActual().nombre}). Cambia la modalidad o el lugar arriba para ver otras.`;
-  $('#fichas').innerHTML = lista.map(e => { const f = FOTOS[e.nombre]; return `<article class="ficha">${f ? `<figure><img src="${f.src}" alt="${e.nombre} (${e.cient})" loading="lazy" decoding="async"><figcaption>Foto: ${f.autor}, ${f.lic}, ${f.url ? `<a href="${f.url}" target="_blank" rel="noopener">${f.fuente}</a>` : f.fuente}</figcaption></figure>` : `<div class="foto-pend"><span><b>Foto pendiente</b>¿Sacaste ${/a$/.test(e.nombre) && !/^(Pez|Pejerrey)/.test(e.nombre) ? 'una' : 'un'} ${e.nombre.toLowerCase()}? Regístralo en tu diario y comparte la foto con el grupo.</span></div>`}<h3>${e.nombre}</h3><p class="cient">${e.cient}${e.tambien ? `<span class="tambien">También le dicen ${e.tambien}</span>` : ''}</p>
+  $('#fichas').innerHTML = lista.map(e => { const f = FOTOS[e.nombre]; return `<article class="ficha">${f ? `<figure><img src="${f.src}" alt="${e.nombre} (${e.cient})" loading="lazy" decoding="async"><figcaption>Foto: ${f.autor}, ${f.lic}, ${f.url ? `<a href="${f.url}" target="_blank" rel="noopener">${f.fuente}</a>` : f.fuente}</figcaption></figure>` : (() => { const mia = (D.lista || []).filter(r => !r.sin && r.especie === e.nombre && r.fotos && r.fotos.length).sort((a, b) => b.t - a.t)[0];
+      return mia ? `<figure><img src="${urlFoto(mia)}" alt="${e.nombre}, tu captura" loading="lazy" decoding="async"><figcaption>Tu captura, ${fmtLargo.format(new Date(mia.t))}</figcaption></figure>`
+        : `<div class="foto-pend"><span><b>Aquí va tu foto</b>¿Sacaste ${/a$/.test(e.nombre) && !/^(Pez|Pejerrey)/.test(e.nombre) ? 'una' : 'un'} ${e.nombre.toLowerCase()}? Regístralo con foto y aparecerá en esta ficha.</span><button type="button" class="btn" data-esp-reg="${escH(e.nombre)}">Registrar con foto</button></div>`; })()}<h3>${e.nombre}</h3><p class="cient">${e.cient}${e.tambien ? `<span class="tambien">También le dicen ${e.tambien}</span>` : ''}</p>
     ${e.visitante ? '<p class="visitante">Visitante de aguas cálidas: llega con El Niño y no es habitual en la zona. Si lo sacas, regístralo en el diario y súbelo a iNaturalist para que quede documentado.</p>' : ''}
     <dl><dt>Cuándo</dt><dd>${e.cuando}</dd><dt>Carnada</dt><dd>${e.carnada}</dd><dt>Cómo</dt><dd>${e.tecnica}</dd><dt>Norma</dt><dd>${textoNorma(e.nombre)}</dd>${textoCuidar(e.nombre) ? `<dt>Cuidar</dt><dd>${textoCuidar(e.nombre)}</dd>` : ''}${NUDO_ESP[e.nombre] ? `<dt>Nudo</dt><dd>${NUDO_ESP[e.nombre].map(linkNudo).join(', ')}</dd>` : ''}</dl>
     ${enVeda(NORMAS[e.nombre], new Date(), zona) ? `<div class="norma rojo" style="margin-top:10px">${ICONO_ALERTA}<span>En veda hoy. Si la pescas, devuélvela al agua.</span></div>` : ''}
@@ -4167,7 +4170,7 @@ function ruta() {
   window.scrollTo(0, 0);
   if (v === 'mapa') { renderMapa(); cargarMulti(S.zonaMapa).then(() => { if (S.vista === 'mapa') renderMapa(); }); }
   if (v === 'diario') { renderDiario(); $('#licencia').innerHTML = panelLicencia(); }
-  if (v === 'especies') aplicarGuia();
+  if (v === 'especies') { renderEspecies(); aplicarGuia(); }
   if (v === 'voy') renderVoy();
 }
 function aplicarGuia() {
@@ -4338,6 +4341,7 @@ function init() {
     const pl = e.target.closest('[data-plan="abrir"]'); if (pl) abrirPlan();
     const cp = e.target.closest('[data-comp-punto]'); if (cp) { compartirPunto(cp.dataset.compPunto); return; }
     if (e.target.closest('[data-novedades]')) { abrirNovedades(); return; }
+    const er = e.target.closest('[data-esp-reg]'); if (er) { abrirFormulario(); const sel = $('#f-esp'); if (sel) { sel.value = er.dataset.espReg; sel.dispatchEvent(new Event('change', { bubbles: true })); } return; }
     const pdm = e.target.closest('[data-pd-modo]'); if (pdm) { S.modo = pdm.dataset.pdModo; store.set('modo', S.modo); document.querySelectorAll('[data-pd-modo]').forEach(b => b.setAttribute('aria-pressed', b === pdm)); render(); return; }
     const pdl = e.target.closest('[data-pd-lugar]'); if (pdl) { irDestino(pdl.dataset.pdLugar); return; }
     if (e.target.closest('[data-pd-no]')) { store.set('preguntarDestino', false); cerrarHoja(); renderTemaFila(); return; }
