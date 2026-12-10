@@ -722,11 +722,12 @@ html[data-tema="claro"] .ig-seguir{color:#fff}
 #intro .i-sol{transform-origin:42px 30px;animation:intro-sol 1.25s linear 1.75s both}
 #intro .i-est{animation:intro-entra .6s ease-out 3s both}
 #intro.fuera{animation:intro-sale .2s ease-in forwards!important}
-.intro-corta #intro{animation-delay:.6s;animation-duration:.3s}
-.intro-corta #intro canvas,.intro-corta #intro .velo{animation-duration:.2s;animation-delay:0s}
-.intro-corta #intro .i-anz,.intro-corta #intro .i-sol,.intro-corta #intro .i-est{animation:intro-pop .35s cubic-bezier(.2,.9,.3,1.2) .05s both}
-.intro-corta #intro .i-sol{transform-origin:42px 30px}
-.intro-corta #intro .marca{animation-delay:.55s;animation-duration:.35s}
+.intro-corta #intro{animation-delay:1.75s;animation-duration:.35s}
+.intro-corta #intro canvas,.intro-corta #intro .velo{animation-duration:.35s;animation-delay:0s}
+.intro-corta #intro .i-anz{animation:intro-anz .6s cubic-bezier(.2,.9,.3,1.2) .15s both}
+.intro-corta #intro .i-sol{transform-origin:42px 30px;animation:intro-sol .85s linear .6s both}
+.intro-corta #intro .i-est{animation:intro-entra .3s ease-out 1.3s both}
+.intro-corta #intro .marca{animation-delay:1.65s;animation-duration:.45s}
 @keyframes intro-entra{from{opacity:0}to{opacity:1}}
 @keyframes intro-anz{from{opacity:0;transform:scale(.1)}50%{opacity:1}to{opacity:1;transform:scale(1)}}
 @keyframes intro-pop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}
@@ -742,16 +743,21 @@ html[data-tema="claro"] .ig-seguir{color:#fff}
 <body>
 <div class="fondo-curvas" aria-hidden="true"></div><div class="fondo-curvas f2" aria-hidden="true"></div>
 <div id="intro" aria-hidden="true"><canvas id="intro-cv"></canvas><div class="velo"></div><svg class="marca" viewBox="0 0 120 120"><g class="i-est"><circle cx="106.00" cy="53.80" r="1.67" fill="#121210"/><circle cx="106.00" cy="53.80" r="0.97" fill="#F4EFE4"/><circle cx="104.67" cy="40.00" r="1.54" fill="#121210"/><circle cx="104.67" cy="40.00" r="0.84" fill="#F4EFE4"/><circle cx="99.93" cy="45.98" r="1.59" fill="#121210"/><circle cx="99.93" cy="45.98" r="0.89" fill="#F4EFE4"/><circle cx="109.31" cy="43.68" r="1.35" fill="#121210"/><circle cx="109.31" cy="43.68" r="0.65" fill="#F4EFE4"/><circle cx="107.50" cy="47.59" r="1.22" fill="#121210"/><circle cx="107.50" cy="47.59" r="0.52" fill="#F4EFE4"/></g><g class="i-anz"><path d="M82 14 V76 A22 22 0 0 1 38 76 V58 L47 67" fill="none" stroke="#121210" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/><path d="M82 14 V76 A22 22 0 0 1 38 76 V58 L47 67" fill="none" stroke="#EDE6D6" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/></g><g class="i-sol"><circle cx="42" cy="30" r="17" fill="#121210"/><path d="M42 16 A14 14 0 0 0 42 44 A17.82 17.82 0 0 0 42 16 Z" fill="#E08A2C"/><path d="M42 16 A14 14 0 0 1 42 44 A17.82 17.82 0 0 0 42 16 Z" fill="#3A93E6"/><circle cx="52.18" cy="26.18" r="1.40" fill="#1F5FB8"/><circle cx="52.82" cy="33.82" r="1.02" fill="#1F5FB8"/></g></svg></div>
-<script>(function(){var de=document.documentElement,fin,listo=new Promise(function(r){fin=r});window.__introListo=listo;
-function quitar(rapido){var it=document.getElementById('intro');if(!it)return fin();if(rapido){it.classList.add('fuera');setTimeout(function(){it.remove();fin()},220)}else{it.remove();fin()}}
-try{if(de.classList.contains('sin-intro')){fin();return}var corta=de.classList.contains('intro-corta'),dura=corta?950:4450,it=document.getElementById('intro');
-it.addEventListener('pointerdown',function(){quitar(true)},{once:true});setTimeout(function(){quitar(false)},dura);
+<script>(function(){var de=document.documentElement,MOLDE=document.getElementById('intro').outerHTML;
+function lanzar(corta){var fin,listo=new Promise(function(r){fin=r});window.__introListo=listo;
+try{var it=document.getElementById('intro');if(!it){document.body.insertAdjacentHTML('afterbegin',MOLDE);it=document.getElementById('intro')}
+de.classList.remove('sin-intro');de.classList.toggle('intro-corta',!!corta);
+function quitar(rapido){if(!it.isConnected)return fin();if(rapido){it.classList.add('fuera');setTimeout(function(){it.remove();fin()},220)}else{it.remove();fin()}}
+var dura=corta?2100:4450;it.addEventListener('pointerdown',function(){quitar(true)},{once:true});setTimeout(function(){quitar(false)},dura);
 var cv=document.getElementById('intro-cv'),g=cv.getContext('2d'),dpr=Math.min(3,window.devicePixelRatio||1),W=innerWidth,H=innerHeight;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
-var im=new Image(),quieto=matchMedia('(prefers-reduced-motion: reduce)').matches,t0=0,T=corta?.9:4.3,off=document.createElement('canvas'),A0=10*dpr,pad=Math.ceil(A0*1.5);
+var im=new Image(),quieto=matchMedia('(prefers-reduced-motion: reduce)').matches,t0=0,T=corta?2:4.3,off=document.createElement('canvas'),A0=10*dpr,pad=Math.ceil(A0*1.5);
 im.onload=function(){off.width=cv.width+2*pad;off.height=cv.height;var o=off.getContext('2d'),iw=im.naturalWidth||400,ih=im.naturalHeight||860,k=Math.max(off.width/iw,off.height/ih),w=iw*k,h=ih*k;o.imageSmoothingQuality='high';o.fillStyle='#121210';o.fillRect(0,0,off.width,off.height);o.drawImage(im,(off.width-w)/2,(off.height-h)/2,w,h);
 if(quieto){g.drawImage(off,pad,0,cv.width,cv.height,0,0,cv.width,cv.height);return}var paso=Math.max(1,Math.round(dpr)),n=0,suma=0,ant=0;
-function f(t){if(!document.getElementById('intro'))return;if(!t0)t0=t;if(ant){suma+=t-ant;n++;if(n===6){if(suma/n>22&&paso<2*Math.round(dpr))paso*=2;n=0;suma=0}}ant=t;var s=(t-t0)/1000,A=A0*Math.max(.25,1-s/T);
-for(var y=0;y<cv.height;y+=paso){var dx=A*Math.sin(y/(46*dpr)-s*4.6)+A*.18*Math.sin(y/(34*dpr)+s*2.7),hh=Math.min(paso,cv.height-y);g.drawImage(off,pad-dx,y,cv.width,hh,0,y,cv.width,hh)}requestAnimationFrame(f)}requestAnimationFrame(f)};im.src='img/intro-fondo.webp'}catch(e){fin()}})();</script>
+function f(t){if(document.getElementById('intro')!==it)return;if(!t0)t0=t;if(ant){suma+=t-ant;n++;if(n===6){if(suma/n>22&&paso<2*Math.round(dpr))paso*=2;n=0;suma=0}}ant=t;var s=(t-t0)/1000,A=A0*Math.max(.25,1-s/T);
+for(var y=0;y<cv.height;y+=paso){var dx=A*Math.sin(y/(46*dpr)-s*4.6)+A*.18*Math.sin(y/(34*dpr)+s*2.7),hh=Math.min(paso,cv.height-y);g.drawImage(off,pad-dx,y,cv.width,hh,0,y,cv.width,hh)}requestAnimationFrame(f)}requestAnimationFrame(f)};im.src='img/intro-fondo.webp'}catch(e){fin()}return listo}
+window.__lanzarIntro=lanzar;
+if(de.classList.contains('sin-intro')){var x=document.getElementById('intro');if(x)x.remove();window.__introListo=Promise.resolve();return}
+lanzar(de.classList.contains('intro-corta'))})();</script>
 <header class="cab">
   <div class="wrap">
     <div class="cab-fila">
@@ -2515,7 +2521,10 @@ function irDestino(id) {
 let pdOculta = 0;
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { pdOculta = Date.now(); return; }
-  if (pdOculta && Date.now() - pdOculta > 30 * 60e3 && store.get('preguntarDestino', true) && $('#hoja').hidden && (store.get('pescador', '') || '').trim()) preguntaDestino();
+  if (!pdOculta || Date.now() - pdOculta < 30 * 60e3 || !(store.get('pescador', '') || '').trim() || !$('#hoja').hidden) return;
+  let corta = false; try { const hoy = new Date().toDateString(); corta = localStorage.getItem('pique.introDia') === hoy; localStorage.setItem('pique.introDia', hoy); } catch (e) {}
+  const p = window.__lanzarIntro ? window.__lanzarIntro(corta) : Promise.resolve();
+  if (store.get('preguntarDestino', true)) p.then(() => setTimeout(() => { if ($('#hoja').hidden) preguntaDestino(); }, 120));
 });
 function revisarPreguntaDestino() {
   if (!INTRO_AL_ABRIR || !store.get('preguntarDestino', true)) return;
