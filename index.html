@@ -2592,7 +2592,6 @@ const NOVEDADES = { v: '21.2', items: [
 function abrirNovedades() {
   store.set('novedades', NOVEDADES.v);
   abrirHoja(`<div class="sos-cab"><h2 id="hoja-tit" style="color:var(--texto)">Novedades de Pique</h2><button type="button" class="sos-cerrar" data-h="cerrar">Cerrar</button></div>
-    <p class="nota" style="margin-top:0">Versión ${NOVEDADES.v}</p>
     <ul class="nudo-tips">${NOVEDADES.items.map(([t, d]) => `<li><b>${t}.</b> ${d}</li>`).join('')}</ul>
     <button type="button" class="btn prim grande" data-h="cerrar" style="width:100%;margin-top:12px">Entendido</button>`);
 }
