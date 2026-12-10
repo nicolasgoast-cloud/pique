@@ -536,6 +536,8 @@ html[data-tema="claro"] .leaflet-control-attribution{background:rgba(255,255,255
 .alb{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:8px 12px 10px;border-radius:12px;background:rgba(255,255,255,.04);border:1px dashed rgba(255,255,255,.18);color:rgba(150,170,185,.35);font:inherit;cursor:pointer;text-align:left}
 .alb svg{width:78%;align-self:center;height:auto}.alb span{display:flex;flex-direction:column;min-width:0}.alb b{font-size:13.5px;line-height:1.15;color:var(--suave);font-weight:600}.alb small{font-size:11.5px;line-height:1.2;color:var(--suave);opacity:.8}
 .alb.si{border-style:solid;border-color:rgba(79,182,240,.45);color:var(--acento,#4FB6F0);background:rgba(79,182,240,.08)}.alb.si b{color:var(--texto)}
+.alb-mas{border-style:dashed;color:var(--acento,#4FB6F0);justify-content:center}.alb-mas .mas{font-size:30px;line-height:1;align-self:center;font-weight:700;padding:6px 0}.alb-mas b{color:var(--acento,#4FB6F0)}
+.alb.propio img{width:100%;height:64px;object-fit:cover;border-radius:8px}
 .alb-grande{color:rgba(150,170,185,.35);padding:8px 24px}.alb-grande.si{color:var(--acento,#4FB6F0)}.alb-grande svg{width:100%;height:auto}
 .caja-gt small{font-weight:600;color:var(--suave)}
 .nov-pie{margin-top:14px;padding-top:14px;border-top:1px solid var(--borde,rgba(255,255,255,.12));display:flex;flex-direction:column;gap:10px;align-items:flex-start}.nov-pie p{margin:0}
@@ -4126,6 +4128,7 @@ const ALBUM = [
   { id: 'mosca', sub: 'Pelo o fibra liviana, con equipo de fly', n: 'Mosca de mar', re: /mosca|streamer/, svg: SIL('M34 20c10-8 32-10 56-7-18 3-28 6-32 11-10 1-18-1-24-4z', '<path d="M30 14v12a7 7 0 0 0 14 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="30" cy="13" r="2" fill="none" stroke="currentColor" stroke-width="1.4"/>'),
     que: 'Imitación liviana de pelo o fibra que se lanza con caña de fly.', rec: 'Lánzala con equipo de fly y recoge a tirones cortos tirando la línea con la mano.' }
 ];
+const SIL_GEN = SIL('M14 20c4-7 24-10 50-7 10 1 18 4 22 7-4 3-12 6-22 7-26 3-46 0-50-7z', '<text x="50" y="25" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fondo,#0d1820)">?</text>');
 const tipoAlbum = it => it && (it.k === 'senuelo' || it.k === 'carnada') ? (ALBUM.find(a => a.re.test(minus(it.cual))) || null) : null;
 const itemsAlbum = a => miCaja().filter(it => tipoAlbum(it) === a);
 function especiesAlbum(a) {
@@ -4135,8 +4138,12 @@ function especiesAlbum(a) {
 }
 function panelAlbum() {
   const ok = ALBUM.filter(a => itemsAlbum(a).length).length;
+  const propios = miCaja().filter(it => it.k === 'senuelo' && !tipoAlbum(it));
   return `<div class="album"><p class="caja-gt">Álbum de señuelos <small>${ok} de ${ALBUM.length}</small></p>
-    <div class="album-gal">${ALBUM.map(a => { const t = itemsAlbum(a).length; return `<button type="button" class="alb${t ? ' si' : ''}" data-album="${a.id}" aria-label="${a.n}, ${a.sub}${t ? '' : ', aún no lo tienes'}">${a.svg}<span><b>${a.n}</b><small>${a.sub}</small></span></button>`; }).join('')}</div>
+    <div class="album-gal">${ALBUM.map(a => { const t = itemsAlbum(a).length; return `<button type="button" class="alb${t ? ' si' : ''}" data-album="${a.id}" aria-label="${a.n}, ${a.sub}${t ? '' : ', aún no lo tienes'}">${a.svg}<span><b>${a.n}</b><small>${a.sub}</small></span></button>`; }).join('')}
+      <button type="button" class="alb alb-mas" data-album-otro><span class="mas">+</span><span><b>Agregar otro</b><small>Un señuelo que no está en la lista</small></span></button></div>
+    ${propios.length ? `<p class="caja-gt" style="margin-top:12px">Tus señuelos propios <small>${propios.length}</small></p><div class="album-gal">${propios.map(it => { const n = pecesConItem(it); return `<button type="button" class="alb si propio" data-d="caja-ver" data-id="${it.id}">${it.foto ? `<img src="${it.foto}" alt="" loading="lazy">` : SIL_GEN}<span><b>${escH(it.cual)}</b><small>${n ? `${n} ${n === 1 ? 'pez' : 'peces'}` : 'Sin capturas aún'}</small></span></button>`; }).join('')}</div>
+    <button type="button" class="enlace-nudo" data-album-sugerir style="margin:6px 0 0">Sugerir uno de estos para el álbum</button>` : ''}
     <p class="nota" style="margin:2px 0 12px">${ok < ALBUM.length ? 'Se completa al agregar señuelos a tu caja. Toca uno para ver para qué sirve.' : '¡Completaste el álbum!'}</p></div>`;
 }
 function abrirAlbum(id) {
@@ -4486,6 +4493,8 @@ function init() {
     const cp = e.target.closest('[data-comp-punto]'); if (cp) { compartirPunto(cp.dataset.compPunto); return; }
     if (e.target.closest('[data-novedades]')) { abrirNovedades(); return; }
     const alb = e.target.closest('[data-album]'); if (alb) { abrirAlbum(alb.dataset.album); return; }
+    if (e.target.closest('[data-album-otro]')) { const f = $('#f-caja'); if (f) { f.k.value = 'senuelo'; f.cual.value = ''; f.scrollIntoView({ block: 'center' }); f.cual.focus(); } return; }
+    if (e.target.closest('[data-album-sugerir]')) { const l = miCaja().filter(it => it.k === 'senuelo' && !tipoAlbum(it)).map(it => '- ' + textoItem(it)).join('\n'); location.href = `mailto:contacto@alpique.cl?subject=${encodeURIComponent('Pique: señuelo para el álbum')}&body=${encodeURIComponent('Me gustaría que el álbum tuviera:\n' + l + '\n\nCómo le dicen en mi zona: \nPara qué lo uso: \n')}`; return; }
     const at = e.target.closest('[data-album-tengo]'); if (at) { const x = ALBUM.find(y => y.id === at.dataset.albumTengo); cerrarHoja(); D.sub = 'caja'; location.hash = '#diario'; renderDiario(); setTimeout(() => { const f = $('#f-caja'); if (f && x) { f.k.value = 'senuelo'; f.cual.value = x.n; f.scrollIntoView({ block: 'center' }); f.color.focus(); } }, 150); return; }
     const et = e.target.closest('[data-esp-todas]'); if (et) { S.espTodas = et.dataset.espTodas === '1'; renderEspecies(); return; }
     const pdm = e.target.closest('[data-pd-modo]'); if (pdm) { S.modo = pdm.dataset.pdModo; store.set('modo', S.modo); document.querySelectorAll('[data-pd-modo]').forEach(b => b.setAttribute('aria-pressed', b === pdm)); render(); return; }
