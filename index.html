@@ -1338,7 +1338,8 @@ function analizarDia(fecha, ctx = ctxActual()) {
   const olaMax = olas.length ? Math.max(...olas) : null, vientoMax = vientos.length ? Math.max(...vientos) : null;
   const rachas = dia.map(x => x.r.racha).filter(v => v != null), rachaMax = rachas.length ? Math.max(...rachas) : null;
   const tormenta = horas.slice(5, 23).some(x => TORMENTA.includes(x.r.cod));
-  const lluvia = resumenLluvia(horas.slice(6, 22));
+  const desdeH = claveDia(new Date(a.t0)) === claveDia(new Date()) ? Math.max(6, new Date().getHours()) : 6;
+  const lluvia = desdeH < 22 ? resumenLluvia(horas.slice(desdeH, 22)) : null;
   const peligro = (olaMax != null && olaMax >= cfg.peligro.ola) || (vientoMax != null && vientoMax >= cfg.peligro.viento) || (rachaMax != null && rachaMax >= cfg.peligro.racha) || tormenta;
   if (peligro) pts = Math.min(pts, 25);
   pts = Math.round(clamp(pts, 0, 100));
