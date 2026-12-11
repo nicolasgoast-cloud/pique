@@ -2561,7 +2561,7 @@ function htmlNudos() {
       <li>Deja unos 3 mm de punta al cortar.</li>
       <li>Antes de lanzar, pruébalo tirando fuerte con la mano.</li>
       <li>Si queda feo, con vueltas montadas o la línea rizada, córtalo y hazlo de nuevo.</li></ul></div>
-    <p class="aviso-legal">Dibujos hechos para Pique. Verde oscuro: tu línea principal. Verde claro: la punta con que haces el nudo. Transparente: el leader. Practica en casa antes de salir a pescar.</p>`;
+    <p class="aviso-legal">Ilustraciones hechas para Pique, revisadas paso a paso. Practica en casa antes de salir a pescar.</p>`;
 }
 function abrirNudo(id) {
   const i = NUDOS.findIndex(n => n.id === id); if (i < 0) return;
@@ -2643,8 +2643,8 @@ const NOV_ANTES = { v: '21.4', items: [
 // Las Novedades se anuncian solo los martes y jueves: la próxima tanda queda lista y aparece sola desde su fecha.
 const NOV_PROX = { v: '21.5', desde: '2026-12-10T00:00:00-03:00', items: [
   ['Dónde pica cada pez', 'Ahora cada especie de la Guía te dice si pica en la superficie, a media agua o en el fondo, y qué señuelo probar.'],
-  ['Nudos más claros', 'Ahora los nudos se ven como una línea real: verde oscuro tu línea principal, verde claro la punta y transparente el leader.'],
-  ['Álbum de señuelos', 'Ahora en Caja y álbum tienes 15 tipos de señuelo: se completa a medida que agregas los tuyos y cada uno te dice para qué sirve.']
+  ['Nudos paso a paso', 'Ahora tienes los nudos en tu Diario, junto a tu caja, con imágenes realistas de cada paso.'],
+  ['Cómo atar cada señuelo', 'Ahora cada señuelo del álbum te dice con qué nudo atarlo, y lo abres con un toque.']
 ] };
 const NOVEDADES = Date.now() >= new Date(NOV_PROX.desde).getTime() ? NOV_PROX : NOV_ANTES;
 function abrirNovedades() {
