@@ -4272,7 +4272,7 @@ function abrirAlbum(id) {
   const its = itemsAlbum(a), esp = especiesAlbum(a), peces = its.reduce((n, it) => n + pecesConItem(it), 0);
   abrirHoja(`<div class="sos-cab"><h2 id="hoja-tit" style="color:var(--texto)">${a.n}</h2><button type="button" class="sos-cerrar" data-h="cerrar">Cerrar</button></div>
     <div class="alb-grande${its.length ? ' si' : ''}">${a.svg}</div>
-    <p class="nota" style="margin:-4px 0 8px">${a.sub}${a.tambien ? `. También le dicen ${a.tambien}.` : '.'}</p>
+    ${a.tambien ? `<p class="nota" style="margin:-4px 0 8px">También le dicen ${a.tambien}.</p>` : ''}
     <p>${a.que}</p><p><b>Cómo se usa.</b> ${a.rec}</p>
     <p><b>En tu zona lo atacan:</b> ${esp.length ? esp.join(', ') : 'el grupo aún no lo confirma. Si te funcionó, cuéntanos.'}</p>
     ${its.length ? `<p class="sen-tu">En tu caja: ${its.map(it => escH(textoItem(it))).join('; ')}. ${peces ? `${peces} ${peces === 1 ? 'pez' : 'peces'} en tu diario.` : 'Aún sin capturas con él.'}</p>`
