@@ -102,6 +102,13 @@ button,select{font:inherit;color:inherit}
 .dia-chip .dp{display:block;margin:4px auto 0;width:30px;height:5px;border-radius:3px}
 .dia-chip.est .dp{background:repeating-linear-gradient(90deg,var(--tenue) 0 3px,transparent 3px 6px)!important}
 .dia-chip[aria-pressed="true"]{background:var(--panel-2);border-color:var(--acento)}
+.dia-chip .ll{position:absolute;bottom:2px;right:2px;width:11px;height:11px;color:#7FC4F0}.dia-chip .ll svg{width:11px;height:11px;display:block}
+html[data-tema="claro"] .dia-chip .ll{color:#2B86C5}
+.hero-ll{display:flex;gap:8px;align-items:flex-start;color:#9DD3F5;font-size:14.5px;font-weight:600;margin:2px 0 8px}.hero-ll svg{flex:0 0 18px;height:18px;margin-top:1px}
+html[data-tema="claro"] .hero-ll{color:#0E4A73}
+.lluvia-av{display:flex;gap:10px;align-items:flex-start;background:rgba(79,182,240,.12);border:1px solid rgba(79,182,240,.45);color:#BFE3F8;border-radius:12px;padding:10px 12px;font-size:13.5px;margin:10px 0 0}.lluvia-av svg{flex:0 0 18px;height:18px;color:#7FC4F0;margin-top:1px}
+html[data-tema="claro"] .peligro{color:#8A2A1B}
+html[data-tema="claro"] .lluvia-av{color:#0E4A73}
 .dia-chip .rg{position:absolute;top:4px;right:5px;width:7px;height:7px;border-radius:50%;background:var(--alerta)}
 
 /* Puntaje */
@@ -990,9 +997,9 @@ const LUGARES = [
   { id: 'puertowilliams', zona: 'austral', nombre: 'Puerto Williams', lat: -54.934, lng: -67.610, mar: [-54.900, -67.620] }
 ];
 const MODOS = {
-  orilla: { nombre: 'orilla', viento: [10, 30], ola: { plano: .3, lo: .5, hi: 1.5, malo: 2.5 }, peligro: { ola: 3.2, viento: 45 } },
-  roca:   { nombre: 'roca',   viento: [10, 25], ola: { plano: .2, lo: .4, hi: 1.2, malo: 2.0 }, peligro: { ola: 2.3, viento: 40 } },
-  bote:   { nombre: 'bote',   viento: [8, 20],  ola: { plano: 0,  lo: 0,  hi: .7,  malo: 1.5 }, peligro: { ola: 1.8, viento: 28 } }
+  orilla: { nombre: 'orilla', viento: [10, 30], ola: { plano: .3, lo: .5, hi: 1.5, malo: 2.5 }, peligro: { ola: 3.2, viento: 45, racha: 60 } },
+  roca:   { nombre: 'roca',   viento: [10, 25], ola: { plano: .2, lo: .4, hi: 1.2, malo: 2.0 }, peligro: { ola: 2.3, viento: 40, racha: 60 } },
+  bote:   { nombre: 'bote',   viento: [8, 20],  ola: { plano: 0,  lo: 0,  hi: .7,  malo: 1.5 }, peligro: { ola: 1.8, viento: 28, racha: 45 } }
 };
 const ESPECIES = [
   { nombre: 'Corvina', cient: 'Cilus gilberti', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'sur'], modos: ['orilla', 'roca'], meses: [12,1,2,3,4], mar: 'mov',
@@ -1207,7 +1214,7 @@ const ctxActual = () => ({ lugar: lugarActual(), datos: S.datos, mareas: S.marea
 
 /* ---------- Datos (Open-Meteo) ---------- */
 async function pedir(url) { const r = await fetch(url); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }
-const VAR_CLIMA = 'temperature_2m,apparent_temperature,relative_humidity_2m,uv_index,precipitation_probability,wind_speed_10m,wind_gusts_10m,wind_direction_10m,pressure_msl,cloud_cover,precipitation';
+const VAR_CLIMA = 'temperature_2m,apparent_temperature,relative_humidity_2m,uv_index,precipitation_probability,wind_speed_10m,wind_gusts_10m,wind_direction_10m,pressure_msl,cloud_cover,precipitation,weather_code';
 const VAR_MAR = 'wave_height,wave_period,wave_direction,swell_wave_height,swell_wave_period,swell_wave_direction,sea_surface_temperature,sea_level_height_msl';
 function urls(ls) {
   const la = ls.map(l => l.lat).join(','), lo = ls.map(l => l.lng).join(','), lam = ls.map(l => l.mar ? l.mar[0] : l.lat).join(','), lom = ls.map(l => (l.mar ? l.mar[1] : l.lng - 0.04).toFixed(3)).join(',');
@@ -1223,7 +1230,7 @@ function combinar(clima, mar) {
     const h = src.hourly;
     h.time.forEach((t, i) => { const o = horas[t] || (horas[t] = {}); for (const [k, v] of Object.entries(mapa)) { const val = h[k] && h[k][i]; if (val != null) o[v] = val; } });
   };
-  meter(clima, { apparent_temperature: 'sens', relative_humidity_2m: 'hum', uv_index: 'uv', precipitation_probability: 'plluvia', temperature_2m: 'temp', wind_speed_10m: 'viento', wind_gusts_10m: 'racha', wind_direction_10m: 'dir', pressure_msl: 'presion', cloud_cover: 'nubes', precipitation: 'lluvia' });
+  meter(clima, { apparent_temperature: 'sens', relative_humidity_2m: 'hum', uv_index: 'uv', precipitation_probability: 'plluvia', temperature_2m: 'temp', wind_speed_10m: 'viento', wind_gusts_10m: 'racha', wind_direction_10m: 'dir', pressure_msl: 'presion', cloud_cover: 'nubes', precipitation: 'lluvia', weather_code: 'cod' });
   meter(mar, { wave_direction: 'dirOla', swell_wave_period: 'perFondo', swell_wave_direction: 'dirFondo', wave_height: 'ola', wave_period: 'periodo', swell_wave_height: 'mar_fondo', sea_surface_temperature: 'agua', sea_level_height_msl: 'nivel' });
   return { horas, guardado: Date.now() };
 }
@@ -1308,6 +1315,8 @@ function analizarDia(fecha, ctx = ctxActual()) {
     if (x.marea && maxT > 0) { let m = .35 + .65 * x.marea.tasa / maxT; if (S.modo !== 'bote' && x.marea.sube) m += .1; x.c.marea = clamp(m); }
     let s = 0, p = 0; for (const k in x.c) { s += x.c[k] * PESO[k]; p += PESO[k]; }
     x.puntaje = s / p;
+    const ll = x.r.lluvia;
+    if (TORMENTA.includes(x.r.cod)) x.puntaje = 0; else if (ll != null && ll >= 4) x.puntaje *= .5; else if (ll != null && ll >= 1) x.puntaje *= .8;
   }
   const estimado = !conClima;
   const top = [...horas].sort((p, q) => q.puntaje - p.puntaje).slice(0, 4);
@@ -1325,7 +1334,10 @@ function analizarDia(fecha, ctx = ctxActual()) {
   const dia = horas.slice(6, 21);
   const olas = dia.map(x => x.r.ola).filter(v => v != null), vientos = dia.map(x => x.r.viento).filter(v => v != null);
   const olaMax = olas.length ? Math.max(...olas) : null, vientoMax = vientos.length ? Math.max(...vientos) : null;
-  const peligro = (olaMax != null && olaMax >= cfg.peligro.ola) || (vientoMax != null && vientoMax >= cfg.peligro.viento);
+  const rachas = dia.map(x => x.r.racha).filter(v => v != null), rachaMax = rachas.length ? Math.max(...rachas) : null;
+  const tormenta = horas.slice(5, 23).some(x => TORMENTA.includes(x.r.cod));
+  const lluvia = resumenLluvia(horas.slice(6, 22));
+  const peligro = (olaMax != null && olaMax >= cfg.peligro.ola) || (vientoMax != null && vientoMax >= cfg.peligro.viento) || (rachaMax != null && rachaMax >= cfg.peligro.racha) || tormenta;
   if (peligro) pts = Math.min(pts, 25);
   pts = Math.round(clamp(pts, 0, 100));
   const pares = [];
@@ -1337,15 +1349,35 @@ function analizarDia(fecha, ctx = ctxActual()) {
   const fac = k => { const v = media(dia.map(x => x.c[k]).filter(v => v != null)); return v == null ? null : Math.round(v * 100); };
   const factores = { luna: Math.round(100 * (.5 * a.factorFase + .5 * media(top.map(x => x.c.sol)))), marea: fac('marea'), viento: fac('viento'), ola: fac('ola') };
   const olaMedia = media(horas.map(x => x.r.ola).filter(v => v != null));
-  return { fecha, a, horas, pts, estimado, peligro, olaMax, vientoMax, ventanas, presion, olaMedia, factores };
+  return { fecha, a, horas, pts, estimado, peligro, olaMax, vientoMax, rachaMax, tormenta, lluvia, ventanas, presion, olaMedia, factores };
 }
 const veredicto = p => p >= 75 ? 'Muy bueno' : p >= 60 ? 'Bueno' : p >= 45 ? 'Regular' : 'Malo';
 const textoVentana = w => `${pad(w.h)}:00–${pad(w.h + 2)}:00`;
 const unir = arr => arr.length < 2 ? arr.join('') : arr.slice(0, -1).join(', ') + ' y ' + arr[arr.length - 1];
 const RUMBOS = ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'];
 const rumbo = g => g == null ? '' : RUMBOS[Math.round(g / 45) % 8];
+const TORMENTA = [95, 96, 99];
+// Lluvia del día (6 a 21 h): horas con lluvia real o muy probable
+function resumenLluvia(hs) {
+  const conLluvia = hs.filter(x => (x.r.lluvia != null && x.r.lluvia >= .5) || (x.r.plluvia != null && x.r.plluvia >= 60 && x.r.lluvia != null && x.r.lluvia >= .1));
+  if (conLluvia.length) {
+    const mm = conLluvia.reduce((a, x) => a + (x.r.lluvia || 0), 0);
+    return { desde: conLluvia[0].h, hasta: conLluvia[conLluvia.length - 1].h + 1, mm, fuerte: conLluvia.some(x => x.r.lluvia >= 4) };
+  }
+  const prob = Math.max(0, ...hs.map(x => x.r.plluvia ?? 0));
+  return prob >= 40 ? { posible: true, prob } : null;
+}
+function textoLluvia(d) {
+  const l = d.lluvia; if (!l) return '';
+  if (l.posible) return `Posible lluvia (${Math.round(l.prob)} % de probabilidad). Lleva algo para el agua.`;
+  const mm = l.mm < 1 ? 'menos de 1 mm' : `unos ${Math.round(l.mm)} mm`;
+  return `${l.fuerte ? 'Lluvia fuerte' : 'Lluvia'} entre las ${pad(l.desde)}:00 y las ${pad(Math.min(l.hasta, 24))}:00, ${mm}.${l.fuerte ? ' El agua se enturbia y la roca resbala.' : ''}`;
+}
+const ICONO_LLUVIA = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 12a4 4 0 0 1-.4-8A5 5 0 0 1 15 5.5 3.3 3.3 0 0 1 14.5 12z" fill="currentColor" opacity=".9"/><path d="M7 14l-1 3M10.5 14l-1 3M14 14l-1 3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
 function textoPeligro(d) {
   const cfg = MODOS[S.modo], partes = [];
+  if (d.tormenta) return `Tormenta eléctrica pronosticada: no pesques. La caña, sobre todo la de carbono, atrae rayos.`;
+  if (d.rachaMax != null && d.rachaMax >= cfg.peligro.racha) partes.push(`rachas de hasta ${Math.round(d.rachaMax)} km/h`);
   if (d.olaMax != null && d.olaMax >= cfg.peligro.ola) partes.push(`olas de hasta ${dec1(d.olaMax)} m`);
   if (d.vientoMax != null && d.vientoMax >= cfg.peligro.viento) partes.push(`viento de hasta ${Math.round(d.vientoMax)} km/h`);
   return `Se esperan ${unir(partes)}. No se recomienda pescar desde ${cfg.nombre}.`;
@@ -1416,7 +1448,7 @@ function renderDias() {
     const f = new Date(base.getFullYear(), base.getMonth(), base.getDate() + i), k = claveDia(f), d = analizarDia(f);
     const etiqueta = i === 0 ? 'Hoy' : i === 1 ? 'Mañ.' : fmtSem.format(f).replace('.', '');
     html += `<button type="button" class="dia-chip${d.estimado ? ' est' : ''}" data-k="${k}" aria-pressed="${k === S.sel}" aria-label="${fmtLargo.format(f)}, ${veredicto(d.pts)}">
-      <span class="ds">${etiqueta}</span><span class="dn">${f.getDate()}</span><span class="dp" style="background:${color(ESC_PTS, d.pts)}"></span>${d.peligro ? '<span class="rg"></span>' : ''}</button>`;
+      <span class="ds">${etiqueta}</span><span class="dn">${f.getDate()}</span><span class="dp" style="background:${color(ESC_PTS, d.pts)}"></span>${d.peligro ? '<span class="rg"></span>' : ''}${d.lluvia && !d.lluvia.posible ? `<span class="ll" title="Lluvia">${ICONO_LLUVIA}</span>` : ''}</button>`;
   }
   $('#dias').innerHTML = html;
   const act = $('#dias [aria-pressed="true"]');
@@ -1443,6 +1475,7 @@ function renderPuntaje(d) {
     </div>
     <div class="ventanas"><span class="lbl">Mejores horas</span>${d.ventanas.map(w => `<span class="pill">${textoVentana(w)}</span>`).join('')}</div>
     ${d.peligro ? `<div class="peligro">${ICONO_ALERTA}<span>${textoPeligro(d)}</span></div>` : ''}
+    ${d.lluvia && !d.tormenta ? `<div class="lluvia-av">${ICONO_LLUVIA}<span>${textoLluvia(d)}</span></div>` : ''}
     ${d.estimado ? '<p class="nota">Este día aún no tiene pronóstico de clima. El índice usa solo la luna y los períodos solunares.</p>' : ''}
     ${enlacesLlegar(lugarActual())}`;
   requestAnimationFrame(() => requestAnimationFrame(() => { const a = $('#p-puntaje .arco'); if (a) a.style.strokeDashoffset = a.dataset.off; }));
@@ -1455,7 +1488,7 @@ function renderHoyRes(d) {
   const txt = d.peligro ? 'No salgas: condiciones peligrosas' : `${veredicto(d.pts)} para pescar`;
   const frase = hoy && !d.peligro ? fraseMomento(d) : '';
   const hero = `<div class="hero"><span class="hero-ver" style="color:${d.peligro ? 'var(--alerta)' : 'var(--acento)'}">${cuando} en ${escH(l.corto || l.nombre)}: ${d.peligro ? 'no salgas' : veredicto(d.pts).toLowerCase()}</span>${!d.peligro && d.ventanas.length ? `<span class="hero-hora">Mejor ${d.ventanas.map(textoVentana).join(' y ')}</span>` : ''}${tuIndiceHoy(d)}</div>`;
-  el.innerHTML = `${hero}${frase ? `<p class="frase-mom">${frase}</p>` : ''}<div class="hoy-res solo-btn"><button type="button" class="btn prim" data-hoy="registrar">+ Registrar captura</button></div>`;
+  el.innerHTML = `${hero}${d.lluvia && !d.peligro ? `<p class="hero-ll">${ICONO_LLUVIA}<span>${textoLluvia(d)}</span></p>` : ''}${frase ? `<p class="frase-mom">${frase}</p>` : ''}<div class="hoy-res solo-btn"><button type="button" class="btn prim" data-hoy="registrar">+ Registrar captura</button></div>`;
   const hc = $('#hoy-consejo'); if (hc) hc.innerHTML = avisosHoy();
 }
 /* Avisos de Hoy: uno a la vez, el más importante primero */
