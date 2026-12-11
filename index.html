@@ -1,7 +1,9 @@
 <!DOCTYPE html>
+<!-- Pique © 2026 Alpique (alpique.cl). Todos los derechos reservados. Prohibida su copia, modificación o redistribución sin autorización escrita. -->
 <html lang="es-CL">
 <head>
 <meta charset="utf-8">
+<meta name="copyright" content="© 2026 Alpique. Todos los derechos reservados.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Pique: calendario de pesca</title>
 <meta name="theme-color" content="#0C1822">
@@ -4095,7 +4097,8 @@ function panelLicencia() {
     ${CONTACTO_VISIBLE ? `<div class="panel"><h3>¿Una idea o algo que no funciona?</h3><p class="nota" style="margin-top:0">Escríbenos. Cuéntanos qué pasó y, si puedes, adjunta una captura de pantalla.</p>
       <a class="btn prim" href="${enlaceContacto()}">Enviar sugerencia o error</a><p class="nota">contacto@alpique.cl</p></div>` : ''}
     <div class="panel"><h3>Pique en Instagram</h3><p class="nota" style="margin-top:0">Consejos, normativa, nudos y fotos del grupo.</p>${bloqueIG(true)}<p class="nota" id="ig-msg"></p></div>
-    <p class="nota version">Pique versión ${VERSION}. <button type="button" class="enlace-nudo" data-novedades>Ver novedades</button></p>`;
+    <p class="nota version">Pique versión ${VERSION}. <button type="button" class="enlace-nudo" data-novedades>Ver novedades</button></p>
+    <p class="nota version">© 2026 Alpique. Todos los derechos reservados.</p>`;
 }
 function abrirICS(ics, nombre, msgEl, msgDescarga) {
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
