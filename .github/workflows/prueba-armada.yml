@@ -1,0 +1,14 @@
+name: Prueba acceso Armada
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  probar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Leer página pública de avisos
+        run: |
+          curl -sSL -m 30 -A "Mozilla/5.0 (Pique avisos)" -o home.html -w "HTTP %{http_code}\n" https://meteoarmada.directemar.cl/ || true
+          wc -c home.html || true
+          grep -oiE 'href="[^"]*aviso[^"]*"' home.html | head -40 || true
+          grep -oiE 'href="[^"]*\.pdf"' home.html | head -40 || true
