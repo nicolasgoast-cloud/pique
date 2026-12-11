@@ -463,7 +463,7 @@ html.alto-contraste .tabs::before{display:none}html.alto-contraste .tabs .cv{dis
 .inst-fila{display:flex;justify-content:center;margin-top:6px}
 
 /* Guía de nudos */
-.guia-seg{margin:12px 0;grid-template-columns:repeat(5,1fr)!important}.guia-seg button{font-size:13px;padding-left:2px;padding-right:2px}
+.guia-seg{margin:12px 0;grid-template-columns:1fr 1.6fr 1fr 1fr!important}.guia-seg button{font-size:13px;padding-left:2px;padding-right:2px}
 .nd svg{display:block;width:100%;height:auto;background:#EDEEE7;border-radius:10px}
 .nd .me{fill:none;stroke:url(#nmet);stroke-width:4;stroke-linecap:round;filter:url(#nsh)}
 .nd .cuerpo{fill:#C9D3DA;stroke:#5A6A76;stroke-width:2;filter:url(#nsh)}
@@ -543,6 +543,7 @@ html[data-tema="claro"] .leaflet-control-attribution{background:rgba(255,255,255
 .kit dt{font-weight:700;margin-top:10px}.kit dd{margin:2px 0 0}.kit-sen{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}.kit-link{display:flex;flex-direction:column;gap:2px;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
 .chips-sen{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px;font-size:14px;color:var(--suave)}.chip-sen{font:inherit;font-size:13px;padding:4px 10px;border-radius:999px;border:1px dashed rgba(255,255,255,.25);background:none;color:var(--texto);cursor:pointer}.chip-sen.si{border-style:solid;border-color:rgba(79,182,240,.6);color:var(--acento,#4FB6F0)}
 .alb-foto{width:100%;aspect-ratio:5/2;object-fit:cover;border-radius:10px;display:block}.alb-grande .alb-foto{aspect-ratio:4/3;border-radius:14px}.alb-grande:has(.alb-foto){padding:0 0 4px}.alb-foto-btn{display:flex;justify-content:center;width:100%;margin:6px 0 12px;text-align:center}
+.alb-cab{display:flex;justify-content:space-between;align-items:center;gap:8px}.alb-cab .btn{padding:6px 12px;font-size:14px}
 .alb-tarjeta{display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}.alb-tt{display:flex;justify-content:space-between;align-items:baseline}.alb-tt b{font-size:17px}.alb-tt small{color:var(--suave);font-weight:700}
 .alb-barra{display:block;height:6px;border-radius:3px;background:rgba(255,255,255,.08);margin:8px 0 10px;overflow:hidden}.alb-barra i{display:block;height:100%;background:var(--acento,#4FB6F0);border-radius:3px}
 .alb-mini{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:8px}.alb-mini span{color:rgba(150,170,185,.35)}.alb-mini span.si{color:var(--acento,#4FB6F0)}.alb-mini svg{width:100%;height:auto;display:block}
@@ -874,7 +875,7 @@ lanzar(de.classList.contains('intro-corta'))})();</script>
   </section>
 
   <section class="vista" id="v-especies" aria-label="Guía: especies y nudos">
-    <div class="seg guia-seg" role="group" aria-label="Guía" id="guia-seg"><button type="button" data-guia="especies" aria-pressed="true">Especies</button><button type="button" data-guia="nudos" aria-pressed="false">Nudos</button><button type="button" data-guia="armados" aria-pressed="false">Armados</button><button type="button" data-guia="mar" aria-pressed="false">Mar</button><button type="button" data-guia="cuidar" aria-pressed="false">Cuidar</button></div>
+    <div class="seg guia-seg" role="group" aria-label="Guía" id="guia-seg"><button type="button" data-guia="especies" aria-pressed="true">Peces</button><button type="button" data-guia="nudos" aria-pressed="false">Nudos y armados</button><button type="button" data-guia="mar" aria-pressed="false">Mar</button><button type="button" data-guia="cuidar" aria-pressed="false">Cuidar</button></div>
     <div id="g-especies">
     <p class="esp-intro" id="esp-intro"></p>
     <div class="fichas" id="fichas"></div>
@@ -2552,7 +2553,7 @@ const nudoPorId = id => NUDOS.find(n => n.id === id);
 const linkNudo = id => { const n = nudoPorId(id); return n ? `<button type="button" class="enlace-nudo" data-nudo="${n.id}">${n.nombre}</button>` : ''; };
 function renderNudos() {
   const el = $('#g-nudos'); if (!el) return;
-  el.innerHTML = `<p class="esp-intro">Cómo atar señuelos, anzuelos y líneas, paso a paso. Funciona sin señal.</p>
+  el.innerHTML = `<h2 class="esp-grupo" style="margin-top:4px">Nudos</h2><p class="esp-intro">Cómo atar señuelos, anzuelos y líneas, paso a paso. Funciona sin señal.</p>
     <div class="nudos">${NUDOS.map(n => `<button type="button" class="nudo-card" data-nudo="${n.id}"><span class="nd nd-mini">${NSVG(n.pasos[n.pasos.length - 1].s)}</span><span><b>${n.nombre}</b><small>${n.corto}</small></span></button>`).join('')}</div>
     <div class="panel" style="margin-top:12px"><h3>Para todos los nudos</h3><ul class="nudo-tips">
       <li>Moja el nudo con agua o saliva antes de apretar. En seco, el roce calienta y debilita la línea.</li>
@@ -3172,7 +3173,7 @@ const ARMADOS = [
 function renderArmados() {
   const el = $('#g-armados'); if (!el) return;
   const usados = id => D.lista.filter(r => r.armado === id).reduce((s, r) => s + (r.cantidad || 1), 0);
-  el.innerHTML = `<p class="esp-intro">Cómo armar la línea según lo que vas a pescar. Toca un nudo para ver cómo se hace.</p>
+  el.innerHTML = `<h2 class="esp-grupo" style="margin-top:22px">Armados</h2><p class="esp-intro">Cómo armar la línea según lo que vas a pescar. Toca un nudo para ver cómo se hace.</p>
     ${KIT_VISIBLE ? '<button type="button" class="panel kit-link" data-kit><b>¿Recién empiezas?</b><span class="nota">Equipo recomendado para partir en orilla, roca o bote.</span></button>' : ''}
     ${ARMADOS.map(a => { const n = usados(a.id); return `<article class="armado"><h3>${a.nombre}</h3><p class="cient">${a.esp}${n ? ` · ${n} ${n === 1 ? 'pez' : 'peces'} en tu diario` : ''}</p>
       <ol class="cadena">${a.pasos.map(p => p[0] === 'nudo' ? `<li class="eslabon-nudo"><span>Se une con</span> ${p.slice(1).map(linkNudo).join(' o ')}</li>` : `<li class="eslabon"><b>${p[0]}</b>${p[1] ? `<small>${p[1]}</small>` : ''}</li>`).join('')}</ol>
@@ -4212,35 +4213,35 @@ function avisoActualizar() {
 const SIL = (d, extra = '') => `<svg viewBox="0 0 100 40" aria-hidden="true"><path d="${d}" fill="currentColor"/>${extra}</svg>`;
 const ANZ = (x, y) => `<path d="M${x} ${y}v5a3 3 0 0 0 6 0M${x + 3} ${y + 5}v3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>`;
 const ALBUM = [
-  { id: 'slow', sub: 'Jig plano que cae planeando', n: 'Slow jig', re: /slow/, svg: SIL('M8 20c8-9 34-12 58-8 14 2 24 5 26 8-6 3-16 5-30 6-26 2-48 0-54-6z', ANZ(8, 21)),
+  { id: 'slow', nudo: 'palomar', sub: 'Jig plano que cae planeando', n: 'Slow jig', re: /slow/, svg: SIL('M8 20c8-9 34-12 58-8 14 2 24 5 26 8-6 3-16 5-30 6-26 2-48 0-54-6z', ANZ(8, 21)),
     que: 'Jig plano y liviano que cae planeando, como un pez herido.', rec: 'Desde bote, sobre el fondo: levanta la caña suave y déjalo caer. La mayoría pica en la caída.' },
-  { id: 'jig', sub: 'Metal para lanzar lejos', n: 'Jig metálico', re: /jig(?!.*(bucktail|pelo))|metal/, svg: SIL('M8 20c6-6 30-9 62-6 10 1 18 3 22 6-4 3-12 5-22 6-32 3-56 0-62-6z', ANZ(8, 21)),
+  { id: 'jig', nudo: 'palomar', sub: 'Metal para lanzar lejos', n: 'Jig metálico', re: /jig(?!.*(bucktail|pelo))|metal/, svg: SIL('M8 20c6-6 30-9 62-6 10 1 18 3 22 6-4 3-12 5-22 6-32 3-56 0-62-6z', ANZ(8, 21)),
     que: 'Pieza de metal pesada que se lanza muy lejos y baja rápido.', rec: 'Lanza y recoge rápido a tirones. Desde bote, suéltalo al fondo y súbelo a tirones (jigging).' },
-  { id: 'minnow', sub: 'Imita un pez chico', n: 'Minnow (rapala)', tambien: 'rapala', re: /minnow|rapala/, svg: SIL('M14 20c4-8 26-11 52-8 10 1 18 4 22 8-4 4-12 7-22 8-26 3-48 0-52-8zM14 18l-10 6 2 2 9-4z', ANZ(38, 27) + ANZ(68, 26)),
+  { id: 'minnow', nudo: 'lazo', sub: 'Imita un pez chico', n: 'Minnow (rapala)', tambien: 'rapala', re: /minnow|rapala/, svg: SIL('M14 20c4-8 26-11 52-8 10 1 18 4 22 8-4 4-12 7-22 8-26 3-48 0-52-8zM14 18l-10 6 2 2 9-4z', ANZ(38, 27) + ANZ(68, 26)),
     que: 'Imita un pez chico. La paleta de la boca lo hace nadar a una profundidad fija.', rec: 'Recogida constante a media agua, con pausas cortas.' },
-  { id: 'jerk', sub: 'Nada a tirones', n: 'Jerkbait', re: /jerk/, svg: SIL('M10 20c4-5 30-7 60-5 12 1 20 2 24 5-4 3-12 4-24 5-30 2-56 0-60-5zM10 19l-6 3 1 1 6-2z', ANZ(36, 23) + ANZ(70, 23)),
+  { id: 'jerk', nudo: 'lazo', sub: 'Nada a tirones', n: 'Jerkbait', re: /jerk/, svg: SIL('M10 20c4-5 30-7 60-5 12 1 20 2 24 5-4 3-12 4-24 5-30 2-56 0-60-5zM10 19l-6 3 1 1 6-2z', ANZ(36, 23) + ANZ(70, 23)),
     que: 'Minnow largo y delgado que se mueve a tirones, como un pez herido.', rec: 'Tirones cortos con la puntera y pausas. Muchas veces pica en la pausa.' },
-  { id: 'paseante', sub: 'Zigzaguea en superficie', n: 'Paseante', re: /paseante|stick|walk/, svg: SIL('M6 20c2-6 22-8 56-6 16 1 26 3 32 6-6 3-16 5-32 6-34 2-54 0-56-6z', ANZ(34, 24) + ANZ(72, 24)),
+  { id: 'paseante', nudo: 'lazo', sub: 'Zigzaguea en superficie', n: 'Paseante', re: /paseante|stick|walk/, svg: SIL('M6 20c2-6 22-8 56-6 16 1 26 3 32 6-6 3-16 5-32 6-34 2-54 0-56-6z', ANZ(34, 24) + ANZ(72, 24)),
     que: 'Señuelo de superficie sin paleta que camina de lado a lado.', rec: 'Golpes rítmicos de puntera para que zigzaguee (walking the dog).' },
-  { id: 'popper', sub: 'Salpica en superficie', n: 'Popper', re: /popper/, svg: SIL('M12 13c4 3 4 11 0 14 6 2 30 3 52 1 8-1 14-4 16-8-2-4-8-7-16-8-22-2-46-1-52 1z', '<path d="M80 20l12-6M80 20l13 0M80 20l12 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>' + ANZ(36, 26) + ANZ(62, 26)),
+  { id: 'popper', nudo: 'lazo', sub: 'Salpica en superficie', n: 'Popper', re: /popper/, svg: SIL('M12 13c4 3 4 11 0 14 6 2 30 3 52 1 8-1 14-4 16-8-2-4-8-7-16-8-22-2-46-1-52 1z', '<path d="M80 20l12-6M80 20l13 0M80 20l12 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>' + ANZ(36, 26) + ANZ(62, 26)),
     que: 'Señuelo de superficie con boca cóncava que salpica y hace ruido.', rec: 'Tirones secos para que salpique, con pausas. Ideal cuando los peces comen arriba.' },
-  { id: 'vinilo', sub: 'Goma con plomo', n: 'Vinilo con cabeza plomada', re: /vinil|shad|goma|paddle|blando/, svg: SIL('M8 20a7 7 0 1 1 14 0 7 7 0 1 1-14 0zM22 16c14-2 40-2 54 1 4 1 6 2 6 3s-2 2-6 3c-14 3-40 3-54 1zM82 20l10-9v18z', '<path d="M15 13V5c0-2 4-2 4 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>'),
+  { id: 'vinilo', nudo: 'lazo', sub: 'Goma con plomo', n: 'Vinilo con cabeza plomada', re: /vinil|shad|goma|paddle|blando/, svg: SIL('M8 20a7 7 0 1 1 14 0 7 7 0 1 1-14 0zM22 16c14-2 40-2 54 1 4 1 6 2 6 3s-2 2-6 3c-14 3-40 3-54 1zM82 20l10-9v18z', '<path d="M15 13V5c0-2 4-2 4 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>'),
     que: 'Cuerpo blando de goma montado en un anzuelo con plomo en la cabeza.', rec: 'Déjalo tocar fondo y recoge lento con saltitos. Muchos peces pican en la caída.' },
-  { id: 'cuchara', sub: 'Lámina que brilla', n: 'Cuchara', re: /cuchar|spinner|ondulante/, svg: SIL('M16 20c0-7 14-11 34-11s30 5 30 11-10 11-30 11-34-4-34-11z', '<path d="M16 20H6M80 20h6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>' + ANZ(86, 15)),
+  { id: 'cuchara', nudo: 'lazo', sub: 'Lámina que brilla', n: 'Cuchara', re: /cuchar|spinner|ondulante/, svg: SIL('M16 20c0-7 14-11 34-11s30 5 30 11-10 11-30 11-34-4-34-11z', '<path d="M16 20H6M80 20h6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>' + ANZ(86, 15)),
     que: 'Lámina de metal que brilla y vibra al nadar. Hay ondulantes y giratorias (cucharillas).', rec: 'Recogida constante: más lenta para que ondule, más rápida si hay corriente.' },
-  { id: 'bucktail', sub: 'Cabeza plomada con pelo', n: 'Bucktail', re: /bucktail|pelo/, svg: SIL('M8 20a8 8 0 1 1 16 0 8 8 0 1 1-16 0zM24 17c20-4 44-6 68-4-16 2-20 4-22 7 2 3 6 5 22 7-24 2-48 0-68-4z', '<path d="M16 12V4c0-2 5-2 5 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>'),
+  { id: 'bucktail', nudo: 'lazo', sub: 'Cabeza plomada con pelo', n: 'Bucktail', re: /bucktail|pelo/, svg: SIL('M8 20a8 8 0 1 1 16 0 8 8 0 1 1-16 0zM24 17c20-4 44-6 68-4-16 2-20 4-22 7 2 3 6 5 22 7-24 2-48 0-68-4z', '<path d="M16 12V4c0-2 5-2 5 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>'),
     que: 'Cabeza plomada con pelo o fibra que ondula en el agua.', rec: 'Saltos cerca del fondo con pausas, o recogida lenta y continua.' },
-  { id: 'potera', sub: 'Para jibia y calamar', n: 'Potera', re: /poter|calamar|jibia|squid|egi/, svg: SIL('M14 20c4-6 24-8 50-6 8 1 12 3 14 6-2 3-6 5-14 6-26 2-46 0-50-6zM6 18l8 1v2l-8 1z', '<path d="M80 20l10-8M80 20h12M80 20l10 8M84 20l8-4M84 20l8 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>'),
+  { id: 'potera', nudo: 'palomar', sub: 'Para jibia y calamar', n: 'Potera', re: /poter|calamar|jibia|squid|egi/, svg: SIL('M14 20c4-6 24-8 50-6 8 1 12 3 14 6-2 3-6 5-14 6-26 2-46 0-50-6zM6 18l8 1v2l-8 1z', '<path d="M80 20l10-8M80 20h12M80 20l10 8M84 20l8-4M84 20l8 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>'),
     que: 'Señuelo con coronas de agujas sin rebarba, hecho para jibia y calamar.', rec: 'Desde bote o muelle, al atardecer o de noche: súbela lento y déjala caer.' },
-  { id: 'pluma', sub: 'Se arrastra desde bote', n: 'Pluma de trolling', re: /pluma(?!s)|pato|troll|curric/, svg: SIL('M8 20c0-6 6-8 14-8h8v16h-8c-8 0-14-2-14-8z', '<path d="M30 13c20-2 40 0 62-4M30 17c22 0 42 1 62-1M30 20h62M30 23c22 0 42-1 62 1M30 27c20 2 40 0 62 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/>'),
+  { id: 'pluma', nudo: 'palomar', sub: 'Se arrastra desde bote', n: 'Pluma de trolling', re: /pluma(?!s)|pato|troll|curric/, svg: SIL('M8 20c0-6 6-8 14-8h8v16h-8c-8 0-14-2-14-8z', '<path d="M30 13c20-2 40 0 62-4M30 17c22 0 42 1 62-1M30 20h62M30 23c22 0 42-1 62 1M30 27c20 2 40 0 62 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/>'),
     que: 'Cabeza con faldón de plumas o fibras, para arrastrar detrás de un bote en marcha.', rec: 'Curricán: arrástrala a velocidad constante detrás del bote.' },
-  { id: 'crank', sub: 'Paleta grande, nada hondo', n: 'Crankbait', re: /crank/, svg: SIL('M20 20c2-9 20-12 40-11 16 1 26 6 28 11-2 5-12 10-28 11-20 1-38-2-40-11zM20 18l-14 8 2 3 13-7z', ANZ(40, 30) + ANZ(64, 29)),
+  { id: 'crank', nudo: 'lazo', sub: 'Paleta grande, nada hondo', n: 'Crankbait', re: /crank/, svg: SIL('M20 20c2-9 20-12 40-11 16 1 26 6 28 11-2 5-12 10-28 11-20 1-38-2-40-11zM20 18l-14 8 2 3 13-7z', ANZ(40, 30) + ANZ(64, 29)),
     que: 'Señuelo gordito con una paleta grande que lo hace bajar y vibrar fuerte.', rec: 'Recogida constante: mientras más rápido recoges, más hondo nada.' },
-  { id: 'vib', sub: 'Vibra sin paleta', n: 'Vibración (VIB)', re: /\bvib|lipless|sin paleta/, svg: SIL('M12 22c6-10 24-14 44-12 14 2 26 7 30 12-6 4-18 7-32 7-22 0-38-2-42-7z', '<circle cx="34" cy="10" r="2.2" fill="none" stroke="currentColor" stroke-width="1.6"/>' + ANZ(36, 28) + ANZ(62, 28)),
+  { id: 'vib', nudo: 'palomar', sub: 'Vibra sin paleta', n: 'Vibración (VIB)', re: /\bvib|lipless|sin paleta/, svg: SIL('M12 22c6-10 24-14 44-12 14 2 26 7 30 12-6 4-18 7-32 7-22 0-38-2-42-7z', '<circle cx="34" cy="10" r="2.2" fill="none" stroke="currentColor" stroke-width="1.6"/>' + ANZ(36, 28) + ANZ(62, 28)),
     que: 'Señuelo sin paleta, de cuerpo plano, que vibra al recogerlo y se hunde rápido.', rec: 'Déjalo caer al fondo y recoge con tirones de puntera o en forma constante.' },
-  { id: 'sabiki', sub: 'Varios anzuelos chicos con plumillas', n: 'Tren de plumillas (sabiki)', tambien: 'sabiki o plumillas', re: /sabiki|plumilla|tren de|^plumas/, svg: SIL('M86 24h8v9h-8z', '<path d="M4 14h86v10M18 14v8M38 14v8M58 14v8M76 14v8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M14 22l4 7 4-7M34 22l4 7 4-7M54 22l4 7 4-7M72 22l4 7 4-7" fill="currentColor"/>'),
+  { id: 'sabiki', nudo: 'palomar', sub: 'Varios anzuelos chicos con plumillas', n: 'Tren de plumillas (sabiki)', tambien: 'sabiki o plumillas', re: /sabiki|plumilla|tren de|^plumas/, svg: SIL('M86 24h8v9h-8z', '<path d="M4 14h86v10M18 14v8M38 14v8M58 14v8M76 14v8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M14 22l4 7 4-7M34 22l4 7 4-7M54 22l4 7 4-7M72 22l4 7 4-7" fill="currentColor"/>'),
     que: 'Una línea con varios anzuelos chicos adornados con plumillas o brillos.', rec: 'Desde muelle o bote, sobre un cardumen: sube y baja la caña lento.' },
-  { id: 'mosca', sub: 'Pelo o fibra liviana, con equipo de fly', n: 'Mosca de mar', re: /mosca|streamer/, svg: SIL('M34 20c10-8 32-10 56-7-18 3-28 6-32 11-10 1-18-1-24-4z', '<path d="M30 14v12a7 7 0 0 0 14 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="30" cy="13" r="2" fill="none" stroke="currentColor" stroke-width="1.4"/>'),
+  { id: 'mosca', nudo: 'clinch', sub: 'Pelo o fibra liviana, con equipo de fly', n: 'Mosca de mar', re: /mosca|streamer/, svg: SIL('M34 20c10-8 32-10 56-7-18 3-28 6-32 11-10 1-18-1-24-4z', '<path d="M30 14v12a7 7 0 0 0 14 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="30" cy="13" r="2" fill="none" stroke="currentColor" stroke-width="1.4"/>'),
     que: 'Imitación liviana de pelo o fibra que se lanza con caña de fly.', rec: 'Lánzala con equipo de fly y recoge a tirones cortos tirando la línea con la mano.' }
 ];
 const SIL_GEN = SIL('M14 20c4-7 24-10 50-7 10 1 18 4 22 7-4 3-12 6-22 7-26 3-46 0-50-7z', '<text x="50" y="25" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fondo,#0d1820)">?</text>');
@@ -4254,7 +4255,7 @@ function especiesAlbum(a) {
 function panelAlbum() {
   const ok = ALBUM.filter(a => itemsAlbum(a).length).length;
   const propios = miCaja().filter(it => it.k === 'senuelo' && !tipoAlbum(it));
-  return `<div class="album"><p class="caja-gt">Álbum de señuelos <small>${ok} de ${ALBUM.length}</small></p>
+  return `<div class="album"><div class="alb-cab"><p class="caja-gt">Álbum de señuelos <small>${ok} de ${ALBUM.length}</small></p><button type="button" class="btn" data-ir-guia="nudos">🪢 Nudos</button></div>
     <div class="album-gal">${ALBUM.map(a => { const t = itemsAlbum(a).length; return `<button type="button" class="alb${t ? ' si' : ''}" data-album="${a.id}" aria-label="${a.n}, ${a.sub}${t ? '' : ', aún no lo tienes'}">${visualAlbum(a)}<span><b>${a.n}</b><small>${a.sub}</small></span></button>`; }).join('')}
       <button type="button" class="alb alb-mas" data-album-otro><span class="mas">+</span><span><b>Agregar otro</b><small>Un señuelo que no está en la lista</small></span></button></div>
     ${propios.length ? `<p class="caja-gt" style="margin-top:12px">Tus señuelos propios <small>${propios.length}</small></p><div class="album-gal">${propios.map(it => { const n = pecesConItem(it); return `<button type="button" class="alb si propio" data-d="caja-ver" data-id="${it.id}">${it.foto ? `<img src="${it.foto}" alt="" loading="lazy">` : SIL_GEN}<span><b>${escH(it.cual)}</b><small>${n ? `${n} ${n === 1 ? 'pez' : 'peces'}` : 'Sin capturas aún'}</small></span></button>`; }).join('')}</div>
@@ -4282,6 +4283,7 @@ function abrirAlbum(id) {
     <label class="btn alb-foto-btn"><input type="file" accept="image/*" class="sr" id="alb-file" data-alb="${a.id}">📷 ${fotoAlbum(a) ? 'Cambiar la foto' : its.length ? '¿Quieres agregar la foto de tu señuelo? Toca aquí' : 'Sácale una foto a tu señuelo y agrégalo'}</label>
     ${a.tambien ? `<p class="nota" style="margin:-4px 0 8px">También le dicen ${a.tambien}.</p>` : ''}
     <p>${a.que}</p><p><b>Cómo se usa.</b> ${a.rec}</p>
+    ${a.nudo ? `<p><b>Cómo atarlo:</b> ${linkNudo(a.nudo)}${a.nudo === 'lazo' ? '. El lazo deja nadar libre al señuelo.' : ''}</p>` : ''}
     <p><b>En tu zona lo atacan:</b> ${esp.length ? esp.join(', ') : 'el grupo aún no lo confirma. Si te funcionó, cuéntanos.'}</p>
     ${its.length ? `<p class="sen-tu">En tu caja: ${its.map(it => escH(textoItem(it))).join('; ')}. ${peces ? `${peces} ${peces === 1 ? 'pez' : 'peces'} en tu diario.` : 'Aún sin capturas con él.'}</p>`
       : `<p class="nota">Aún no está en tu caja. Cuando lo tengas, agrégalo y se desbloquea.</p><button type="button" class="btn prim grande" data-album-tengo="${a.id}" style="width:100%">Ya lo tengo</button>`}`);
@@ -4454,10 +4456,11 @@ function ruta() {
   if (v === 'voy') renderVoy();
 }
 function aplicarGuia() {
+  const aArmados = S.guia === 'armados'; if (aArmados) S.guia = 'nudos';
   const g = S.guia || 'especies';
   document.querySelectorAll('#guia-seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.guia === g));
-  ['especies', 'nudos', 'armados', 'mar', 'cuidar'].forEach(k => { $('#g-' + k).hidden = g !== k; });
-  if (g === 'mar') renderMar(); if (g === 'nudos') renderNudos(); if (g === 'armados') renderArmados(); if (g === 'cuidar') renderCuidar();
+  ['especies', 'nudos', 'armados', 'mar', 'cuidar'].forEach(k => { $('#g-' + k).hidden = k === 'armados' ? g !== 'nudos' : g !== k; });
+  if (g === 'mar') renderMar(); if (g === 'nudos') { renderNudos(); renderArmados(); if (aArmados) setTimeout(() => $('#g-armados').scrollIntoView({ block: 'start' }), 50); } if (g === 'cuidar') renderCuidar();
 }
 function init() {
   S.zonaMapa = store.get('zonaMapa', null) || lugarActual().zona;
