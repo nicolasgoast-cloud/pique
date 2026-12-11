@@ -1431,7 +1431,7 @@ function avisoAgua() {
   const l = lugarActual(), r = regEn(ctxActual(), Date.now()) || {}, nrm = sstNormalGuardado(l);
   if (r.agua != null && nrm) {
     const a = r.agua - nrm.v, sig = a >= 0 ? '+' : '–', mag = dec1(Math.abs(a));
-    const pie = `<p class="nota" style="margin:6px 0 0">Normal: promedio de ${MESES_LARGO[new Date().getMonth()]} entre 2011 y 2020 (${dec1(nrm.v)} °C, ${nrm.n} años). Fuente: Open-Meteo.</p>`;
+    const pie = `<p class="nota" style="margin:6px 0 0">Normal: promedio de ${MESES_LARGO[new Date().getMonth()]} entre 2011 y 2020 (${dec1(nrm.v)} °C, ${nrm.n} años).</p>`;
     if (a >= 1) return `<div class="consejo agua-av">${ICONO_ALERTA}<div><p><b>Agua ${dec1(r.agua)} °C, ${sig}${mag} °C sobre lo normal para esta época.</b> Con El Niño el mar está más cálido y se acercan a la costa especies de aguas cálidas, como el bonito, la palometa y el pez aguja. Aprovecha con cuidado: respeta los límites y devuelve lo que no vas a consumir.</p>${pie}</div></div>`;
     if (a <= -1) return `<div class="consejo agua-av">${ICONO_ALERTA}<div><p><b>Agua ${dec1(r.agua)} °C, ${sig}${mag} °C bajo lo normal para esta época.</b> El agua fría suele traer especies de aguas templadas y frías, y menos especies de aguas cálidas.</p>${pie}</div></div>`;
     return '';
@@ -3988,7 +3988,7 @@ function abrirDetalle(id) {
     ${r.avisos && r.avisos.length ? htmlAvisos(r.avisos) : ''}
     <dl class="filas det-filas">${datos.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
     <h3>Condiciones en ese momento</h3>
-    ${conds ? `<div class="rdatos">${conds}</div><p class="nota">Datos de Open-Meteo para ese lugar y hora. La marea es aproximada.</p>` : `<p class="nota">${c && c.sinDatos ? 'No hay datos para fechas de hace más de 90 días.' : 'Se agregan solas cuando el teléfono tenga señal.'}</p>`}
+    ${conds ? `<div class="rdatos">${conds}</div><p class="nota">Datos del tiempo para ese lugar y hora. La marea es aproximada.</p>` : `<p class="nota">${c && c.sinDatos ? 'No hay datos para fechas de hace más de 90 días.' : 'Se agregan solas cuando el teléfono tenga señal.'}</p>`}
     <div class="cal-btns">
       ${!r.sin ? `<button type="button" class="btn prim" data-h="compartir" data-id="${r.id}">Compartir foto</button><button type="button" class="btn" data-h="compartir-hist" data-id="${r.id}">Para historia</button><button type="button" class="btn" data-h="enviar" data-id="${r.id}">Enviar a un amigo</button>` : ''}
       <button type="button" class="btn" data-h="mapa" data-id="${r.id}">Ver en el mapa</button>
