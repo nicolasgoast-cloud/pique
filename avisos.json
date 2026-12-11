@@ -1,19 +1,19 @@
 {
   "nota": "Avisos oficiales vigentes. Se cargan solo desde la Armada de Chile o la Dirección Meteorológica de Chile. Cada aviso desaparece solo al pasar su fecha 'hasta'.",
+  "actualizado": "2026-12-11T20:28-03:00",
   "avisos": [
     {
-      "id": "armada-marejadas-2026-12-12",
+      "id": "armada-aviso-de-marejadas-chanaral-hasta-faro-corona-y-archipielago-juan-fernandez-chanaral-hasta-faro-corona",
       "tipo": "marejadas",
       "fuente": "Armada de Chile",
       "titulo": "Aviso oficial de marejadas",
-      "zona": "Chañaral a Faro Corona y Archipiélago Juan Fernández",
-      "latNorte": -26.3,
-      "latSur": -41.8,
+      "zona": "Chañaral Hasta Faro Corona",
+      "latNorte": -26.35,
+      "latSur": -41.78,
       "desde": "2026-12-12T00:00:00-03:00",
       "hasta": "2026-12-13T23:59:00-03:00",
       "cuando": "sábado 12 y domingo 13",
-      "texto": "Oleaje del noroeste por el paso de un sistema frontal, más fuerte en marea alta, entre las 01:00 y 03:00 y entre las 13:00 y 15:00.",
-      "url": "https://meteoarmada.directemar.cl/",
+      "texto": "Oleaje del noroeste, más fuerte en marea alta, entre las 01:00 y 03:00 y entre las 13:00 y 15:00.",
       "picos": [
         [
           1,
@@ -23,7 +23,9 @@
           13,
           15
         ]
-      ]
+      ],
+      "url": "https://www.armada.cl/aviso-de-marejadas-chanaral-hasta-faro-corona-y-archipielago-juan-fernandez",
+      "auto": true
     }
   ]
 }
