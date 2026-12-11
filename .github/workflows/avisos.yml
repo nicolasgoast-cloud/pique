@@ -1,0 +1,23 @@
+name: Avisos oficiales de marejadas
+on:
+  schedule:
+    - cron: '23 * * * *'   # cada hora
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: avisos
+jobs:
+  leer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Leer avisos de la Armada
+        run: python3 herramientas/leer_avisos.py
+      - name: Publicar si cambiaron
+        run: |
+          if git diff --quiet avisos.json; then echo "Sin cambios"; exit 0; fi
+          git config user.name "Pique avisos"
+          git config user.email "contacto@alpique.cl"
+          git add avisos.json
+          git commit -m "Avisos oficiales actualizados"
+          git push
