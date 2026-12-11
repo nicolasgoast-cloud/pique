@@ -542,6 +542,7 @@ html[data-tema="claro"] .leaflet-control-attribution{background:rgba(255,255,255
 .alb.si{border-style:solid;border-color:rgba(79,182,240,.45);color:var(--acento,#4FB6F0);background:rgba(79,182,240,.08)}.alb.si b{color:var(--texto)}
 .kit dt{font-weight:700;margin-top:10px}.kit dd{margin:2px 0 0}.kit-sen{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}.kit-link{display:flex;flex-direction:column;gap:2px;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
 .chips-sen{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px;font-size:14px;color:var(--suave)}.chip-sen{font:inherit;font-size:13px;padding:4px 10px;border-radius:999px;border:1px dashed rgba(255,255,255,.25);background:none;color:var(--texto);cursor:pointer}.chip-sen.si{border-style:solid;border-color:rgba(79,182,240,.6);color:var(--acento,#4FB6F0)}
+.alb-foto{width:100%;aspect-ratio:5/2;object-fit:cover;border-radius:10px;display:block}.alb-grande .alb-foto{aspect-ratio:4/3;border-radius:14px}.alb-grande:has(.alb-foto){padding:0 0 4px}.alb-foto-btn{display:flex;justify-content:center;width:100%;margin:6px 0 12px;text-align:center}
 .alb-tarjeta{display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}.alb-tt{display:flex;justify-content:space-between;align-items:baseline}.alb-tt b{font-size:17px}.alb-tt small{color:var(--suave);font-weight:700}
 .alb-barra{display:block;height:6px;border-radius:3px;background:rgba(255,255,255,.08);margin:8px 0 10px;overflow:hidden}.alb-barra i{display:block;height:100%;background:var(--acento,#4FB6F0);border-radius:3px}
 .alb-mini{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:8px}.alb-mini span{color:rgba(150,170,185,.35)}.alb-mini span.si{color:var(--acento,#4FB6F0)}.alb-mini svg{width:100%;height:auto;display:block}
@@ -4254,12 +4255,18 @@ function panelAlbum() {
   const ok = ALBUM.filter(a => itemsAlbum(a).length).length;
   const propios = miCaja().filter(it => it.k === 'senuelo' && !tipoAlbum(it));
   return `<div class="album"><p class="caja-gt">Álbum de señuelos <small>${ok} de ${ALBUM.length}</small></p>
-    <div class="album-gal">${ALBUM.map(a => { const t = itemsAlbum(a).length; return `<button type="button" class="alb${t ? ' si' : ''}" data-album="${a.id}" aria-label="${a.n}, ${a.sub}${t ? '' : ', aún no lo tienes'}">${a.svg}<span><b>${a.n}</b><small>${a.sub}</small></span></button>`; }).join('')}
+    <div class="album-gal">${ALBUM.map(a => { const t = itemsAlbum(a).length; return `<button type="button" class="alb${t ? ' si' : ''}" data-album="${a.id}" aria-label="${a.n}, ${a.sub}${t ? '' : ', aún no lo tienes'}">${visualAlbum(a)}<span><b>${a.n}</b><small>${a.sub}</small></span></button>`; }).join('')}
       <button type="button" class="alb alb-mas" data-album-otro><span class="mas">+</span><span><b>Agregar otro</b><small>Un señuelo que no está en la lista</small></span></button></div>
     ${propios.length ? `<p class="caja-gt" style="margin-top:12px">Tus señuelos propios <small>${propios.length}</small></p><div class="album-gal">${propios.map(it => { const n = pecesConItem(it); return `<button type="button" class="alb si propio" data-d="caja-ver" data-id="${it.id}">${it.foto ? `<img src="${it.foto}" alt="" loading="lazy">` : SIL_GEN}<span><b>${escH(it.cual)}</b><small>${n ? `${n} ${n === 1 ? 'pez' : 'peces'}` : 'Sin capturas aún'}</small></span></button>`; }).join('')}</div>
     <button type="button" class="enlace-nudo" data-album-sugerir style="margin:6px 0 0">Sugerir uno de estos para el álbum</button>` : ''}
     <p class="nota" style="margin:2px 0 12px">${ok < ALBUM.length ? 'Se completa al agregar señuelos a tu caja. Toca uno para ver para qué sirve.' : '¡Completaste el álbum!'}</p></div>`;
 }
+function fotoAlbum(a) {
+  const its = itemsAlbum(a).filter(it => it.foto); if (!its.length) return null;
+  const pref = (store.get('albumFoto', {}) || {})[a.id];
+  return its.find(it => it.id === pref) || its.slice().sort((x, y) => pecesConItem(y) - pecesConItem(x))[0];
+}
+const visualAlbum = a => { const f = fotoAlbum(a); return f ? `<img class="alb-foto" src="${f.foto}" alt="">` : a.svg; };
 function tarjetaAlbum() {
   const ok = ALBUM.filter(a => itemsAlbum(a).length), resto = ALBUM.filter(a => !itemsAlbum(a).length), muestra = [...ok, ...resto].slice(0, 6);
   return `<button type="button" class="panel alb-tarjeta" data-ir-album><span class="alb-tt"><b>Tu álbum de señuelos</b><small>${ok.length} de ${ALBUM.length}</small></span>
@@ -4271,7 +4278,8 @@ function abrirAlbum(id) {
   const a = ALBUM.find(x => x.id === id); if (!a) return;
   const its = itemsAlbum(a), esp = especiesAlbum(a), peces = its.reduce((n, it) => n + pecesConItem(it), 0);
   abrirHoja(`<div class="sos-cab"><h2 id="hoja-tit" style="color:var(--texto)">${a.n}</h2><button type="button" class="sos-cerrar" data-h="cerrar">Cerrar</button></div>
-    <div class="alb-grande${its.length ? ' si' : ''}">${a.svg}</div>
+    <div class="alb-grande${its.length ? ' si' : ''}">${visualAlbum(a)}</div>
+    <label class="btn alb-foto-btn"><input type="file" accept="image/*" class="sr" id="alb-file" data-alb="${a.id}">📷 ${fotoAlbum(a) ? 'Cambiar la foto' : its.length ? '¿Quieres agregar la foto de tu señuelo? Toca aquí' : 'Sácale una foto a tu señuelo y agrégalo'}</label>
     ${a.tambien ? `<p class="nota" style="margin:-4px 0 8px">También le dicen ${a.tambien}.</p>` : ''}
     <p>${a.que}</p><p><b>Cómo se usa.</b> ${a.rec}</p>
     <p><b>En tu zona lo atacan:</b> ${esp.length ? esp.join(', ') : 'el grupo aún no lo confirma. Si te funcionó, cuéntanos.'}</p>
@@ -4583,6 +4591,17 @@ function init() {
       const files = [...e.target.files].slice(0, 3 - F.fotos.length);
       for (const f of files) { try { F.fotos.push(await comprimir(f)); } catch (err) { $('#f-error').textContent = 'No se pudo leer una de las fotos.'; } }
       e.target.value = ''; renderPrevFotos();
+    }
+    if (e.target.id === 'alb-file' && e.target.files[0]) {
+      try {
+        const a = ALBUM.find(x => x.id === e.target.dataset.alb), foto = await blobA64(await comprimir(e.target.files[0], 640, .75));
+        const its = itemsAlbum(a), pref = store.get('albumFoto', {}) || {};
+        let id;
+        if (its.length) { const obj = its.find(it => it.id === pref[a.id]) || its.find(it => !it.foto) || its.slice().sort((x, y) => pecesConItem(y) - pecesConItem(x))[0]; id = obj.id; store.set('caja', miCaja().map(x => x.id === id ? { ...x, foto } : x)); }
+        else { agregarACaja({ k: 'senuelo', cual: a.n, foto }); id = miCaja().slice(-1)[0].id; }
+        pref[a.id] = id; store.set('albumFoto', pref);
+        if (typeof renderDiario === 'function') renderDiario(); abrirAlbum(a.id);
+      } catch (err) {}
     }
     if (e.target.id === 'f-esp') $('#f-otra-l').hidden = e.target.value !== '__otra';
     if (e.target.id === 'f-sin') { hoja.querySelectorAll('.con-captura').forEach(x => { x.hidden = e.target.checked; }); const g = $('#f-guia-dev'); if (g) g.hidden = e.target.checked || !$('#f-dev').checked; }
