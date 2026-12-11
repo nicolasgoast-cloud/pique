@@ -463,7 +463,7 @@ html.alto-contraste .tabs::before{display:none}html.alto-contraste .tabs .cv{dis
 .inst-fila{display:flex;justify-content:center;margin-top:6px}
 
 /* Guía de nudos */
-.guia-seg{margin:12px 0;grid-template-columns:1fr 1.6fr 1fr 1fr!important}.guia-seg button{font-size:13px;padding-left:2px;padding-right:2px}
+.guia-seg{margin:12px 0;grid-template-columns:repeat(4,1fr)!important}.guia-seg button{font-size:13px;padding-left:2px;padding-right:2px}
 .nd svg{display:block;width:100%;height:auto;background:#EDEEE7;border-radius:10px}
 .nd .me{fill:none;stroke:url(#nmet);stroke-width:4;stroke-linecap:round;filter:url(#nsh)}
 .nd .cuerpo{fill:#C9D3DA;stroke:#5A6A76;stroke-width:2;filter:url(#nsh)}
@@ -701,7 +701,7 @@ html[data-tema="claro"] .bienv-error{color:#B3261E}
 .checklist{list-style:none;margin:0;padding:0;display:grid;gap:6px}.checklist li{padding-left:26px;position:relative;font-size:15px}.checklist li::before{content:"";position:absolute;left:0;top:2px;width:16px;height:16px;border:2px solid var(--acento);border-radius:4px}
 .fauna{display:grid;gap:12px;margin:0 0 12px}.fauna-f{margin:0;border-radius:16px;overflow:hidden;background:var(--panel);border:1px solid var(--linea)}.fauna-f img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}.fauna-f figcaption{padding:12px 14px;font-size:14.5px;line-height:1.45;color:var(--suave)}.fauna-f b{color:var(--texto)}
 @media (min-width:700px){.fauna{grid-template-columns:repeat(3,1fr)}}
-main.wrap>p,main.wrap .estado,.cuidar-intro,.vista>.compromisos,#g-cuidar>.compromisos,.esp-intro,.frase-mom,.st-tit,#g-nudos>p,#g-armados>p,.diario-cab,.vista>h2,.vista p.nota{text-shadow:0 0 6px var(--fondo),0 0 14px var(--fondo)}
+main.wrap>p,main.wrap .estado,.cuidar-intro,.vista>.compromisos,#g-cuidar>.compromisos,.esp-intro,.frase-mom,.st-tit,#g-armados>p,.diario-cab,.vista>h2,.vista p.nota{text-shadow:0 0 6px var(--fondo),0 0 14px var(--fondo)}
 .fauna-f{margin:0 0 12px;border:0;background:var(--panel-2)}
 .carrusel{position:relative;border-radius:18px;overflow:hidden;margin:0 0 12px;background:var(--panel);border:1px solid var(--linea)}
 .car-fotos{position:relative;height:360px;background:#0E1A24}
@@ -876,7 +876,7 @@ lanzar(de.classList.contains('intro-corta'))})();</script>
   </section>
 
   <section class="vista" id="v-especies" aria-label="Guía: especies y nudos">
-    <div class="seg guia-seg" role="group" aria-label="Guía" id="guia-seg"><button type="button" data-guia="especies" aria-pressed="true">Peces</button><button type="button" data-guia="nudos" aria-pressed="false">Nudos y armados</button><button type="button" data-guia="mar" aria-pressed="false">Mar</button><button type="button" data-guia="cuidar" aria-pressed="false">Cuidar</button></div>
+    <div class="seg guia-seg" role="group" aria-label="Guía" id="guia-seg"><button type="button" data-guia="especies" aria-pressed="true">Peces</button><button type="button" data-guia="armados" aria-pressed="false">Armados</button><button type="button" data-guia="mar" aria-pressed="false">Mar</button><button type="button" data-guia="cuidar" aria-pressed="false">Cuidar</button></div>
     <div id="g-especies">
     <p class="esp-intro" id="esp-intro"></p>
     <div class="fichas" id="fichas"></div>
@@ -888,7 +888,6 @@ lanzar(de.classList.contains('intro-corta'))})();</script>
       <p class="nota">Fotos propias del grupo y de Wikimedia Commons bajo licencias Creative Commons que permiten su uso, con su autor en cada imagen.</p>
     </details>
     </div>
-    <div id="g-nudos" hidden></div>
     <div id="g-armados" hidden></div>
     <div id="g-mar" hidden></div>
     <div id="g-cuidar" hidden></div>
@@ -2553,9 +2552,8 @@ const NUDO_ESP = { 'Corvina': ['dropper', 'lazo'], 'Lenguado': ['lazo'], 'Pejerr
 const nudoPorId = id => NUDOS.find(n => n.id === id);
 const linkNudo = id => { const n = nudoPorId(id); return n ? `<button type="button" class="enlace-nudo" data-nudo="${n.id}">${n.nombre}</button>` : ''; };
 const ndVis = (p, alt) => p.img ? `<img class="nd-img" src="${p.img}" alt="${alt}" loading="lazy" decoding="async">` : NSVG(p.s);
-function renderNudos() {
-  const el = $('#g-nudos'); if (!el) return;
-  el.innerHTML = `<h2 class="esp-grupo" style="margin-top:4px">Nudos</h2><p class="esp-intro">Cómo atar señuelos, anzuelos y líneas, paso a paso. Funciona sin señal.</p>
+function htmlNudos() {
+  return `<p class="esp-intro">Cómo atar señuelos, anzuelos y líneas, paso a paso. Funciona sin señal.</p>
     <div class="nudos">${NUDOS.map(n => `<button type="button" class="nudo-card" data-nudo="${n.id}"><span class="nd nd-mini">${ndVis(n.pasos[n.pasos.length - 1], n.nombre)}</span><span><b>${n.nombre}</b><small>${n.corto}</small></span></button>`).join('')}</div>
     <div class="panel" style="margin-top:12px"><h3>Para todos los nudos</h3><ul class="nudo-tips">
       <li>Moja el nudo con agua o saliva antes de apretar. En seco, el roce calienta y debilita la línea.</li>
@@ -3175,7 +3173,7 @@ const ARMADOS = [
 function renderArmados() {
   const el = $('#g-armados'); if (!el) return;
   const usados = id => D.lista.filter(r => r.armado === id).reduce((s, r) => s + (r.cantidad || 1), 0);
-  el.innerHTML = `<h2 class="esp-grupo" style="margin-top:22px">Armados</h2><p class="esp-intro">Cómo armar la línea según lo que vas a pescar. Toca un nudo para ver cómo se hace.</p>
+  el.innerHTML = `<p class="esp-intro">Cómo armar la línea según lo que vas a pescar. Toca un nudo para ver cómo se hace.</p>
     ${KIT_VISIBLE ? '<button type="button" class="panel kit-link" data-kit><b>¿Recién empiezas?</b><span class="nota">Equipo recomendado para partir en orilla, roca o bote.</span></button>' : ''}
     ${ARMADOS.map(a => { const n = usados(a.id); return `<article class="armado"><h3>${a.nombre}</h3><p class="cient">${a.esp}${n ? ` · ${n} ${n === 1 ? 'pez' : 'peces'} en tu diario` : ''}</p>
       <ol class="cadena">${a.pasos.map(p => p[0] === 'nudo' ? `<li class="eslabon-nudo"><span>Se une con</span> ${p.slice(1).map(linkNudo).join(' o ')}</li>` : `<li class="eslabon"><b>${p[0]}</b>${p[1] ? `<small>${p[1]}</small>` : ''}</li>`).join('')}</ol>
@@ -3813,7 +3811,7 @@ function renderDiario() {
   const lista = todas.filter(r => (!D.filtroEsp || r.especie === D.filtroEsp) && (!D.filtroLugar || r.lugar.nombre === D.filtroLugar));
   const sub = D.sub || 'capturas';
   const nAm = new Set((D.amigos || []).map(r => r.de)).size;
-  const subs = [['capturas', 'Capturas'], ['stats', 'Estadísticas'], ['caja', 'Caja y álbum'], ['amigos', `Amigos${nAm ? ` (${nAm})` : ''}`], ['mas', 'Respaldo y licencia']];
+  const subs = [['capturas', 'Capturas'], ['caja', 'Caja y álbum'], ['nudos', 'Nudos'], ['stats', 'Estadísticas'], ['amigos', `Amigos${nAm ? ` (${nAm})` : ''}`], ['mas', 'Respaldo y licencia']];
   const cab = `<div class="diario-cab"><div><h2>Diario del pescador</h2><p>${todas.length ? `${nPeces} ${nPeces === 1 ? 'pez' : 'peces'}, ${nEsp} ${nEsp === 1 ? 'especie' : 'especies'}${nDev ? `, ${nDev} ${nDev === 1 ? 'devuelto' : 'devueltos'} al agua` : ''}` : 'Tus capturas, con foto, lugar y condiciones.'}</p></div>
       <button type="button" class="btn prim" data-d="nueva">+ Registrar captura</button></div>
     <nav class="subtabs" aria-label="Secciones del diario">${subs.map(([k, t]) => `<button type="button" data-sub="${k}" aria-pressed="${k === sub}">${t}</button>`).join('')}</nav>
@@ -3838,6 +3836,7 @@ function renderDiario() {
   }
   if (sub === 'stats') cuerpo = `${tuTemporada()}${tuAporte()}${estadisticas(todas) || '<p class="nota">Registra tu primera captura para ver tus estadísticas.</p>'}`;
   if (sub === 'caja') cuerpo = panelCaja();
+  if (sub === 'nudos') cuerpo = htmlNudos();
   if (sub === 'amigos') cuerpo = panelAmigos() + panelRecos();
   if (sub === 'mas') cuerpo = `<div class="panel respaldo"><h3>Respaldo</h3><p class="nota" style="margin:0 0 10px">Tu diario, tu caja, tus limpiezas, puntos, lugares útiles y senderos se guardan solo en este teléfono. Si borras la app o los datos del navegador, se pierden. Haz un respaldo de vez en cuando y guárdalo en Archivos, Drive o tu correo.</p>
       <div class="cal-btns" style="margin:0"><button type="button" class="btn" data-d="exportar">Guardar mis datos</button><label class="btn"><input type="file" accept="application/json,.json" class="sr" id="d-importar">Traer mis datos</label></div><p class="nota" id="d-msg"></p></div>
@@ -4257,7 +4256,7 @@ function especiesAlbum(a) {
 function panelAlbum() {
   const ok = ALBUM.filter(a => itemsAlbum(a).length).length;
   const propios = miCaja().filter(it => it.k === 'senuelo' && !tipoAlbum(it));
-  return `<div class="album"><div class="alb-cab"><p class="caja-gt">Álbum de señuelos <small>${ok} de ${ALBUM.length}</small></p><button type="button" class="btn" data-ir-guia="nudos">🪢 Nudos</button></div>
+  return `<div class="album"><div class="alb-cab"><p class="caja-gt">Álbum de señuelos <small>${ok} de ${ALBUM.length}</small></p><button type="button" class="btn" data-sub="nudos">🪢 Nudos</button></div>
     <div class="album-gal">${ALBUM.map(a => { const t = itemsAlbum(a).length; return `<button type="button" class="alb${t ? ' si' : ''}" data-album="${a.id}" aria-label="${a.n}, ${a.sub}${t ? '' : ', aún no lo tienes'}">${visualAlbum(a)}<span><b>${a.n}</b><small>${a.sub}</small></span></button>`; }).join('')}
       <button type="button" class="alb alb-mas" data-album-otro><span class="mas">+</span><span><b>Agregar otro</b><small>Un señuelo que no está en la lista</small></span></button></div>
     ${propios.length ? `<p class="caja-gt" style="margin-top:12px">Tus señuelos propios <small>${propios.length}</small></p><div class="album-gal">${propios.map(it => { const n = pecesConItem(it); return `<button type="button" class="alb si propio" data-d="caja-ver" data-id="${it.id}">${it.foto ? `<img src="${it.foto}" alt="" loading="lazy">` : SIL_GEN}<span><b>${escH(it.cual)}</b><small>${n ? `${n} ${n === 1 ? 'pez' : 'peces'}` : 'Sin capturas aún'}</small></span></button>`; }).join('')}</div>
@@ -4443,7 +4442,8 @@ function elegirLugar(id, irHoy) {
 function ruta() {
   if (/^#[csp]=/.test(location.hash)) { const h = location.hash; history.replaceState(null, '', location.pathname + location.search + '#diario'); S.enlace = true; ruta(); abrirDesdeEnlace(h); return; }
   if (location.hash === '#instalar') { S.instalar = true; history.replaceState(null, '', location.pathname + location.search + '#hoy'); ruta(); if ((store.get('pescador', '') || '').trim()) setTimeout(abrirInstalar, 300); else if (debeInstalarPrimero()) setTimeout(abrirInstalarPrimero, 300); else setTimeout(abrirBienvenida, 600); return; }
-  const subG = ['#nudos', '#armados', '#mar', '#cuidar'].find(h => location.hash === h);
+  if (location.hash === '#nudos') { D.sub = 'nudos'; history.replaceState(null, '', location.pathname + location.search + '#diario'); }
+  const subG = ['#armados', '#mar', '#cuidar'].find(h => location.hash === h);
   if (subG) S.guia = subG.slice(1);
   if (location.hash === '#calendario') { history.replaceState(null, '', location.pathname + location.search + '#hoy'); const cd = $('#cal-det'); if (cd) cd.open = true; }
   const v = subG ? 'especies' : ['hoy', 'voy', 'mapa', 'diario', 'especies'].find(n => location.hash === '#' + n) || 'mapa';
@@ -4458,11 +4458,11 @@ function ruta() {
   if (v === 'voy') renderVoy();
 }
 function aplicarGuia() {
-  const aArmados = S.guia === 'armados'; if (aArmados) S.guia = 'nudos';
+  if (S.guia === 'nudos') S.guia = 'especies';
   const g = S.guia || 'especies';
   document.querySelectorAll('#guia-seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.guia === g));
-  ['especies', 'nudos', 'armados', 'mar', 'cuidar'].forEach(k => { $('#g-' + k).hidden = k === 'armados' ? g !== 'nudos' : g !== k; });
-  if (g === 'mar') renderMar(); if (g === 'nudos') { renderNudos(); renderArmados(); if (aArmados) setTimeout(() => $('#g-armados').scrollIntoView({ block: 'start' }), 50); } if (g === 'cuidar') renderCuidar();
+  ['especies', 'armados', 'mar', 'cuidar'].forEach(k => { $('#g-' + k).hidden = g !== k; });
+  if (g === 'mar') renderMar(); if (g === 'armados') renderArmados(); if (g === 'cuidar') renderCuidar();
 }
 function init() {
   S.zonaMapa = store.get('zonaMapa', null) || lugarActual().zona;
