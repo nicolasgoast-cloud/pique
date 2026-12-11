@@ -486,6 +486,8 @@ html.alto-contraste .tabs::before{display:none}html.alto-contraste .tabs .cv{dis
 .nudo-card small{display:block;color:var(--suave);font-size:12.5px;line-height:1.3;margin-top:2px}
 .nudo-tips{margin:0;padding-left:18px;display:grid;gap:5px;font-size:14px;color:var(--texto)}
 .nudo-para{font-size:15.5px;margin:0 0 6px}
+.credito-datos{font-size:12px;color:var(--suave);text-align:center;margin:14px 0 4px;opacity:.8}.credito-datos a{color:inherit}
+.nudo-grupo{margin:18px 2px 8px;font-size:15px;color:var(--suave);font-weight:600}
 .nd-img{display:block;width:100%;height:auto;border-radius:10px;aspect-ratio:370/164;object-fit:cover}
 .nudo-pasos{list-style:none;padding:0!important;margin:0;display:grid;gap:12px!important}
 .nudo-pasos li{background:var(--panel);border:1px solid var(--linea);border-radius:14px;padding:8px}
@@ -845,6 +847,7 @@ lanzar(de.classList.contains('intro-corta'))})();</script>
       <div class="panel ancho" id="p-especies"></div>
       <div class="panel ancho" id="p-norma"></div>
     </div>
+    <p class="credito-datos">Datos del tiempo: <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a></p>
     <a class="ig-pie" href="https://www.instagram.com/al_pique_/" target="_blank" rel="noopener" aria-label="Seguir a Pique en Instagram"><span class="ig-logo ig-logo-s"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></span><span class="ig-txt"><b>@al_pique_</b><small>Consejos, normativa y nudos</small></span><span class="ig-seguir">Seguir</span></a>
   </section>
 
@@ -1246,7 +1249,7 @@ async function cargar() {
     const [clima, mar] = await Promise.all([pedir(u.clima), pedir(u.mar).catch(() => null)]);
     const d = combinar(clima, mar);
     S.datos = d; S.mareas = mareas(d); store.set('datos.' + l.id, d);
-    S.estado = `Actualizado ${hhmm(d.guardado)}. Fuente: Open-Meteo.` + (mar ? '' : ' Sin datos de oleaje por ahora.');
+    S.estado = `Actualizado ${hhmm(d.guardado)}.` + (mar ? '' : ' Sin datos de oleaje por ahora.');
   } catch (e) {
     S.estado = guardado ? `Sin conexión. Pronóstico guardado del ${fmtLargo.format(new Date(guardado.guardado))}, ${hhmm(guardado.guardado)}.` : 'Sin conexión al pronóstico. Ves solo luna, sol y períodos solunares.';
     S.aviso = true;
@@ -2577,11 +2580,16 @@ const NUDOS = [
 ];
 const NUDO_ESP = { 'Corvina': ['dropper', 'lazo'], 'Lenguado': ['lazo'], 'Pejerrey de mar': ['dropper'], 'Róbalo': ['clinch'], 'Rollizo': ['dropper', 'clinch'], 'Vieja': ['clinch'], 'Cabrilla': ['palomar'], 'Jerguilla': ['clinch'], 'Blanquillo': ['dropper'], 'Jurel': ['palomar'], 'Sierra': ['lazo'], 'Bonito': ['fg', 'palomar'], 'Vidriola': ['fg', 'palomar'], 'Congrio': ['palomar'], 'Pez aguja': ['fg', 'palomar'] };
 const nudoPorId = id => NUDOS.find(n => n.id === id);
+const GRUPOS_NUDOS = [['Atar anzuelos y señuelos', ['palomar', 'clinch', 'empate', 'lazo']], ['Lazos', ['cirujano', 'dropper', 'bucle']], ['Unir líneas', ['uni', 'union', 'albright', 'fg']], ['Carrete', ['carrete']]];
+{ const orden = GRUPOS_NUDOS.flatMap(g => g[1]); NUDOS.sort((a, b) => (orden.indexOf(a.id) + 1 || 99) - (orden.indexOf(b.id) + 1 || 99)); }
+const tarjetaNudo = n => `<button type="button" class="nudo-card" data-nudo="${n.id}"><span class="nd nd-mini">${ndVis(n.pasos[n.pasos.length - 1], n.nombre)}</span><span><b>${n.nombre}</b><small>${n.corto}</small></span></button>`;
 const linkNudo = id => { const n = nudoPorId(id); return n ? `<button type="button" class="enlace-nudo" data-nudo="${n.id}">${n.nombre}</button>` : ''; };
 const ndVis = (p, alt) => p.img ? `<img class="nd-img" src="${p.img}" alt="${alt}" loading="lazy" decoding="async">` : NSVG(p.s);
 function htmlNudos() {
   return `<p class="esp-intro">Cómo atar señuelos, anzuelos y líneas, paso a paso. Funciona sin señal.</p>
-    <div class="nudos">${NUDOS.map(n => `<button type="button" class="nudo-card" data-nudo="${n.id}"><span class="nd nd-mini">${ndVis(n.pasos[n.pasos.length - 1], n.nombre)}</span><span><b>${n.nombre}</b><small>${n.corto}</small></span></button>`).join('')}</div>
+    ${(() => { const usados = GRUPOS_NUDOS.flatMap(g => g[1]), resto = NUDOS.filter(n => !usados.includes(n.id));
+      return [...GRUPOS_NUDOS.map(([t, ids]) => [t, ids.map(nudoPorId).filter(Boolean)]), ['Otros', resto]].filter(g => g[1].length)
+        .map(([t, ns]) => `<h3 class="nudo-grupo">${t}</h3><div class="nudos">${ns.map(tarjetaNudo).join('')}</div>`).join(''); })()}
     <div class="panel" style="margin-top:12px"><h3>Para todos los nudos</h3><ul class="nudo-tips">
       <li>Moja el nudo con agua o saliva antes de apretar. En seco, el roce calienta y debilita la línea.</li>
       <li>Aprieta firme y parejo, sin tirones.</li>
@@ -2673,7 +2681,12 @@ const NOV_PROX = { v: '21.5', desde: '2026-12-10T00:00:00-03:00', items: [
   ['Nudos paso a paso', 'Ahora tienes los nudos en tu Diario, junto a tu caja, con imágenes realistas de cada paso.'],
   ['Cómo atar cada señuelo', 'Ahora cada señuelo del álbum te dice con qué nudo atarlo, y lo abres con un toque.']
 ] };
-const NOVEDADES = Date.now() >= new Date(NOV_PROX.desde).getTime() ? NOV_PROX : NOV_ANTES;
+const NOV_MARTES = { v: '21.6', desde: '2026-12-15T00:00:00-03:00', items: [
+  ['Nudo al carrete', 'Ahora puedes aprender a amarrar la línea al carrete cuando cargas línea nueva.'],
+  ['Más nudos para carnada', 'Ahora tienes el empate de anzuelo y el lazo de cirujano, ideales para pescar con carnada desde la orilla.'],
+  ['Nudos ordenados por uso', 'Ahora encuentras cada nudo según lo que quieres hacer: atar anzuelos, hacer lazos, unir líneas o cargar el carrete.']
+] };
+const NOVEDADES = [NOV_MARTES, NOV_PROX].find(n => Date.now() >= new Date(n.desde).getTime()) || NOV_ANTES;
 function abrirNovedades() {
   store.set('novedades', NOVEDADES.v);
   abrirHoja(`<div class="sos-cab"><h2 id="hoja-tit" style="color:var(--texto)">Novedades de Pique</h2><button type="button" class="sos-cerrar" data-h="cerrar">Cerrar</button></div>
@@ -3191,7 +3204,7 @@ const ARMADOS = [
     pasos: [['Línea madre', 'Multifilamento o monofilamento'], ['nudo', 'fg', 'uni'], ['Leader', 'Fluorocarbono, 60 a 80 cm'], ['nudo', 'lazo'], ['Señuelo', 'Cabeza plomada con vinilo tipo shad']],
     ojo: ['Recogida lenta, tocando el fondo de arena.', 'El nudo de lazo deja que el vinilo nade libre.', 'Talla mínima 40 cm: si es chico, devuélvelo mojando las manos y sin sacarlo del agua si puedes.'] },
   { id: 'corvina-fondo', nombre: 'Corvina desde la playa (bajo de fondo)', esp: 'Corvina, pejerrey, blanquillo',
-    pasos: [['Línea madre', 'Monofilamento'], ['nudo', 'clinch'], ['Destorcedor', 'Evita que la línea se tuerza'], ['Bajo', 'Monofilamento con dos lazos separados unos 40 cm'], ['nudo', 'dropper'], ['Anzuelos', 'Circulares: clavan en la boca y facilitan devolver'], ['Plomo', 'Pirámide, al final del bajo']],
+    pasos: [['Línea madre', 'Monofilamento'], ['nudo', 'clinch'], ['Destorcedor', 'Evita que la línea se tuerza'], ['Bajo', 'Monofilamento con dos lazos separados unos 40 cm'], ['nudo', 'dropper', 'empate'], ['Anzuelos', 'Circulares: clavan en la boca y facilitan devolver'], ['nudo', 'cirujano'], ['Plomo', 'Pirámide, al final del bajo']],
     ojo: ['Busca canaletas y la orilla de la rompiente.', 'No dejes el bajo enredado en la arena: llévate los restos de línea.', 'Veda de corvina: 1 de octubre al 30 de noviembre.'] },
   { id: 'roca-fondo', nombre: 'Fondo en roca', esp: 'Rollizo, vieja, cabrilla',
     pasos: [['Línea madre', 'Monofilamento resistente al roce'], ['Plomo corredizo', 'Pasa por la línea; deja que el pez tome la carnada sin sentir peso'], ['Tope', 'Perla o tope de goma para proteger el nudo'], ['nudo', 'clinch'], ['Destorcedor', ''], ['Leader', '30 a 50 cm'], ['nudo', 'palomar', 'clinch'], ['Anzuelo', 'Firme, de acero']],
