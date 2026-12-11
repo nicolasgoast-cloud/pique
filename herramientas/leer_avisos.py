@@ -16,7 +16,7 @@ LUGARES = {
     'taltal': -25.40, 'chanaral': -26.35, 'caldera': -27.07, 'huasco': -28.46, 'coquimbo': -29.95,
     'los vilos': -31.91, 'valparaiso': -33.04, 'san antonio': -33.59, 'constitucion': -35.33,
     'golfo de arauco': -37.15, 'lebu': -37.61, 'corral': -39.88, 'faro corona': -41.78,
-    'golfo de penas': -47.50, 'puerto aysen': -45.40, 'punta arenas': -53.16, 'cabo de hornos': -55.98,
+    'golfo de penas': -47.50, 'paposo': -25.01, 'bahia inglesa': -27.11, 'la serena': -29.90, 'tongoy': -30.25, 'pichidangui': -32.14, 'papudo': -32.51, 'quintero': -32.78, 'pichilemu': -34.39, 'talcahuano': -36.72, 'tome': -36.62, 'mehuin': -39.43, 'puerto montt': -41.47, 'chaiten': -42.92, 'quellon': -43.12, 'puerto aysen': -45.40, 'punta arenas': -53.16, 'cabo de hornos': -55.98,
 }
 MESES = {'ENE': 1, 'FEB': 2, 'MAR': 3, 'ABR': 4, 'MAY': 5, 'JUN': 6, 'JUL': 7, 'AGO': 8, 'SEP': 9, 'OCT': 10, 'NOV': 11, 'DIC': 12}
 DIAS = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo']
@@ -81,7 +81,7 @@ def leer_aviso(url, hoy):
         avisos.append({
             'id': 'armada-' + url.rstrip('/').split('/')[-1] + '-' + sin_tildes(zona).replace(' ', '-'),
             'tipo': 'marejadas', 'fuente': 'Armada de Chile', 'titulo': 'Aviso oficial de marejadas',
-            'zona': zona.title(), 'latNorte': max(lats), 'latSur': min(lats),
+            'zona': re.sub(r'(?i)\bhasta\b', 'hasta', zona.title()), 'latNorte': max(lats), 'latSur': min(lats),
             'desde': desde.isoformat(), 'hasta': hasta_.isoformat(), 'cuando': cuando,
             'texto': txt, 'picos': picos, 'url': url, 'auto': True,
         })
