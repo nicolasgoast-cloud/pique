@@ -48,7 +48,7 @@
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-html{-webkit-text-size-adjust:100%;background:var(--fondo)}
+html{-webkit-text-size-adjust:100%;background:var(--fondo);overscroll-behavior-y:none}
 html{background:var(--fondo)}body{margin:0;background:transparent;color:var(--texto);font:15px/1.45 var(--f);font-variant-numeric:tabular-nums;
   padding-bottom:calc(66px + var(--safe-b));-webkit-font-smoothing:antialiased}
 button,select{font:inherit;color:inherit}
@@ -4180,6 +4180,15 @@ function abrirKit(modo) {
     <p class="nota">Medidas orientativas, sin marcas. Pregunta en tu tienda local: cuéntale dónde y desde dónde pescas. Cuando lo tengas, agrégalo a tu caja.</p>
     <p class="nota">Recomendado por el grupo de pescadores de Pique.</p>`);
 }
+/* ---------- iPhone: al cerrar un selector o el teclado, Safari a veces deja la barra de abajo corrida hacia el centro. Se fuerza a recalcular. ---------- */
+(() => {
+  let t;
+  const arreglarFijos = () => { clearTimeout(t); t = setTimeout(() => { window.scrollTo(window.scrollX, window.scrollY); const h = document.documentElement; h.style.minHeight = 'calc(100% + 1px)'; requestAnimationFrame(() => { h.style.minHeight = ''; }); }, 80); };
+  document.addEventListener('focusout', e => { if (/^(SELECT|INPUT|TEXTAREA)$/.test(e.target.tagName)) arreglarFijos(); });
+  document.addEventListener('change', e => { if (e.target.tagName === 'SELECT') arreglarFijos(); });
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', arreglarFijos);
+  window.addEventListener('orientationchange', arreglarFijos);
+})();
 /* ---------- Bote: sección por validar, se pide ayuda a quien pesca en bote (máximo una vez al día) ---------- */
 function avisoBote() {
   if ($('#aviso-bote') || store.get('boteAviso', '') === hoyClave) return;
