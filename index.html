@@ -556,6 +556,7 @@ html[data-tema="claro"] .leaflet-control-attribution{background:rgba(255,255,255
 .alb.si{border-style:solid;border-color:rgba(79,182,240,.45);color:var(--acento,#4FB6F0);background:rgba(79,182,240,.08)}.alb.si b{color:var(--texto)}
 .kit dt{font-weight:700;margin-top:10px}.kit dd{margin:2px 0 0}.kit-sen{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}.kit-link{display:flex;flex-direction:column;gap:2px;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
 .chips-sen{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px;font-size:14px;color:var(--suave)}.chip-sen{font:inherit;font-size:13px;padding:4px 10px;border-radius:999px;border:1px dashed rgba(255,255,255,.25);background:none;color:var(--texto);cursor:pointer}.chip-sen.si{border-style:solid;border-color:rgba(79,182,240,.6);color:var(--acento,#4FB6F0)}
+.alb-ilus{width:100%;aspect-ratio:5/2;object-fit:contain;display:block;border-radius:8px;mix-blend-mode:lighten;filter:grayscale(1) brightness(.7);opacity:.45;transition:filter .3s,opacity .3s}.si>.alb-ilus,.alb.si .alb-ilus,.alb-grande.si .alb-ilus{filter:none;opacity:1}.alb-mini .alb-ilus{border-radius:4px}
 .alb-foto{width:100%;aspect-ratio:5/2;object-fit:cover;border-radius:10px;display:block}.alb-grande .alb-foto{aspect-ratio:4/3;border-radius:14px}.alb-grande:has(.alb-foto){padding:0 0 4px}.alb-foto-btn{display:flex;justify-content:center;width:100%;margin:6px 0 12px;text-align:center}
 .alb-cab{display:flex;justify-content:space-between;align-items:center;gap:8px}.alb-cab .btn{padding:6px 12px;font-size:14px}
 .alb-tarjeta{display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}.alb-tt{display:flex;justify-content:space-between;align-items:baseline}.alb-tt b{font-size:17px}.alb-tt small{color:var(--suave);font-weight:700}
@@ -4287,7 +4288,7 @@ function abrirKit(modo) {
   abrirHoja(`<div class="sos-cab"><h2 id="hoja-tit" style="color:var(--texto)">Equipo para empezar</h2><button type="button" class="sos-cerrar" data-h="cerrar">Cerrar</button></div>
     <div class="seg" role="group" aria-label="Modalidad">${Object.entries(KIT).map(([id, x]) => `<button type="button" data-kit-modo="${id}" aria-pressed="${id === m}">${x.tit.split(' ')[0]}</button>`).join('')}</div>
     <dl class="kit">${k.items.map(([t, ...v]) => t === 'Señuelos'
-      ? `<dt>${t}</dt><dd><span class="kit-sen">${v.map(id => { const a = ALBUM.find(x => x.id === id); return a ? `<button type="button" class="alb${itemsAlbum(a).length ? ' si' : ''}" data-album="${a.id}">${a.svg}<span><b>${a.n}</b><small>${a.sub}</small></span></button>` : ''; }).join('')}</span></dd>`
+      ? `<dt>${t}</dt><dd><span class="kit-sen">${v.map(id => { const a = ALBUM.find(x => x.id === id); return a ? `<button type="button" class="alb${itemsAlbum(a).length ? ' si' : ''}" data-album="${a.id}">${silAlbum(a)}<span><b>${a.n}</b><small>${a.sub}</small></span></button>` : ''; }).join('')}</span></dd>`
       : `<dt>${t}</dt><dd>${v[0]}</dd>`).join('')}</dl>
     <h3 style="margin:14px 0 6px">Siempre en tu bolso</h3><ul class="nudo-tips">${KIT_SIEMPRE.map(x => `<li>${x}</li>`).join('')}</ul>
     <p class="nota">Medidas orientativas, sin marcas. Pregunta en tu tienda local: cuéntale dónde y desde dónde pescas. Cuando lo tengas, agrégalo a tu caja.</p>
@@ -4324,9 +4325,9 @@ function avisoActualizar() {
 const SIL = (d, extra = '') => `<svg viewBox="0 0 100 40" aria-hidden="true"><path d="${d}" fill="currentColor"/>${extra}</svg>`;
 const ANZ = (x, y) => `<path d="M${x} ${y}v5a3 3 0 0 0 6 0M${x + 3} ${y + 5}v3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>`;
 const ALBUM = [
-  { id: 'slow', nudo: 'palomar', sub: 'Jig plano que cae planeando', n: 'Slow jig', re: /slow/, svg: SIL('M8 20c8-9 34-12 58-8 14 2 24 5 26 8-6 3-16 5-30 6-26 2-48 0-54-6z', ANZ(8, 21)),
+  { id: 'slow', img: 'img/senuelos/slow.webp', nudo: 'palomar', sub: 'Jig plano que cae planeando', n: 'Slow jig', re: /slow/, svg: SIL('M8 20c8-9 34-12 58-8 14 2 24 5 26 8-6 3-16 5-30 6-26 2-48 0-54-6z', ANZ(8, 21)),
     que: 'Jig plano y liviano que cae planeando, como un pez herido.', rec: 'Desde bote, sobre el fondo: levanta la caña suave y déjalo caer. La mayoría pica en la caída.' },
-  { id: 'jig', nudo: 'palomar', sub: 'Metal para lanzar lejos', n: 'Jig metálico', re: /jig(?!.*(bucktail|pelo))|metal/, svg: SIL('M8 20c6-6 30-9 62-6 10 1 18 3 22 6-4 3-12 5-22 6-32 3-56 0-62-6z', ANZ(8, 21)),
+  { id: 'jig', img: 'img/senuelos/jig.webp', nudo: 'palomar', sub: 'Metal para lanzar lejos', n: 'Jig metálico', re: /jig(?!.*(bucktail|pelo))|metal/, svg: SIL('M8 20c6-6 30-9 62-6 10 1 18 3 22 6-4 3-12 5-22 6-32 3-56 0-62-6z', ANZ(8, 21)),
     que: 'Pieza de metal pesada que se lanza muy lejos y baja rápido.', rec: 'Lanza y recoge rápido a tirones. Desde bote, suéltalo al fondo y súbelo a tirones (jigging).' },
   { id: 'minnow', nudo: 'lazo', sub: 'Imita un pez chico', n: 'Minnow (rapala)', tambien: 'rapala', re: /minnow|rapala/, svg: SIL('M14 20c4-8 26-11 52-8 10 1 18 4 22 8-4 4-12 7-22 8-26 3-48 0-52-8zM14 18l-10 6 2 2 9-4z', ANZ(38, 27) + ANZ(68, 26)),
     que: 'Imita un pez chico. La paleta de la boca lo hace nadar a una profundidad fija.', rec: 'Recogida constante a media agua, con pausas cortas.' },
@@ -4378,12 +4379,13 @@ function fotoAlbum(a) {
   const pref = (store.get('albumFoto', {}) || {})[a.id];
   return its.find(it => it.id === pref) || its.slice().sort((x, y) => pecesConItem(y) - pecesConItem(x))[0];
 }
-const visualAlbum = a => { const f = fotoAlbum(a); return f ? `<img class="alb-foto" src="${f.foto}" alt="">` : a.svg; };
+const silAlbum = a => a.img ? `<img class="alb-ilus" src="${a.img}" alt="" loading="lazy">` : a.svg;
+const visualAlbum = a => { const f = fotoAlbum(a); return f ? `<img class="alb-foto" src="${f.foto}" alt="">` : silAlbum(a); };
 function tarjetaAlbum() {
   const ok = ALBUM.filter(a => itemsAlbum(a).length), resto = ALBUM.filter(a => !itemsAlbum(a).length), muestra = [...ok, ...resto].slice(0, 6);
   return `<button type="button" class="panel alb-tarjeta" data-ir-album><span class="alb-tt"><b>Tu álbum de señuelos</b><small>${ok.length} de ${ALBUM.length}</small></span>
     <span class="alb-barra"><i style="width:${Math.round(100 * ok.length / ALBUM.length)}%"></i></span>
-    <span class="alb-mini">${muestra.map(a => `<span class="${itemsAlbum(a).length ? 'si' : ''}">${a.svg}</span>`).join('')}</span>
+    <span class="alb-mini">${muestra.map(a => `<span class="${itemsAlbum(a).length ? 'si' : ''}">${silAlbum(a)}</span>`).join('')}</span>
     <span class="nota">${ok.length ? 'Toca para ver tu caja y completar el álbum.' : 'Agrega tus señuelos a la caja y ve completando el álbum.'}</span></button>`;
 }
 function abrirAlbum(id) {
