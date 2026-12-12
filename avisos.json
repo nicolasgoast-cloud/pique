@@ -1,13 +1,13 @@
 {
   "nota": "Avisos oficiales vigentes. Se cargan solo desde la Armada de Chile o la Dirección Meteorológica de Chile. Cada aviso desaparece solo al pasar su fecha 'hasta'.",
-  "actualizado": "2026-12-11T20:28-03:00",
+  "actualizado": "2026-12-12T11:55-03:00",
   "avisos": [
     {
       "id": "armada-aviso-de-marejadas-chanaral-hasta-faro-corona-y-archipielago-juan-fernandez-chanaral-hasta-faro-corona",
       "tipo": "marejadas",
       "fuente": "Armada de Chile",
       "titulo": "Aviso oficial de marejadas",
-      "zona": "Chañaral Hasta Faro Corona",
+      "zona": "Chañaral hasta Faro Corona",
       "latNorte": -26.35,
       "latSur": -41.78,
       "desde": "2026-12-12T00:00:00-03:00",
