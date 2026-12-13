@@ -1,7 +1,32 @@
 {
   "nota": "Avisos oficiales vigentes. Se cargan solo desde la Armada de Chile o la Dirección Meteorológica de Chile. Cada aviso desaparece solo al pasar su fecha 'hasta'.",
-  "actualizado": "2026-12-12T11:55-03:00",
+  "actualizado": "2026-12-13T18:57-03:00",
   "avisos": [
+    {
+      "id": "armada-aviso-de-marejadas-anormales-arica-hasta-golfo-de-arauco-y-archipielago-2-arica-hasta-golfo-de-arauco",
+      "tipo": "marejadas",
+      "fuente": "Armada de Chile",
+      "titulo": "Aviso oficial de marejadas",
+      "zona": "Arica hasta Golfo De Arauco",
+      "latNorte": -18.48,
+      "latSur": -37.15,
+      "desde": "2026-12-14T00:00:00-03:00",
+      "hasta": "2026-12-17T23:59:00-03:00",
+      "cuando": "lunes 14 al jueves 17",
+      "texto": "Oleaje del noroeste, más fuerte en marea alta, entre las 02:00 y 04:00 y entre las 14:00 y 16:00.",
+      "picos": [
+        [
+          2,
+          4
+        ],
+        [
+          14,
+          16
+        ]
+      ],
+      "url": "https://www.armada.cl/aviso-de-marejadas-anormales-arica-hasta-golfo-de-arauco-y-archipielago-2",
+      "auto": true
+    },
     {
       "id": "armada-aviso-de-marejadas-chanaral-hasta-faro-corona-y-archipielago-juan-fernandez-chanaral-hasta-faro-corona",
       "tipo": "marejadas",
