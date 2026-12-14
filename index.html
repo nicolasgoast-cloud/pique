@@ -4,6 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="copyright" content="© 2026 Alpique. Todos los derechos reservados.">
+<meta name="generator" content="Pique PQ-DD818F-FC8EF9">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Pique: calendario de pesca</title>
 <meta name="theme-color" content="#0C1822">
@@ -30,7 +31,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..800&display=swap" rel="stylesheet">
 <style>
-:root{
+:root{--pq-origen:"PQ-DD818F-FC8EF9";
   --fondo:#0C1822;
   --panel:#13232F;
   --panel-2:#1A2E3C;
@@ -1305,6 +1306,7 @@ function pOla(h, cfg) {
 const regEn = (ctx, t) => { if (!ctx.datos) return null; const d = new Date(t); return ctx.datos.horas[`${claveDia(d)}T${pad(d.getHours())}:00`] || null; };
 const media = arr => arr.length ? arr.reduce((s, v) => s + v, 0) / arr.length : null;
 
+/* Índice de pesca de Pique · Alpique · PQ-DD818F-FC8EF9 */
 function analizarDia(fecha, ctx = ctxActual()) {
   const cfg = MODOS[S.modo], a = astroDia(fecha, ctx.lugar), horas = [];
   let conClima = false;
@@ -2461,6 +2463,7 @@ function pito() {
 
 /* ---------- Diario del pescador ---------- */
 const VERSION = '21.7, diciembre 2026';
+const PIQUE_ID = 'PQ-DD818F-FC8EF9'; /* Pique, de Alpique. Código propio protegido por derecho de autor (Ley 17.336). Identificador de origen: PQ-DD818F-FC8EF9. */
 const DB = { p: null };
 function abrirDB() {
   if (DB.p) return DB.p;
