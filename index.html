@@ -1556,10 +1556,10 @@ function avisosDelDia(d, l = lugarActual()) {
 }
 const ICONO_OLA = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 12c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2M2 16c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2M7 8c0-3 2-5 5-5 2 0 3.5 1 4 2.5-2-1-4 0-4 2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';
 function htmlAvisosOf(d) {
-  return avisosDelDia(d).map(a => `<div class="aviso-of">${ICONO_OLA}<span><b>${escH(a.titulo)}</b> para tu zona (${escH(a.cuando)}). ${escH(a.texto)} Con marejada, la pesca de orilla y roca suele ser difícil: cuesta mantener la línea en su lugar, el agua se llena de arena y algas, y la roca se vuelve peligrosa. Revisa bien las condiciones de tu playa antes de ir y evita los sectores rocosos. <a href="${escH(a.url)}" target="_blank" rel="noopener">Ver aviso oficial</a></span></div>`).join('');
+  return avisosDelDia(d).map(a => `<div class="aviso-of">${ICONO_OLA}<span><b>${escH(a.titulo)}</b> para tu zona (${escH(a.cuando)}). ${escH(a.texto)} Con marejada, la pesca de orilla y roca suele ser difícil: cuesta mantener la línea en su lugar, el agua se llena de arena y algas, y la roca se vuelve peligrosa. El aviso es para mar abierto: tu playa puede estar más tranquila o más brava, según cuánto la proteja la bahía. Mira el agua un rato antes de entrar y evita los sectores rocosos. <a href="${escH(a.url)}" target="_blank" rel="noopener">Ver aviso oficial</a></span></div>`).join('');
 }
 function htmlAvisosOfCorto(d) {
-  return avisosDelDia(d).map(a => `<div class="aviso-of">${ICONO_OLA}<span><b>${escH(a.titulo)}</b> (${escH(a.cuando)}). Revisa tu playa antes de ir. <button type="button" class="enlace-aviso" data-ver-aviso>Ver más</button></span></div>`).join('');
+  return avisosDelDia(d).map(a => `<div class="aviso-of">${ICONO_OLA}<span><b>${escH(a.titulo)}</b> (${escH(a.cuando)}). Es para mar abierto: mira tu playa antes de entrar. <button type="button" class="enlace-aviso" data-ver-aviso>Ver más</button></span></div>`).join('');
 }
 document.addEventListener('click', e => { if (e.target.closest('[data-ver-aviso]')) { const t = document.querySelector('#p-puntaje .aviso-of'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'center' }); } });
 /* Avisos de Hoy: uno a la vez, el más importante primero */
