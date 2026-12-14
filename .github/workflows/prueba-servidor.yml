@@ -1,0 +1,27 @@
+name: Prueba servidor (temporal)
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  probar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Probar Supabase
+        env:
+          U: https://stasbpfcxtwqtrylltxk.supabase.co
+          K: sb_publishable_Q-RDRifCFc4-aXHAO_FpDQ_oYhkAncJ
+        run: |
+          set +e
+          D="prueba$RANDOM$RANDOM"; HOY=$(TZ=America/Santiago date +%F)
+          h=(-H "apikey: $K" -H "Content-Type: application/json" -H "Prefer: return=minimal")
+          echo "1 agregar evaluacion (esperado 201):"; curl -s -o /dev/null -w "%{http_code}\n" "${h[@]}" -X POST "$U/rest/v1/evaluaciones" -d "{\"dia\":\"$HOY\",\"lugar\":\"prueba-claude\",\"modo\":\"orilla\",\"fue\":true,\"pesca\":\"bien\",\"mar\":\"igual\",\"pts\":72,\"disp\":\"$D\"}"
+          echo "2 repetir misma evaluacion (esperado 409):"; curl -s -w " %{http_code}\n" "${h[@]}" -X POST "$U/rest/v1/evaluaciones" -d "{\"dia\":\"$HOY\",\"lugar\":\"prueba-claude\",\"modo\":\"orilla\",\"fue\":true,\"pesca\":\"bien\",\"mar\":\"igual\",\"pts\":72,\"disp\":\"$D\"}"
+          echo "3 leer filas sueltas (esperado error o vacio):"; curl -s -w " %{http_code}\n" -H "apikey: $K" "$U/rest/v1/evaluaciones?select=*"
+          echo "4 falsificar fecha de creado (esperado error):"; curl -s -w " %{http_code}\n" "${h[@]}" -X POST "$U/rest/v1/evaluaciones" -d "{\"creado\":\"2020-01-01T00:00:00Z\",\"dia\":\"$HOY\",\"lugar\":\"prueba-claude\",\"modo\":\"roca\",\"fue\":true,\"disp\":\"x$D\"}"
+          echo "5 agregar pique exacto (esperado 201):"; curl -s -o /dev/null -w "%{http_code}\n" "${h[@]}" -X POST "$U/rest/v1/piques" -d "{\"lugar\":\"prueba-claude\",\"lat\":-32.64987,\"lng\":-71.44321,\"especie\":\"Corvina\",\"modo\":\"orilla\",\"disp\":\"$D\"}"
+          echo "6 segundo pique al tiro (esperado error):"; curl -s -w " %{http_code}\n" "${h[@]}" -X POST "$U/rest/v1/piques" -d "{\"lugar\":\"prueba-claude\",\"lat\":-32.6,\"lng\":-71.4,\"modo\":\"orilla\",\"disp\":\"$D\"}"
+          echo "7 estado del mar (esperado 201):"; curl -s -o /dev/null -w "%{http_code}\n" "${h[@]}" -X POST "$U/rest/v1/estado_mar" -d "{\"lugar\":\"prueba-claude\",\"estado\":\"calmo\",\"disp\":\"$D\"}"
+          echo "8 resumen del mapa:"; curl -s -w " %{http_code}\n" -H "apikey: $K" -H "Content-Type: application/json" -X POST "$U/rest/v1/rpc/resumen_mapa" -d '{}'
+          echo "9 piques recientes (lat/lng redondeados):"; curl -s -w " %{http_code}\n" -H "apikey: $K" -H "Content-Type: application/json" -X POST "$U/rest/v1/rpc/piques_recientes" -d '{}'
+          echo "10 borrar sin permiso (esperado sin efecto):"; curl -s -w " %{http_code}\n" -H "apikey: $K" -X DELETE "$U/rest/v1/evaluaciones?lugar=eq.prueba-claude"
+          echo "11 CORS desde app.alpique.cl:"; curl -s -o /dev/null -D - -X OPTIONS "$U/rest/v1/evaluaciones" -H "Origin: https://app.alpique.cl" -H "Access-Control-Request-Method: POST" | grep -i "access-control-allow-origin"
