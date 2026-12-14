@@ -279,6 +279,7 @@ html[data-tema="claro"] .lluvia-av{color:#0E4A73}
 
 /* SOS */
 .sos-btn{margin-left:6px;border:0;background:var(--alerta);color:#fff;font-weight:800;font-stretch:85%;font-size:13px;letter-spacing:.5px;border-radius:999px;padding:6px 11px;cursor:pointer;box-shadow:0 0 0 3px rgba(229,83,61,.25)}
+.lic-ver{position:fixed;inset:0;z-index:2100;background:var(--fondo);overflow:auto;padding:calc(var(--safe-t) + 12px) 16px calc(var(--safe-b) + 24px)}.lic-ver-cab{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}.lic-ver-cab h2{margin:0;font-size:1.2rem}.lic-ver img{display:block;width:100%;height:auto;border-radius:10px;background:#fff}.lic-ver-pdf{display:block;width:100%;height:70vh;border-radius:10px;background:#fff;margin-bottom:12px}.lic-doc{margin-top:14px;padding-top:12px;border-top:1px solid var(--borde,rgba(255,255,255,.12))}
 .sos{position:fixed;inset:0;z-index:2000;background:var(--fondo);overflow:auto;padding:calc(var(--safe-t) + 12px) 16px calc(var(--safe-b) + 24px)}
 .sos[hidden]{display:none}
 .sos-in{max-width:620px;margin:0 auto}
@@ -581,6 +582,7 @@ html[data-tema="claro"] .leaflet-control-attribution{background:rgba(255,255,255
 .seg button{padding:9px 0}
 .tabs a{font-size:11px}
 /* Hoy de un vistazo */
+.como-fue{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin:-4px 0 12px;padding:10px 14px;border:1px dashed var(--linea);border-radius:14px;font-size:14px;color:var(--suave);background:var(--panel)}.como-fue .seg{margin:0}.como-fue .seg button{padding:6px 12px;font-size:14px}.como-fue.hecho{display:block;border-style:solid}
 .hoy-res{display:flex;align-items:center;gap:14px;background:var(--panel);border:1px solid var(--linea);border-radius:18px;padding:14px 16px;margin:4px 0 12px}
 .hoy-res .num{font-size:44px;font-weight:800;font-stretch:85%;line-height:1;min-width:64px;text-align:center}
 .hoy-res .txt{flex:1;min-width:0}
@@ -910,6 +912,7 @@ lanzar(de.classList.contains('intro-corta'))})();</script>
 </main>
 
 <div class="sos" id="sos" hidden role="dialog" aria-modal="true" aria-labelledby="sos-tit"></div>
+<div class="lic-ver" id="lic-ver" hidden role="dialog" aria-modal="true" aria-label="Mi licencia de pesca"></div>
 <div class="sos hoja" id="hoja" hidden role="dialog" aria-modal="true" aria-labelledby="hoja-tit"></div>
 <div class="estrobo" id="estrobo" hidden><p>Luz SOS encendida. Toca la pantalla para detener.</p></div>
 
@@ -938,7 +941,8 @@ const ZONAS = [
   { id: 'norte', nombre: 'Norte grande' },
   { id: 'nortechico', nombre: 'Norte chico' },
   { id: 'centro', nombre: 'Centro' },
-  { id: 'centrosur', nombre: 'Centro sur' },
+  { id: 'centrosur', nombre: "O'Higgins a Ñuble" },
+  { id: 'biobio', nombre: 'Concepción y Biobío' },
   { id: 'sur', nombre: 'Sur y Chiloé' },
   { id: 'austral', nombre: 'Aysén y Magallanes' }
 ];
@@ -977,14 +981,14 @@ const LUGARES = [
   { id: 'constitucion', zona: 'centrosur', nombre: 'Constitución', lat: -35.330, lng: -72.420 },
   { id: 'pelluhue', zona: 'centrosur', nombre: 'Pelluhue', lat: -35.820, lng: -72.570 },
   { id: 'cobquecura', zona: 'centrosur', nombre: 'Cobquecura', lat: -36.130, lng: -72.790 },
-  { id: 'dichato', zona: 'centrosur', nombre: 'Dichato', lat: -36.550, lng: -72.930 },
-  { id: 'tome', zona: 'centrosur', nombre: 'Tomé', lat: -36.617, lng: -72.957, mar: [-36.600, -72.985] },
-  { id: 'concepcion', zona: 'centrosur', nombre: 'Concepción (Penco)', corto: 'Concepción', lat: -36.738, lng: -72.995, mar: [-36.705, -73.020] },
-  { id: 'talcahuano', zona: 'centrosur', nombre: 'Talcahuano', lat: -36.720, lng: -73.120 },
-  { id: 'lenga', zona: 'centrosur', nombre: 'Caleta Lenga (Hualpén)', corto: 'Lenga', lat: -36.765, lng: -73.175, mar: [-36.760, -73.210] },
-  { id: 'coronel', zona: 'centrosur', nombre: 'Coronel', lat: -37.027, lng: -73.150, mar: [-37.020, -73.185] },
-  { id: 'lota', zona: 'centrosur', nombre: 'Lota', lat: -37.090, lng: -73.160, mar: [-37.090, -73.195] },
-  { id: 'lebu', zona: 'centrosur', nombre: 'Lebu', lat: -37.610, lng: -73.650 },
+  { id: 'dichato', zona: 'biobio', nombre: 'Dichato', lat: -36.550, lng: -72.930 },
+  { id: 'tome', zona: 'biobio', nombre: 'Tomé', lat: -36.617, lng: -72.957, mar: [-36.600, -72.985] },
+  { id: 'concepcion', zona: 'biobio', nombre: 'Concepción (Penco)', corto: 'Concepción', lat: -36.738, lng: -72.995, mar: [-36.705, -73.020] },
+  { id: 'talcahuano', zona: 'biobio', nombre: 'Talcahuano', lat: -36.720, lng: -73.120 },
+  { id: 'lenga', zona: 'biobio', nombre: 'Caleta Lenga (Hualpén)', corto: 'Lenga', lat: -36.765, lng: -73.175, mar: [-36.760, -73.210] },
+  { id: 'coronel', zona: 'biobio', nombre: 'Coronel', lat: -37.027, lng: -73.150, mar: [-37.020, -73.185] },
+  { id: 'lota', zona: 'biobio', nombre: 'Lota', lat: -37.090, lng: -73.160, mar: [-37.090, -73.195] },
+  { id: 'lebu', zona: 'biobio', nombre: 'Lebu', lat: -37.610, lng: -73.650 },
   { id: 'tirua', zona: 'sur', nombre: 'Tirúa', lat: -38.340, lng: -73.500 },
   { id: 'queule', zona: 'sur', nombre: 'Queule', lat: -39.390, lng: -73.210 },
   { id: 'niebla', zona: 'sur', nombre: 'Niebla (Valdivia)', corto: 'Niebla', lat: -39.870, lng: -73.400 },
@@ -1012,117 +1016,117 @@ const MODOS = {
   bote:   { nombre: 'bote',   viento: [8, 20],  ola: { plano: 0,  lo: 0,  hi: .7,  malo: 1.5 }, peligro: { ola: 1.8, viento: 28, racha: 45 } }
 };
 const ESPECIES = [
-  { nombre: 'Corvina', cient: 'Cilus gilberti', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'sur'], modos: ['orilla', 'roca'], meses: [12,1,2,3,4], mar: 'mov',
+  { nombre: 'Corvina', cient: 'Cilus gilberti', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'biobio', 'sur'], modos: ['orilla', 'roca'], meses: [12,1,2,3,4], mar: 'mov',
     carnada: 'Camarón, pulga de mar, jibia o gusano de mar.', tecnica: 'Lanzado desde la playa con plomada pirámide y bajo de dos anzuelos, buscando canaletas y la rompiente.', cuando: 'Agua algo turbia y mar con movimiento. Atardecer y noche.' },
-  { nombre: 'Lenguado', cient: 'Paralichthys adspersus', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'sur'], modos: ['orilla', 'bote'], meses: [10,11,12,1,2,3], mar: 'calma',
+  { nombre: 'Lenguado', cient: 'Paralichthys adspersus', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'biobio', 'sur'], modos: ['orilla', 'bote'], meses: [10,11,12,1,2,3], mar: 'calma',
     carnada: 'Pejerrey vivo o camarón. Vinilos tipo shad.', tecnica: 'Recogida lenta pegada al fondo en playas de arena, bahías y desembocaduras.', cuando: 'Mar calmo y agua clara.' },
-  { nombre: 'Pejerrey de mar', cient: 'Odontesthes regia', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'sur', 'austral'], modos: ['orilla', 'roca', 'bote'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'calma',
+  { nombre: 'Pejerrey de mar', cient: 'Odontesthes regia', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'biobio', 'sur', 'austral'], modos: ['orilla', 'roca', 'bote'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'calma',
     carnada: 'Tiritas de jibia, camarón o chape.', tecnica: 'Línea con boya y anzuelos chicos desde rocas, muelles y caletas.', cuando: 'Aguas tranquilas, mejor en la mañana.' },
-  { nombre: 'Róbalo', cient: 'Eleginops maclovinus', zonas: ['centro', 'centrosur', 'sur', 'austral'], modos: ['orilla'], meses: [4,5,6,7,8,9,10], mar: 'any',
+  { nombre: 'Róbalo', cient: 'Eleginops maclovinus', zonas: ['centro', 'centrosur', 'biobio', 'sur', 'austral'], modos: ['orilla'], meses: [4,5,6,7,8,9,10], mar: 'any',
     carnada: 'Gusano, camarón o pulga de mar.', tecnica: 'Pesca de fondo en desembocaduras y esteros (Aconcagua, Maipo).', cuando: 'Con marea llenante.' },
-  { nombre: 'Rollizo', cient: 'Pinguipes chilensis', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'sur', 'austral'], modos: ['roca', 'bote'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
+  { nombre: 'Rollizo', cient: 'Pinguipes chilensis', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'biobio', 'sur', 'austral'], modos: ['roca', 'bote'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
     carnada: 'Jaiba, choro, lapa o camarón.', tecnica: 'Fondo entre rocas con plomo corredizo y anzuelo firme.', cuando: 'Mar moderado, con algo de espuma en la roca.' },
-  { nombre: 'Vieja', cient: 'Graus nigra', cat: 'devolver', zonas: ['norte', 'nortechico', 'centro', 'centrosur'], modos: ['roca'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
+  { nombre: 'Vieja', cient: 'Graus nigra', cat: 'devolver', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'biobio'], modos: ['roca'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
     carnada: 'Jaiba, cangrejo o choro.', tecnica: 'Fondo pegado a la roca, en cuevas y grietas. Hay que sacarla rápido de la piedra.', cuando: 'Mar con movimiento suave.' },
-  { nombre: 'Cabrilla', cient: 'Paralabrax humeralis', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'sur', 'austral'], modos: ['roca', 'bote'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
+  { nombre: 'Cabrilla', cient: 'Paralabrax humeralis', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'biobio', 'sur', 'austral'], modos: ['roca', 'bote'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
     carnada: 'Jibia o camarón. Jigs y vinilos.', tecnica: 'Fondos rocosos. Desde bote, jig vertical sobre las piedras.', cuando: 'Cambios de marea.' },
-  { nombre: 'Jerguilla', cient: 'Aplodactylus punctatus', zonas: ['norte', 'nortechico', 'centro', 'centrosur'], modos: ['roca'], meses: [10,11,12,1,2,3], mar: 'calma',
+  { nombre: 'Jerguilla', cient: 'Aplodactylus punctatus', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'biobio'], modos: ['roca'], meses: [10,11,12,1,2,3], mar: 'calma',
     carnada: 'Huiro, luga o choro picado.', tecnica: 'Boya cerca de los bosques de algas.', cuando: 'Mar tranquilo y agua clara.' },
-  { nombre: 'Blanquillo', cient: 'Prolatilus jugularis', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'sur'], modos: ['bote'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'calma',
+  { nombre: 'Blanquillo', cient: 'Prolatilus jugularis', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'biobio', 'sur'], modos: ['bote'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'calma',
     carnada: 'Jibia o camarón.', tecnica: 'Fondo sobre arena desde bote, entre 20 y 60 m.', cuando: 'Mar calmo y poco viento.' },
-  { nombre: 'Jurel', cient: 'Trachurus murphyi', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'sur', 'austral'], modos: ['bote', 'roca'], meses: [12,1,2,3,4], mar: 'any',
+  { nombre: 'Jurel', cient: 'Trachurus murphyi', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'biobio', 'sur', 'austral'], modos: ['bote', 'roca'], meses: [12,1,2,3,4], mar: 'any',
     carnada: 'Plumas, jigs metálicos o jibia.', tecnica: 'Buscar cardúmenes y aves trabajando sobre el agua.', cuando: 'Verano, con agua más templada.' },
-  { nombre: 'Sierra', cient: 'Thyrsites atun', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'sur', 'austral'], modos: ['bote'], meses: [1,2,3,4,5], mar: 'any',
+  { nombre: 'Sierra', cient: 'Thyrsites atun', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'biobio', 'sur', 'austral'], modos: ['bote'], meses: [1,2,3,4,5], mar: 'any',
     carnada: 'Cucharas, rapalas o pescado en tira.', tecnica: 'Curricán a 3 a 5 nudos.', cuando: 'Temprano en la mañana.' },
-  { nombre: 'Bonito', cient: 'Sarda chiliensis', tambien: 'mono o monito', modos: ['orilla', 'roca', 'bote'], meses: [11,12,1,2,3,4], mar: 'any', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'sur'],
+  { nombre: 'Bonito', cient: 'Sarda chiliensis', tambien: 'mono o monito', modos: ['orilla', 'roca', 'bote'], meses: [11,12,1,2,3,4], mar: 'any', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'biobio', 'sur'],
     carnada: 'Señuelos metálicos, jigs, plumas o pez vivo.', tecnica: 'Lanzado rápido con señuelo metálico desde playa o roca cuando el cardumen está cerca; curricán desde bote.', cuando: 'Verano, con agua templada y cardúmenes de sardina o anchoveta cerca de la orilla.' },
   { nombre: 'Pez aguja', cient: 'Tylosurus sp. (agujón)', modos: ['orilla', 'roca', 'bote'], meses: [12,1,2,3], mar: 'calma', zonas: ['norte', 'nortechico', 'centro'], visitante: true,
     carnada: 'Jigs y cucharas chicas de recogida rápida, plumas o pejerrey vivo. En Pichidangui picó con jig azul de 50 g.', tecnica: 'Lanzado con recogida rápida cerca de la superficie, donde caza peces chicos. Tiene el pico duro y lleno de dientes: clava firme, usa leader grueso y tómalo por el cuerpo, lejos de la boca.', cuando: 'Solo cuando el mar está más cálido de lo normal, como con El Niño. Agua clara y días de sol.' },
-  { nombre: 'Vidriola', cient: 'Seriola lalandi', tambien: 'palometa, dorado o toremo', modos: ['roca', 'bote'], meses: [12,1,2,3,4], mar: 'any', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'sur'],
+  { nombre: 'Vidriola', cient: 'Seriola lalandi', tambien: 'palometa, dorado o toremo', modos: ['roca', 'bote'], meses: [12,1,2,3,4], mar: 'any', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'biobio', 'sur'],
     carnada: 'Jigs metálicos pesados, poppers y señuelos de superficie, o pez vivo (jurel o caballa).', tecnica: 'Lanzado desde roca con caída a agua profunda, o jigging y curricán desde bote. Es un pez de mucha fuerza: equipo resistente, freno bien regulado y leader grueso. Se reconoce por su aleta de la cola amarilla y muy ahorquillada.', cuando: 'Verano y otoño, con agua cálida y cardúmenes de jurel o anchoveta cerca. Con El Niño se acerca más a la costa central.' },
-  { nombre: 'Congrio', cient: 'Genypterus spp.', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'sur', 'austral'], modos: ['roca', 'bote'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
+  { nombre: 'Congrio', cient: 'Genypterus spp.', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'biobio', 'sur', 'austral'], modos: ['roca', 'bote'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
     carnada: 'Jibia, sardina o pescado.', tecnica: 'Fondo en zonas de roca.', cuando: 'De noche.' },
-  { nombre: 'Cabinza', cient: 'Isacia conceptionis', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'sur'], modos: ['orilla', 'roca'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
+  { nombre: 'Cabinza', cient: 'Isacia conceptionis', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'biobio', 'sur'], modos: ['orilla', 'roca'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
     carnada: 'Camarón, chorito o tiritas de jibia, con anzuelo chico.', tecnica: 'Desde la orilla o la roca, cerca del fondo y en la rompiente.', cuando: 'Todo el año. En Maitencillo suele salir más que otras especies.' },
   { nombre: 'Sargo', cient: 'Anisotremus scapularis', tambien: 'chita', zonas: ['norte', 'nortechico'], modos: ['orilla', 'roca'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
     carnada: 'Come sobre todo algas y anda en grupos entre roca y arena.', tecnica: 'Cerca de las rocas y de los fondos de arena, donde anda en grupos.', cuando: 'Todo el año; evita enero y febrero, su época reproductiva.' },
-  { nombre: 'Baunco', cient: 'Girella laevifrons', tambien: 'alpargata', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'sur'], modos: ['roca'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'mov',
+  { nombre: 'Baunco', cient: 'Girella laevifrons', tambien: 'alpargata', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'biobio', 'sur'], modos: ['roca'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'mov',
     carnada: 'Come pequeños moluscos y algas: prueba con choro o lapa.', tecnica: 'Roqueríos con mucho oleaje y poca profundidad, en grupos de 5 a 10.', cuando: 'Todo el año; evita enero y febrero, su época reproductiva.' },
-  { nombre: 'Pintacha', cient: 'Cheilodactylus variegatus', tambien: 'bilagay', zonas: ['norte', 'nortechico', 'centro', 'centrosur'], modos: ['roca', 'bote'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
+  { nombre: 'Pintacha', cient: 'Cheilodactylus variegatus', tambien: 'bilagay', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'biobio'], modos: ['roca', 'bote'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
     carnada: 'Come crustáceos, moluscos y erizos: prueba con jaiba, choro o camarón.', tecnica: 'Fondos rocosos con huiros (bosques de algas pardas).', cuando: 'Todo el año; evita abril y mayo, su época reproductiva.' },
-  { nombre: 'Chancharro', cient: 'Sebastes oculatus', tambien: 'cabrilla o cascajo', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'sur', 'austral'], modos: ['roca', 'bote'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
+  { nombre: 'Chancharro', cient: 'Sebastes oculatus', tambien: 'cabrilla o cascajo', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'biobio', 'sur', 'austral'], modos: ['roca', 'bote'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
     carnada: 'Come peces y crustáceos: jibia, camarón o pescado.', tecnica: 'Fondos rocosos, desde la costa hasta mucha profundidad.', cuando: 'Todo el año; evita junio y julio, su época reproductiva.' },
-  { nombre: 'Lenguado de ojo chico', cient: 'Paralichthys microps', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'sur', 'austral'], modos: ['orilla', 'bote'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'calma',
+  { nombre: 'Lenguado de ojo chico', cient: 'Paralichthys microps', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'biobio', 'sur', 'austral'], modos: ['orilla', 'bote'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'calma',
     carnada: 'Le gustan especialmente los pejerreyes; también otros peces chicos.', tecnica: 'Fondos de arena entre 10 y 40 m; sale a cazar hasta el borde de la playa.', cuando: 'Todo el año, con mar calmo.' },
-  { nombre: 'Roncacho', cient: 'Sciaena deliciosa', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'sur'], modos: ['orilla', 'bote'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
+  { nombre: 'Roncacho', cient: 'Sciaena deliciosa', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'biobio', 'sur'], modos: ['orilla', 'bote'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
     carnada: 'Come pequeños crustáceos y gusanos de mar, y a veces sardina: prueba con gusano de mar o camarón.', tecnica: 'Fondos de arena de la costa.', cuando: 'Todo el año.' },
-  { nombre: 'Cojinoba del norte', cient: 'Seriolella violacea', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'sur'], modos: ['bote'], meses: [1,2,3,4,5,6,7,9,10,11,12], mar: 'any',
+  { nombre: 'Cojinoba del norte', cient: 'Seriolella violacea', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'biobio', 'sur'], modos: ['bote'], meses: [1,2,3,4,5,6,7,9,10,11,12], mar: 'any',
     carnada: 'Come peces chicos (sardina, anchoveta, jurel chico) y pequeños crustáceos.', tecnica: 'Anda en cardúmenes, a media agua, sobre la plataforma cerca de la costa.', cuando: 'Todo el año; en Arica a Coquimbo está en veda todo agosto.' },
-  { nombre: 'Pejeperro', cient: 'Semicossyphus darwini', cat: 'devolver', zonas: ['norte', 'nortechico', 'centro', 'centrosur'], modos: ['roca', 'bote'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
+  { nombre: 'Pejeperro', cient: 'Semicossyphus darwini', cat: 'devolver', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'biobio'], modos: ['roca', 'bote'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
     carnada: 'Come chitones, almejas, crustáceos y erizos.', tecnica: 'Roqueríos con huiros. Es una especie muy disminuida: si la sacas con línea, devuélvela.', cuando: 'Todo el año; evita el verano, su época reproductiva.' },
   { nombre: 'Acha', cient: 'Medialuna ancietae', tambien: 'chino', cat: 'devolver', zonas: ['norte'], modos: ['roca'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'mov',
     carnada: 'Come algas y pequeños crustáceos de los choritos.', tecnica: 'Roqueríos con mucho oleaje, de 1 a 2,5 m. Muestra una disminución dramática: si la sacas con línea, devuélvela.', cuando: 'Todo el año; evita diciembre y enero, su época reproductiva.' },
-  { nombre: 'Caballa', cient: 'Scomber japonicus', cat: 'buscada', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'sur', 'austral'], modos: ['roca', 'bote'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
+  { nombre: 'Caballa', cient: 'Scomber japonicus', cat: 'buscada', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'biobio', 'sur', 'austral'], modos: ['roca', 'bote'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
     carnada: 'Aún sin datos verificados de carnada. Si la conoces, cuéntanos.', tecnica: 'Pez de cardumen, nada a media agua cerca de la costa.', cuando: 'Todo el año; evita enero a marzo, su época reproductiva.' },
-  { nombre: 'Lisa', cient: 'Mugil cephalus', cat: 'buscada', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'sur', 'austral'], modos: ['orilla'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
+  { nombre: 'Lisa', cient: 'Mugil cephalus', cat: 'buscada', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'biobio', 'sur', 'austral'], modos: ['orilla'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
     carnada: 'Aún sin datos verificados de carnada. Si la conoces, cuéntanos.', tecnica: 'Playas, desembocaduras y estuarios.', cuando: 'Todo el año; evita marzo a septiembre, su época reproductiva.' },
-  { nombre: 'Merluza común', cient: 'Merluccius gayi', cat: 'buscada', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'sur'], modos: ['bote'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
+  { nombre: 'Merluza común', cient: 'Merluccius gayi', cat: 'buscada', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'biobio', 'sur'], modos: ['bote'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
     carnada: 'Aún sin datos verificados de carnada. Si la conoces, cuéntanos.', tecnica: 'Vive cerca del fondo, desde unos 50 m de profundidad.', cuando: 'En veda todo septiembre.' },
-  { nombre: 'Reineta', cient: 'Brama australis', cat: 'buscada', zonas: ['centro', 'centrosur', 'sur', 'austral'], modos: ['bote'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
+  { nombre: 'Reineta', cient: 'Brama australis', cat: 'buscada', zonas: ['centro', 'centrosur', 'biobio', 'sur', 'austral'], modos: ['bote'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
     carnada: 'Aún sin datos verificados de carnada. Si la conoces, cuéntanos.', tecnica: 'Aguas frías, entre 15 y 120 m de profundidad.', cuando: 'Todo el año.' },
-  { nombre: 'Cojinoba moteada', cient: 'Seriolella punctata', cat: 'buscada', zonas: ['centro', 'centrosur', 'sur', 'austral'], modos: ['bote'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
+  { nombre: 'Cojinoba moteada', cient: 'Seriolella punctata', cat: 'buscada', zonas: ['centro', 'centrosur', 'biobio', 'sur', 'austral'], modos: ['bote'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
     carnada: 'Aún sin datos verificados de carnada. Si la conoces, cuéntanos.', tecnica: 'Aguas abiertas y profundas, desde unos 30 m.', cuando: 'Todo el año.' },
   { nombre: 'Palometa', cient: 'Coryphaena hippurus', tambien: 'dorado de altura', cat: 'buscada', zonas: ['norte'], modos: ['bote'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
     carnada: 'Aún sin datos verificados de carnada. Si la conoces, cuéntanos.', tecnica: 'Aguas abiertas, cerca de la superficie y en cardúmenes.', cuando: 'Más común con aguas cálidas.' },
-  { nombre: 'Congrio negro', cient: 'Genypterus maculatus', cat: 'tambien', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'sur', 'austral'], modos: ['roca', 'bote'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
+  { nombre: 'Congrio negro', cient: 'Genypterus maculatus', cat: 'tambien', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'biobio', 'sur', 'austral'], modos: ['roca', 'bote'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
     carnada: 'Come peces y crustáceos: jibia o pescado.', tecnica: 'Fondos rocosos, en grietas y cuevas.', cuando: 'Todo el año; evita julio a septiembre y diciembre a febrero.' },
-  { nombre: 'Sargo de peña', cient: 'Cheilotrema fasciatum', cat: 'tambien', zonas: ['norte', 'nortechico', 'centro', 'centrosur'], modos: ['roca'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
+  { nombre: 'Sargo de peña', cient: 'Cheilotrema fasciatum', cat: 'tambien', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'biobio'], modos: ['roca'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
     carnada: 'Aún sin datos verificados de carnada. Si la conoces, cuéntanos.', tecnica: 'Roqueríos.', cuando: 'Todo el año.' },
   { nombre: 'Sargo del norte', cient: 'Calamus brachysomus', cat: 'tambien', zonas: ['norte'], modos: ['roca', 'orilla'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
     carnada: 'Aún sin datos verificados de carnada. Si la conoces, cuéntanos.', tecnica: 'Fondos de roca y arena.', cuando: 'Todo el año.' },
-  { nombre: 'Pejefino', cient: 'Caulolatilus princeps', cat: 'tambien', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'sur'], modos: ['bote'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
+  { nombre: 'Pejefino', cient: 'Caulolatilus princeps', cat: 'tambien', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'biobio', 'sur'], modos: ['bote'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
     carnada: 'Aún sin datos verificados de carnada. Si la conoces, cuéntanos.', tecnica: 'Fondos más profundos, frente a la costa.', cuando: 'Todo el año.' },
-  { nombre: 'Pez ballesta', cient: 'Balistes polylepis', cat: 'tambien', zonas: ['norte', 'nortechico', 'centro', 'centrosur'], modos: ['roca', 'bote'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
+  { nombre: 'Pez ballesta', cient: 'Balistes polylepis', cat: 'tambien', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'biobio'], modos: ['roca', 'bote'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
     carnada: 'Aún sin datos verificados de carnada. Si la conoces, cuéntanos.', tecnica: 'Roqueríos y fondos mixtos.', cuando: 'Todo el año.' },
-  { nombre: 'Chanchito', cient: 'Congiopodus peruvianus', cat: 'tambien', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'sur', 'austral'], modos: ['roca'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
+  { nombre: 'Chanchito', cient: 'Congiopodus peruvianus', cat: 'tambien', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'biobio', 'sur', 'austral'], modos: ['roca'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
     carnada: 'Aún sin datos verificados de carnada. Si la conoces, cuéntanos.', tecnica: 'Fondos rocosos.', cuando: 'Todo el año.' },
-  { nombre: 'Morena', cient: 'Gymnothorax porphyreus', tambien: 'morena de aletas bajas', cat: 'tambien', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'sur', 'austral'], modos: ['roca'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
+  { nombre: 'Morena', cient: 'Gymnothorax porphyreus', tambien: 'morena de aletas bajas', cat: 'tambien', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'biobio', 'sur', 'austral'], modos: ['roca'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
     carnada: 'Aún sin datos verificados de carnada. Si la conoces, cuéntanos.', tecnica: 'Grietas y cuevas de roqueríos. Cuidado con su mordida.', cuando: 'Todo el año.' },
-  { nombre: 'Torito', cient: 'Bovichtus chilensis', cat: 'tambien', zonas: ['nortechico', 'centro', 'centrosur', 'sur', 'austral'], modos: ['roca'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
+  { nombre: 'Torito', cient: 'Bovichtus chilensis', cat: 'tambien', zonas: ['nortechico', 'centro', 'centrosur', 'biobio', 'sur', 'austral'], modos: ['roca'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
     carnada: 'Aún sin datos verificados de carnada. Si la conoces, cuéntanos.', tecnica: 'Pozas y roqueríos de poca profundidad.', cuando: 'Todo el año.' },
-  { nombre: 'Castañeta', cient: 'Chromis crusma', cat: 'tambien', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'sur'], modos: ['roca'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
+  { nombre: 'Castañeta', cient: 'Chromis crusma', cat: 'tambien', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'biobio', 'sur'], modos: ['roca'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
     carnada: 'Aún sin datos verificados de carnada. Si la conoces, cuéntanos.', tecnica: 'Roqueríos, en grupos.', cuando: 'Todo el año.' },
-  { nombre: 'Pejesapo', cient: 'Sicyases sanguineus', cat: 'tambien', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'sur', 'austral'], modos: ['roca'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
+  { nombre: 'Pejesapo', cient: 'Sicyases sanguineus', cat: 'tambien', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'biobio', 'sur', 'austral'], modos: ['roca'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
     carnada: 'Come moluscos, crustáceos y algas.', tecnica: 'Pegado a las rocas verticales con mucho oleaje.', cuando: 'Todo el año; evita febrero y marzo, su época reproductiva.' },
-  { nombre: 'Apañao', cient: 'Hemilutjanus macrophthalmos', tambien: 'ojo de uva', cat: 'devolver', zonas: ['norte', 'nortechico', 'centro', 'centrosur'], modos: ['roca', 'bote'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
+  { nombre: 'Apañao', cient: 'Hemilutjanus macrophthalmos', tambien: 'ojo de uva', cat: 'devolver', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'biobio'], modos: ['roca', 'bote'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
     carnada: 'Come camarón de roca y peces como el pejerrey.', tecnica: 'Fondos rocosos de 10 a 55 m, con cuevas. Su población se ha reducido.', cuando: 'Evita enero y febrero, su época reproductiva.' },
-  { nombre: 'Vieja colorada', cient: 'Acanthistius pictus', tambien: 'vieja tiuque', cat: 'devolver', zonas: ['norte', 'nortechico', 'centro', 'centrosur'], modos: ['roca'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
+  { nombre: 'Vieja colorada', cient: 'Acanthistius pictus', tambien: 'vieja tiuque', cat: 'devolver', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'biobio'], modos: ['roca'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
     carnada: 'Come sobre todo camarón de roca.', tecnica: 'Cuevas y grietas de roqueríos. Su población se ha reducido.', cuando: 'Evita enero y febrero, su época reproductiva.' },
   { nombre: 'San Pedro', cient: 'Oplegnathus insignis', tambien: 'pan y agua', cat: 'devolver', zonas: ['norte'], modos: ['roca'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
     carnada: 'Come lapas, chitones y picorocos.', tecnica: 'Cuevas y roqueríos con huiros, hasta 30 m. Su población se ha reducido.', cuando: 'Evita enero y febrero, su época reproductiva.' },
   { nombre: 'Tomoyo', cient: 'Labrisomus philippii', tambien: 'chalaco', cat: 'devolver', zonas: ['norte', 'nortechico'], modos: ['roca'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
     carnada: 'Come cangrejos, panchotes y moluscos.', tecnica: 'Intermareal rocoso, a menos de 20 m. El macho cuida el nido.', cuando: 'Evita el verano, su época reproductiva.' },
-  { nombre: 'Chasque', cient: 'Auchenionchus variolosus', cat: 'devolver', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'sur'], modos: ['roca'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
+  { nombre: 'Chasque', cient: 'Auchenionchus variolosus', cat: 'devolver', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'biobio', 'sur'], modos: ['roca'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
     carnada: 'Come crustáceos y moluscos.', tecnica: 'Roqueríos de poca profundidad.', cuando: 'Evita enero y febrero, su época reproductiva.' },
-  { nombre: 'Pejegallo', cient: 'Callorhinchus callorynchus', cat: 'protegida', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'sur', 'austral'], modos: ['orilla', 'bote'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
+  { nombre: 'Pejegallo', cient: 'Callorhinchus callorynchus', cat: 'protegida', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'biobio', 'sur', 'austral'], modos: ['orilla', 'bote'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
     carnada: 'No se debe retener.', tecnica: 'Fondos de arena. Si lo sacas, devuélvelo de inmediato al agua.', cuando: 'Solo captura y devolución todo el año.' },
-  { nombre: 'Tollo común', cient: 'Mustelus mento', cat: 'protegida', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'sur', 'austral'], modos: ['orilla', 'bote'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
+  { nombre: 'Tollo común', cient: 'Mustelus mento', cat: 'protegida', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'biobio', 'sur', 'austral'], modos: ['orilla', 'bote'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
     carnada: 'No se debe retener.', tecnica: 'Fondos de arena. Si lo sacas, devuélvelo de inmediato al agua.', cuando: 'Solo captura y devolución todo el año.' },
-  { nombre: 'Pampanito', cient: 'Stromateus stellatus', tambien: 'cagavino o pámpano', cat: 'buscada', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'sur', 'austral'], modos: ['orilla', 'roca', 'bote'], meses: [9,10,11,12,1,2,3], mar: 'any',
+  { nombre: 'Pampanito', cient: 'Stromateus stellatus', tambien: 'cagavino o pámpano', cat: 'buscada', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'biobio', 'sur', 'austral'], modos: ['orilla', 'roca', 'bote'], meses: [9,10,11,12,1,2,3], mar: 'any',
     carnada: 'Cerca de la costa come crustáceos chicos, gusanos y luche; mar adentro, sardina y anchoveta.', tecnica: 'En cardúmenes cerca de la costa, sobre arena, fango y cerca de rocas sumergidas.', cuando: 'Primavera y verano; en otoño e invierno se va mar adentro.' },
   { nombre: 'Borrachilla', cient: 'Scartichthys viridis', tambien: 'borracho', cat: 'tambien', zonas: ['norte', 'nortechico', 'centro'], modos: ['roca'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
     carnada: 'Come sobre todo algas; a veces pulgas de mar, jaibas chicas, gusanos y choritos.', tecnica: 'Pozas y roqueríos de poca profundidad, hasta 10 m.', cuando: 'Todo el año. Los pescadores dicen que comerla da malestar y sueño.' },
-  { nombre: 'Cojinoba del sur', cient: 'Seriolella porosa', tambien: 'cojinova', cat: 'tambien', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'sur', 'austral'], modos: ['bote'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
+  { nombre: 'Cojinoba del sur', cient: 'Seriolella porosa', tambien: 'cojinova', cat: 'tambien', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'biobio', 'sur', 'austral'], modos: ['bote'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
     carnada: 'Come krill, calamares y sardinas chicas.', tecnica: 'Cerca del fondo, entre 10 y 100 m. En la zona central se acerca a la costa en mayo y junio.', cuando: 'Todo el año.' },
-  { nombre: 'Albacora', cient: 'Xiphias gladius', tambien: 'pez espada', cat: 'tambien', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'sur', 'austral'], modos: ['bote'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
+  { nombre: 'Albacora', cient: 'Xiphias gladius', tambien: 'pez espada', cat: 'tambien', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'biobio', 'sur', 'austral'], modos: ['bote'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
     carnada: 'Come sobre todo jibia, también calamar y peces.', tecnica: 'Muy mar adentro, cerca de la superficie. Pesca mayor: requiere embarcación y equipo especial. En el sur llega hasta Aysén.', cuando: 'Más al sur en verano, siguiendo el agua de unos 18 °C.' },
-  { nombre: 'Raya volantín', cient: 'Zearaja chilensis', cat: 'devolver', zonas: ['centro', 'centrosur', 'sur', 'austral'], modos: ['bote'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
+  { nombre: 'Raya volantín', cient: 'Zearaja chilensis', cat: 'devolver', zonas: ['centro', 'centrosur', 'biobio', 'sur', 'austral'], modos: ['bote'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
     carnada: 'Come crustáceos, peces y moluscos.', tecnica: 'Fondos de arena y fango. Está en peligro: si la sacas, devuélvela.', cuando: 'Vive hasta 22 años y se reproduce pocas veces: mejor devolverla siempre.' },
-  { nombre: 'Atún aleta azul del sur', cient: 'Thunnus maccoyii', tambien: 'atún del sur', cat: 'devolver', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'sur', 'austral'], modos: ['bote'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
+  { nombre: 'Atún aleta azul del sur', cient: 'Thunnus maccoyii', tambien: 'atún del sur', cat: 'devolver', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'biobio', 'sur', 'austral'], modos: ['bote'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
     carnada: 'Cerca de la costa come peces como el jurel y calamares chicos.', tecnica: 'Mar adentro, muy migratorio. Está en peligro: devuélvelo.', cuando: 'Hay otros atunes en Chile; para saber cuál sacaste, envíanos la foto.' },
-  { nombre: 'Tiburón azul', cient: 'Prionace glauca', tambien: 'azulejo o tintorera', cat: 'devolver', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'sur'], modos: ['bote'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
+  { nombre: 'Tiburón azul', cient: 'Prionace glauca', tambien: 'azulejo o tintorera', cat: 'devolver', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'biobio', 'sur'], modos: ['bote'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
     carnada: 'Los jóvenes comen anchoveta; también jibia y peces.', tecnica: 'A pocas millas de la costa, cerca de la superficie y de huiros a la deriva.', cuando: 'Casi amenazado: devuélvelo con cuidado, sin subirlo al bote si puedes.' },
-  { nombre: 'Marrajo', cient: 'Isurus oxyrinchus', tambien: 'mako', cat: 'devolver', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'sur'], modos: ['bote'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
+  { nombre: 'Marrajo', cient: 'Isurus oxyrinchus', tambien: 'mako', cat: 'devolver', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'biobio', 'sur'], modos: ['bote'], meses: [1,2,3,4,5,6,7,8,9,10,11,12], mar: 'any',
     carnada: 'Come sobre todo peces y también calamares.', tecnica: 'Mar adentro; cerca de la costa entre Arica y Valdivia. Es peligroso: cuidado al soltarlo.', cuando: 'Vulnerable: devuélvelo sin subirlo al bote.' }
 ];
 
@@ -1501,14 +1505,37 @@ function renderPuntaje(d) {
   requestAnimationFrame(() => requestAnimationFrame(() => { const a = $('#p-puntaje .arco'); if (a) a.style.strokeDashoffset = a.dataset.off; }));
 }
 
+/* ¿Cómo te fue? Fase 1: se guarda en este teléfono y alimenta "Tu índice". Sin servidor, nadie más lo ve. */
+const jornadas = () => store.get('jornadas', []);
+function jornadaHoy(l) { return jornadas().find(j => j.dia === hoyClave && j.lugar === l.id) || null; }
+function htmlComoFue(d) {
+  const l = lugarActual(), j = jornadaHoy(l);
+  if (j) return `<p class="como-fue hecho">Anotado: te fue ${j.res === 'nada' ? 'sin pique' : j.res} en ${escH(l.corto || l.nombre)}. Gracias, esto afina tu índice.${j.res !== 'nada' ? ' <button type="button" class="enlace-nudo" data-hoy="registrar">Registrar la captura</button>' : ''}</p>`;
+  if (new Date().getHours() < 6) return '';
+  return `<div class="como-fue" role="group" aria-label="¿Cómo te fue hoy?"><span>¿Pescaste hoy en ${escH(l.corto || l.nombre)}? ¿Cómo te fue?</span><div class="seg"><button type="button" data-fue="bien">Bien</button><button type="button" data-fue="regular">Regular</button><button type="button" data-fue="nada">Nada</button></div></div>`;
+}
+function anotarJornada(res) {
+  const l = lugarActual(), pts = S.hoyPts;
+  const lista = jornadas().filter(j => !(j.dia === hoyClave && j.lugar === l.id));
+  lista.push({ dia: hoyClave, t: Date.now(), lugar: l.id, nombre: l.corto || l.nombre, modo: S.modo, res, pts: pts != null ? Math.round(pts) : null });
+  store.set('jornadas', lista.slice(-300));
+  contar('jornada-' + res, 'Cómo le fue: ' + res, true);
+}
+function htmlJornadas() {
+  const js = jornadas(); if (!js.length) return '';
+  const n = k => js.filter(j => j.res === k).length, conPts = js.filter(j => j.pts != null);
+  const altos = conPts.filter(j => j.pts >= 70), bienAltos = altos.filter(j => j.res === 'bien').length;
+  return `<div class="st-patron"><b>Tus jornadas.</b> ${js.length} ${js.length === 1 ? 'anotada' : 'anotadas'}: ${n('bien')} bien, ${n('regular')} regular, ${n('nada')} sin pique.${altos.length >= 3 ? ` En días que Pique marcó 70 o más, te fue bien ${bienAltos} de ${altos.length} veces.` : ''}<small>Se anota con "¿Cómo te fue?" en Pronóstico. Queda solo en tu teléfono.</small></div>`;
+}
 function renderHoyRes(d) {
   const el = $('#hoy-res'); if (!el) return;
   const l = lugarActual(), c = color(ESC_PTS, d.pts), hoy = S.sel === hoyClave;
+  if (hoy) S.hoyPts = d.peligro ? 0 : d.pts;
   const cuando = hoy ? 'Hoy' : mayus(fmtLargo.format(d.fecha));
   const txt = d.peligro ? 'No salgas: condiciones peligrosas' : `${veredicto(d.pts)} para pescar`;
   const frase = hoy && !d.peligro ? fraseMomento(d) : '';
   const hero = `<div class="hero"><span class="hero-ver" style="color:${d.peligro ? 'var(--alerta)' : 'var(--acento)'}">${cuando} en ${escH(l.corto || l.nombre)}: ${d.peligro ? 'no salgas' : veredicto(d.pts).toLowerCase()}</span>${!d.peligro && d.ventanas.length ? `<span class="hero-hora">Mejor ${d.ventanas.map(textoVentana).join(' y ')}</span>` : ''}${tuIndiceHoy(d)}</div>`;
-  el.innerHTML = `${hero}${htmlAvisosOfCorto(d)}${d.lluvia && !d.peligro ? `<p class="hero-ll">${ICONO_LLUVIA}<span>${textoLluvia(d)}</span></p>` : ''}${frase ? `<p class="frase-mom">${frase}</p>` : ''}<div class="hoy-res solo-btn"><button type="button" class="btn prim" data-hoy="registrar">+ Registrar captura</button></div>`;
+  el.innerHTML = `${hero}${htmlAvisosOfCorto(d)}${d.lluvia && !d.peligro ? `<p class="hero-ll">${ICONO_LLUVIA}<span>${textoLluvia(d)}</span></p>` : ''}${frase ? `<p class="frase-mom">${frase}</p>` : ''}<div class="hoy-res solo-btn"><button type="button" class="btn prim" data-hoy="registrar">+ Registrar captura</button></div>${hoy ? htmlComoFue(d) : ''}`;
   const hc = $('#hoy-consejo'); if (hc) hc.innerHTML = avisosHoy();
 }
 /* Avisos oficiales (Armada, Dirección Meteorológica): se cargan de avisos.json. No cambian el índice: solo invitan a revisar. */
@@ -1550,7 +1577,7 @@ function fraseMomento(d) {
 /* Recordatorio de licencia: cada 7 días hasta que el pescador lo confirme */
 function recordatorioLicencia() {
   const visto = store.get('licRecVisto', 0); if (Date.now() - visto < 7 * dayMs) return '';
-  return `<div class="consejo lic-rec" id="lic-rec">${ICONO_ALERTA}<div><p><b>¿Llevas tu licencia de pesca y tu cédula?</b> Son obligatorias al pescar y la Armada y Sernapesca las piden en terreno.</p><div class="consejo-acc"><button type="button" class="enlace-nudo" data-licrec="ok">Sí, las llevo</button><a class="enlace-nudo" href="https://pescarecreativa.sernapesca.cl/" target="_blank" rel="noopener">Sacar o renovar</a></div></div></div>`;
+  return `<div class="consejo lic-rec" id="lic-rec">${ICONO_ALERTA}<div><p><b>¿Llevas tu licencia de pesca y tu cédula?</b> Son obligatorias al pescar y la Armada y Sernapesca las piden en terreno.</p><div class="consejo-acc"><button type="button" class="enlace-nudo" data-licrec="ok">Sí, las llevo</button>${LIC.doc ? '<button type="button" class="enlace-nudo" data-licdoc="ver">Ver mi licencia</button>' : '<a class="enlace-nudo" href="#diario" data-licguardar>Guárdala en Pique</a>'}<a class="enlace-nudo" href="https://pescarecreativa.sernapesca.cl/" target="_blank" rel="noopener">Sacar o renovar</a></div></div></div>`;
 }
 /* Respaldo: una vez al mes, si ya hay capturas */
 function recordatorioRespaldo() {
@@ -1567,6 +1594,20 @@ function avisoTemporada() {
 }
 /* Qué se puede pescar hoy según la norma */
 const NORMA_REVISADA = '9 de diciembre de 2026';
+/* Avisos de temporada: especies que reabrieron o cierran en las próximas 3 semanas */
+function cambiosTemporada(f, zona) {
+  const out = [], fmt = (m, d) => `${d} de ${MESES_LARGO[m - 1]}`;
+  Object.entries(NORMAS).forEach(([n, x]) => {
+    if (!x.veda || x.devolver || (x.zonasVeda && zona && !x.zonasVeda.includes(zona))) return;
+    const [[m1, d1], [m2, d2]] = x.veda, y = f.getFullYear();
+    const fin = new Date(y, m2 - 1, d2 + 1), ini = new Date(y, m1 - 1, d1);
+    const finP = fin > f ? new Date(y - 1, m2 - 1, d2 + 1) : fin, iniN = ini < f ? new Date(y + 1, m1 - 1, d1) : ini;
+    const desde = Math.floor((f - finP) / dayMs), hasta = Math.ceil((iniN - f) / dayMs);
+    if (desde >= 0 && desde <= 21 && !enVeda(x, f, zona)) out.push({ tipo: 'abre', txt: `<b>${n}:</b> reabrió el ${fmt(finP.getMonth() + 1, finP.getDate())}, después de su veda.${x.max ? ` Máximo ${x.max} por jornada.` : ''}` });
+    else if (hasta > 0 && hasta <= 21) out.push({ tipo: 'cierra', txt: `<b>${n}:</b> entra en veda el ${fmt(m1, d1)} (en ${hasta} ${hasta === 1 ? 'día' : 'días'}).` });
+  });
+  return out;
+}
 function renderNormaHoy(d) {
   const el = $('#p-norma'); if (!el) return;
   const l = lugarActual(), zona = l.zona || masCercano(l).l.zona, f = d.fecha;
@@ -1582,6 +1623,7 @@ function renderNormaHoy(d) {
     }
   });
   el.innerHTML = `<h3>Qué se puede pescar ${S.sel === hoyClave ? 'hoy' : 'ese día'}<small>${escH(l.corto || l.nombre)}</small></h3>
+    ${cambiosTemporada(f, zona).map(c => `<div class="norma ${c.tipo === 'abre' ? 'ok' : 'ambar'}">${c.tipo === 'abre' ? '✓' : ICONO_ALERTA}<span>${c.txt}</span></div>`).join('')}
     ${veda.length ? `<div class="norma rojo">${ICONO_ALERTA}<span><b>En veda:</b> ${veda.join('; ')}. Si la sacas, devuélvela.</span></div>` : '<div class="norma ok">✓<span>No hay especies en veda en esta fecha y zona.</span></div>'}
     <div class="norma ambar">${ICONO_ALERTA}<span><b>Solo captura y devolución:</b> ${dev.join(', ').toLowerCase()}.</span></div>
     <details class="plg" style="margin-top:12px"><summary><span class="st-tit" style="margin:0">Cupos y tallas de las ${abiertas.length} especies abiertas</span></summary>
@@ -2192,7 +2234,7 @@ function guardarPlan(form) {
 function avisoSalida() {
   const sa = store.get('salida', null); if (!sa || sa.t < Date.now() - 6 * H || sa.t - Date.now() > 10 * dayMs) return '';
   const cuando = new Date(sa.t).toLocaleString('es-CL', { weekday: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' });
-  return `<div class="consejo" id="salida-av">${ICO_HOJA}<div><p><b>Tu próxima salida:</b> ${escH(sa.lugar)}, ${cuando}. Lleva tu licencia, tu cédula y un frasco para los restos de línea.</p></div></div>`;
+  return `<div class="consejo" id="salida-av">${ICO_HOJA}<div><p><b>Tu próxima salida:</b> ${escH(sa.lugar)}, ${cuando}. Lleva tu licencia, tu cédula y un frasco para los restos de línea.${(() => { const d = diasLicencia(); return d != null && d < 0 ? ' <b>Tu licencia está vencida:</b> renuévala en casa, antes de salir.' : ''; })()}</p></div></div>`;
 }
 function descargarICS() {
   const d = relojDia, x = d.horas[S.hora], l = lugarActual(), ini = new Date(x.t), fin = new Date(x.t + 2 * H);
@@ -2380,6 +2422,7 @@ function renderSOS() {
       <ul>${hacer.map(t => `<li>${t}</li>`).join('')}</ul>
       <h3>Qué decir al llamar</h3>
       <ol><li>Dónde estás: nombre del lugar y las coordenadas de arriba.</li><li>Qué pasó.</li><li>Cuántas personas y cómo están.</li><li>Tu número de teléfono. No cortes hasta que te lo indiquen.</li></ol>`}
+    ${LIC.doc ? '<div class="acc" style="margin:14px 0"><button type="button" class="btn" data-licdoc="ver">Mi licencia de pesca</button></div>' : ''}
     <p class="nota">Esta pantalla funciona sin internet. Las llamadas y los SMS necesitan señal celular.</p>
     <p class="nota">Pique es una ayuda y no reemplaza a la Armada ni a los servicios de emergencia. Ante cualquier peligro, llama al 137.</p>
   </div>`;
@@ -2417,17 +2460,18 @@ function pito() {
 }
 
 /* ---------- Diario del pescador ---------- */
-const VERSION = '21.5, diciembre 2026';
+const VERSION = '21.7, diciembre 2026';
 const DB = { p: null };
 function abrirDB() {
   if (DB.p) return DB.p;
   DB.p = new Promise((ok, mal) => {
     if (!('indexedDB' in window)) { mal(new Error('sin IndexedDB')); return; }
-    const r = indexedDB.open('pique', 2);
+    const r = indexedDB.open('pique', 3);
     r.onupgradeneeded = () => { const db = r.result;
       if (!db.objectStoreNames.contains('capturas')) db.createObjectStore('capturas', { keyPath: 'id' });
       if (!db.objectStoreNames.contains('limpiezas')) db.createObjectStore('limpiezas', { keyPath: 'id' });
-      if (!db.objectStoreNames.contains('amigos')) db.createObjectStore('amigos', { keyPath: 'key' }); };
+      if (!db.objectStoreNames.contains('amigos')) db.createObjectStore('amigos', { keyPath: 'key' });
+      if (!db.objectStoreNames.contains('docs')) db.createObjectStore('docs', { keyPath: 'id' }); };
     r.onsuccess = () => ok(r.result);
     r.onerror = () => mal(r.error);
   });
@@ -2446,6 +2490,39 @@ async function dbOp(modo, fn, tienda = 'capturas') {
 const dbTodas = () => dbOp('readonly', st => st.getAll());
 const dbGuardar = rec => dbOp('readwrite', st => st.put(rec));
 const dbBorrar = id => dbOp('readwrite', st => st.delete(id));
+/* Mi licencia: foto o PDF guardado solo en este teléfono, se abre sin señal */
+const dbDoc = { get: id => dbOp('readonly', st => st.get(id), 'docs'), put: rec => dbOp('readwrite', st => st.put(rec), 'docs'), del: id => dbOp('readwrite', st => st.delete(id), 'docs') };
+const LIC = { doc: null, url: '' };
+async function cargarLicDoc() { try { LIC.doc = (await dbDoc.get('licencia')) || null; } catch (e) { LIC.doc = null; } }
+function htmlLicDoc() {
+  const d = LIC.doc, inp = '<input type="file" accept="image/*,application/pdf" class="sr" id="lic-file">';
+  return `<div class="lic-doc">${d
+    ? `<div class="cal-btns"><button type="button" class="btn prim" data-licdoc="ver">Ver mi licencia</button><label class="btn">Cambiar${inp}</label><button type="button" class="btn" data-licdoc="quitar">Quitar</button></div><p class="nota" id="lic-doc-msg">Guardada en este teléfono. Se abre sin señal, también desde el botón SOS.</p>`
+    : `<label class="btn prim">Guardar mi licencia en Pique${inp}</label><p class="nota" id="lic-doc-msg">Sube el PDF que te entrega Sernapesca o una foto de tu licencia. Queda solo en este teléfono y la abres sin señal en la orilla.</p>`}
+    <p class="nota">Sácala o renuévala en casa, antes de salir: es en línea en <a href="https://pescarecreativa.sernapesca.cl/" target="_blank" rel="noopener">pescarecreativa.sernapesca.cl</a> y en la orilla muchas veces no hay señal. Pique te ayuda a tenerla a mano, pero no reemplaza el documento oficial.</p></div>`;
+}
+async function guardarLicDoc(file) {
+  const msg = () => $('#lic-doc-msg');
+  try {
+    const pdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name || '');
+    if (pdf && file.size > 8e6) { if (msg()) msg().textContent = 'Ese PDF es muy pesado. Prueba con una foto o captura de pantalla de tu licencia.'; return; }
+    const blob = pdf ? file : await comprimir(file, 1800, .86);
+    await dbDoc.put({ id: 'licencia', blob, tipo: pdf ? 'pdf' : 'img', t: Date.now() });
+    await cargarLicDoc(); const li = $('#licencia'); if (li) li.innerHTML = panelLicencia();
+    if (msg()) msg().textContent = 'Listo: tu licencia quedó guardada en este teléfono. Ábrela con "Ver mi licencia", aunque no tengas señal.';
+    contarUnaVez('licencia-guardada', 'licencia-guardada', 'Guardó su licencia en Pique');
+  } catch (e) { if (msg()) msg().textContent = 'No se pudo guardar. Prueba con una foto o captura de pantalla de tu licencia.'; }
+}
+function verLicencia() {
+  const d = LIC.doc; if (!d || !d.blob) return;
+  if (LIC.url) URL.revokeObjectURL(LIC.url); LIC.url = URL.createObjectURL(d.blob);
+  const v = $('#lic-ver');
+  v.innerHTML = `<div class="lic-ver-cab"><h2>Mi licencia de pesca</h2><button type="button" class="btn" data-licdoc="cerrar">Cerrar</button></div>
+    ${d.tipo === 'pdf' ? `<object data="${LIC.url}" type="application/pdf" class="lic-ver-pdf"><p class="nota">Este teléfono no muestra el PDF aquí.</p></object><a class="btn prim" href="${LIC.url}" target="_blank" rel="noopener">Abrir el PDF</a>` : `<img src="${LIC.url}" alt="Licencia de pesca guardada">`}
+    <p class="nota">Muéstrala junto con tu cédula si un fiscalizador te la pide. La vigencia también se puede revisar en <a href="https://pescarecreativa.sernapesca.cl/validate-lic" target="_blank" rel="noopener">Sernapesca</a>.</p>`;
+  v.hidden = false; const c = v.querySelector('[data-licdoc="cerrar"]'); if (c) c.focus();
+}
+function cerrarLicencia() { const v = $('#lic-ver'); v.hidden = true; v.innerHTML = ''; if (LIC.url) { URL.revokeObjectURL(LIC.url); LIC.url = ''; } }
 
 const D = { lista: [], urls: new Map(), filtroEsp: '', filtroLugar: '', error: '', borrar: null };
 function urlFoto(rec, i = 0) {
@@ -2759,9 +2836,16 @@ const NOV_PROX = { v: '21.5', desde: '2026-12-10T00:00:00-03:00', items: [
 const NOV_MARTES = { v: '21.6', desde: '2026-12-15T00:00:00-03:00', items: [
   ['Nudo al carrete', 'Ahora puedes aprender a amarrar la línea al carrete cuando cargas línea nueva.'],
   ['Más nudos para carnada', 'Ahora tienes el empate de anzuelo y el lazo de cirujano, ideales para pescar con carnada desde la orilla.'],
-  ['Nudos ordenados por uso', 'Ahora encuentras cada nudo según lo que quieres hacer: atar anzuelos, hacer lazos, unir líneas o cargar el carrete.']
+  ['Nudos ordenados por uso', 'Ahora encuentras cada nudo según lo que quieres hacer: atar anzuelos, hacer lazos, unir líneas o cargar el carrete.'],
+  ['Señuelos como son de verdad', 'Ahora cada señuelo de tu álbum se ve como es en realidad: a color los que tienes y en gris los que te faltan.']
 ] };
-const NOVEDADES = [NOV_MARTES, NOV_PROX].find(n => Date.now() >= new Date(n.desde).getTime()) || NOV_ANTES;
+const NOV_JUEVES = { v: '21.7', desde: '2026-12-17T00:00:00-03:00', items: [
+  ['Tu licencia en el teléfono', 'Ahora puedes guardar tu licencia de pesca en Pique y abrirla sin señal, también desde el botón SOS. Está en Diario, Respaldo y licencia.'],
+  ['Cuenta cómo te fue', 'Ahora puedes contar cómo te fue cada día, con un toque en Pronóstico. Pique lo anota y te muestra en Estadísticas cuándo acierta el índice contigo.'],
+  ['Especies que abren y cierran', 'Ahora Pique te avisa cuando una especie sale de su veda o está por entrar, como la corvina que reabrió el 1 de diciembre.'],
+  ['Concepción y Biobío', 'Ahora el mapa tiene la zona Concepción y Biobío, con Concepción (Penco), Tomé, Caleta Lenga, Coronel y Lota.']
+] };
+const NOVEDADES = [NOV_JUEVES, NOV_MARTES, NOV_PROX].find(n => Date.now() >= new Date(n.desde).getTime()) || NOV_ANTES;
 function abrirNovedades() {
   store.set('novedades', NOVEDADES.v);
   abrirHoja(`<div class="sos-cab"><h2 id="hoja-tit" style="color:var(--texto)">Novedades de Pique</h2><button type="button" class="sos-cerrar" data-h="cerrar">Cerrar</button></div>
@@ -3559,7 +3643,7 @@ function panelRecos() {
 /* ---------- Instalar Pique ---------- */
 const ENLACE = 'https://app.alpique.cl/instalar';
 let promptInstalar = null;
-window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); promptInstalar = e; renderAvisoInstalar(); });
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); promptInstalar = e; renderAvisoInstalar(); const h = $('#hoja'); if (h && !h.hidden && h.querySelector('.inst-android')) abrirInstalar(); });
 window.addEventListener('appinstalled', () => { promptInstalar = null; renderAvisoInstalar(); if (!$('#hoja').hidden && $('#inst-tit')) abrirInstalar(); });
 function plataforma() {
   const ua = navigator.userAgent;
@@ -3640,7 +3724,7 @@ function abrirInstalar(intro = '', finPropio = '') {
   } else if (P.android) {
     cuerpo = promptInstalar
       ? `<button type="button" class="btn prim inst-grande" data-inst="prompt">Instalar Pique</button><p class="nota">El teléfono te pedirá confirmar. El ícono queda en la pantalla de inicio.</p>`
-      : `<ol class="inst-pasos">
+      : `<ol class="inst-pasos inst-android">
         ${P.samsung ? `<li><span>Toca el menú <b>≡</b> abajo a la derecha.</span></li><li><span>Elige <b>"Agregar página a"</b> y luego <b>"Pantalla de inicio"</b>.</span></li>`
           : `<li><span>Toca el menú <b>⋮</b> arriba a la derecha de Chrome.</span></li><li><span>Elige <b>"Instalar app"</b> o <b>"Agregar a la pantalla principal"</b>, y confirma.</span></li>`}
         <li><span>Abre Pique desde el ícono nuevo en tu pantalla de inicio.</span></li>
@@ -3648,6 +3732,7 @@ function abrirInstalar(intro = '', finPropio = '') {
   } else {
     cuerpo = `<p style="margin-top:0">Pique está pensada para el teléfono: abre el enlace de abajo en tu celular. En el computador también puedes instalarla:</p>${pasosPC(P)}`;
   }
+  if (P.android) { abrirHoja(cab + cuerpo + avisoDatos + fin + `<details class="plg inst-mas" style="margin-top:18px"><summary><span class="st-tit" style="margin:0">¿Ayudas a otra persona o usas otro equipo?</span></summary>${intro ? '' : compartir}${guiaTodos()}</details>`); return; }
   abrirHoja(cab + cuerpo + avisoDatos + (intro ? '' : compartir) + guiaTodos() + fin);
 }
 async function accionInstalar(k, b) {
@@ -3896,6 +3981,7 @@ function estadisticas(lista) {
   return `<div class="panel" id="p-stats"><h3>Mis estadísticas</h3>
     <div class="st-resumen"><div><b>${nPeces}</b><span>${nPeces === 1 ? 'pez' : 'peces'}</span></div><div><b>${esp.length}</b><span>${esp.length === 1 ? 'especie' : 'especies'}</span></div><div><b>${salidas ? Math.round(conPez / salidas * 100) : 0}%</b><span>salidas con pique</span></div><div><b>${prom != null ? prom : '–'}</b><span>índice al picar</span></div></div>
     ${piezas.length ? `<div class="st-patron"><b>Tu índice.</b> Lo que más se repite en tus capturas: ${piezas.join(', ')}.<small>${conPez < 5 ? 'Con pocas capturas es una pista, no una regla. Mientras más registres, más certero.' : 'Úsalo para elegir cuándo salir y qué llevar.'}</small></div>` : ''}
+    ${htmlJornadas()}
     <div class="stats">
       <div><p class="st-tit">Especies</p>${esp.map(([n, c]) => fila(n, c, maxE)).join('')}
         ${lugares.length ? `<p class="st-tit" style="margin-top:10px">Lugares</p>${lugares.map(([n, c]) => fila(n, c, lugares[0][1])).join('')}` : ''}</div>
@@ -3949,7 +4035,7 @@ function renderDiario() {
         <span class="chips">${chipsCond(r.cond)}</span></span></button></li>`).join('')}</ul>
     ${lista.filter(r => !r.sin).length ? `<button type="button" class="btn" data-d="enviar-lista" style="width:100%">Enviar ${D.filtroEsp || D.filtroLugar ? 'estas capturas' : 'mi diario'} a un amigo</button>` : ''}`;
   }
-  if (sub === 'stats') cuerpo = `${tuTemporada()}${tuAporte()}${estadisticas(todas) || '<p class="nota">Registra tu primera captura para ver tus estadísticas.</p>'}`;
+  if (sub === 'stats') cuerpo = `${tuTemporada()}${tuAporte()}${estadisticas(todas) || `${jornadas().length ? `<div class="panel">${htmlJornadas()}</div>` : ''}<p class="nota">Registra tu primera captura para ver tus estadísticas.</p>`}`;
   if (sub === 'caja') cuerpo = panelCaja();
   if (sub === 'nudos') cuerpo = htmlNudos();
   if (sub === 'amigos') cuerpo = panelAmigos() + panelRecos();
@@ -4057,7 +4143,7 @@ async function exportarDiario() {
   store.set('respaldoVisto', Date.now());
   const msg = $('#d-msg'); if (msg) msg.textContent = 'Preparando respaldo…';
   const recs = await Promise.all(D.lista.map(async r => ({ ...r, fotos: await Promise.all((r.fotos || []).map(blobA64)) })));
-  const json = JSON.stringify({ app: 'Pique', tipo: 'diario', version: 2, exportado: new Date().toISOString(), puntos: misPuntos(), senderos: misSenderos(), utiles: misUtiles(), caja: miCaja(), limpiezas: await Promise.all((D.limpiezas || []).map(async r => ({ ...r, foto: r.foto ? await blobA64(r.foto) : null }))), licencia: licencia(), pescador: store.get('pescador', ''), apodo: store.get('apodo', ''), codigo: codigoPescador(), capturas: recs });
+  const json = JSON.stringify({ app: 'Pique', tipo: 'diario', version: 2, exportado: new Date().toISOString(), puntos: misPuntos(), senderos: misSenderos(), utiles: misUtiles(), caja: miCaja(), limpiezas: await Promise.all((D.limpiezas || []).map(async r => ({ ...r, foto: r.foto ? await blobA64(r.foto) : null }))), licencia: licencia(), licDoc: LIC.doc && LIC.doc.blob ? { tipo: LIC.doc.tipo, data: await blobA64(LIC.doc.blob) } : null, pescador: store.get('pescador', ''), apodo: store.get('apodo', ''), codigo: codigoPescador(), capturas: recs });
   const blob = new Blob([json], { type: 'application/json' }), nombre = `pique-respaldo-${hoyClave}.json`;
   const file = new File([blob], nombre, { type: 'application/json' });
   try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'Respaldo de Pique' }); if (msg) msg.textContent = 'Respaldo listo. Si lo guardaste en Archivos, ya puedes traerlo a la app instalada.'; return; } } catch (e) { if (e && e.name === 'AbortError') { if (msg) msg.textContent = ''; return; } }
@@ -4088,6 +4174,7 @@ async function importarDiario(file) {
     if (Array.isArray(data.utiles)) { const ya = new Set(misUtiles().map(x => x.id)); const nuevos = data.utiles.filter(x => x.id && !ya.has(x.id)); nu = nuevos.length; store.set('utiles', [...misUtiles(), ...nuevos]); try { dibujarUtiles(); } catch (e) {} }
     if (Array.isArray(data.caja)) data.caja.forEach(x => { if (x && x.cual && agregarACaja({ k: x.k, cual: x.cual, color: x.color || '', peso: x.peso || null, foto: x.foto || null })) nk++; });
     const lic = data.licencia && data.licencia.vence && !licencia(); if (lic) store.set('licencia', data.licencia);
+    if (data.licDoc && data.licDoc.data && !LIC.doc) { try { await dbDoc.put({ id: 'licencia', blob: await (await fetch(data.licDoc.data)).blob(), tipo: data.licDoc.tipo === 'pdf' ? 'pdf' : 'img', t: Date.now() }); await cargarLicDoc(); } catch (e) {} }
     if (data.pescador && !store.get('pescador', '')) store.set('pescador', data.pescador);
     if (data.apodo && !store.get('apodo', '')) store.set('apodo', limpiarApodo(data.apodo));
     if (data.codigo && /^[A-Z2-9]{5}$/.test(data.codigo)) store.set('codigo', data.codigo);
@@ -4132,7 +4219,7 @@ function panelLicencia() {
       <p class="nota" style="margin:0">${estado}</p>
       <div class="cal-btns" style="margin-top:8px"><button type="submit" class="btn prim">Guardar</button>${l.vence ? '<button type="button" class="btn" data-d="lic-cal">Recordatorio en el calendario</button>' : ''}</div>
       <p class="nota" id="lic-msg">El aviso aparece dentro de Pique al abrirla. Para que te llegue aunque no abras la app, agrega el recordatorio al calendario del teléfono.</p>
-    </form></div>
+    </form>${htmlLicDoc()}</div>
     <div class="inst-fila"><button type="button" class="btn" data-inst="abrir">${plataforma().standalone ? 'Pique está instalada: compartir enlace' : 'Cómo instalar Pique (todos los equipos)'}</button></div>
     ${CONTACTO_VISIBLE ? `<div class="panel"><h3>¿Una idea o algo que no funciona?</h3><p class="nota" style="margin-top:0">Escríbenos. Cuéntanos qué pasó y, si puedes, adjunta una captura de pantalla.</p>
       <a class="btn prim" href="${enlaceContacto()}">Enviar sugerencia o error</a><p class="nota">contacto@alpique.cl</p></div>` : ''}
@@ -4177,7 +4264,7 @@ const NORMAS = {
   'Sierra': { max: 6 },
   'Rollizo': { max: 5 },
   'Vieja': { max: 1, nota: 'vieja negra o mulata' },
-  'Jurel': { talla: 26, tallaTxt: '26 cm de longitud de horquilla', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'sur'] },
+  'Jurel': { talla: 26, tallaTxt: '26 cm de longitud de horquilla', zonas: ['norte', 'nortechico', 'centro', 'centrosur', 'biobio', 'sur'] },
   'Acha': { max: 1 }, 'Pejeperro': { max: 1 }, 'Baunco': { max: 5 }, 'Pintacha': { max: 5 }, 'Roncacho': { max: 5 }, 'Sargo': { max: 5 }, 'Toremo': { max: 4 }, 'Vidriola': { max: 4, nota: 'vidriola, palometa, dorado o toremo' }, 'Salmón chinook': { max: 1 },
   'Lenguado de ojo chico': { talla: 30, tallaTxt: '30 cm' },
   'Cojinoba del norte': { veda: [[8, 1], [8, 31]], vedaTxt: 'veda del 1 al 31 de agosto, de Arica a Coquimbo', zonasVeda: ['norte', 'nortechico'], talla: 30, tallaTxt: '30 cm entre Atacama y Coquimbo' },
@@ -4458,6 +4545,7 @@ const RIESGOS_ZONA = {
   nortechico: 'Mar de fondo que llega de lejos aunque el día esté calmo, y roca resbaladiza con algas: zapatos con buena suela y nunca de espaldas al mar. Sol fuerte.',
   centro: 'Marejadas frecuentes, sobre todo en otoño e invierno: revisa los avisos de la Armada antes de ir. En playas de arena hay corrientes de retorno: si usas waders, no te metas más de lo necesario y usa cinturón.',
   centrosur: 'Agua fría todo el año y oleaje fuerte en playas abiertas. Marejadas frecuentes en invierno: revisa los avisos de la Armada.',
+  biobio: 'Agua fría todo el año y oleaje fuerte en playas abiertas. Marejadas frecuentes en invierno: revisa los avisos de la Armada.',
   sur: 'Agua fría: una caída al mar es peligrosa por hipotermia. El tiempo cambia rápido. En Chiloé y el seno de Reloncaví la marea sube y baja varios metros: revisa la hora de la marea para no quedar aislado en una roca.',
   austral: 'Agua muy fría, viento fuerte y cambios de tiempo bruscos. Mareas grandes. Muchos lugares quedan aislados y sin señal: avisa tu ruta y tu hora de regreso.'
 };
@@ -4492,7 +4580,7 @@ function renderVoy() {
     ${malos.length ? `<div class="norma rojo">${ICONO_ALERTA}<span><b>No recomendado:</b> ${malos.map(x => etDia(x.f).toLowerCase()).join(', ')}, por olas o viento.</span></div>` : ''}`;
   // 2. Qué se pesca (con ajuste por El Niño)
   const an = anomaliaAgua(), calido = an != null ? an >= 1 : temporadaNino(), frio = an != null && an <= -1;
-  const lista = ESPECIES.filter(e => (!e.cat || e.cat === 'buscada') && e.modos.includes(S.modo) && e.meses.includes(mes) && (!e.zonas || e.zonas.includes(zona) || (calido && ESP_CALIDAS.includes(e.nombre) && zona === 'centrosur')) && !enVeda(NORMAS[e.nombre], hoy, zona));
+  const lista = ESPECIES.filter(e => (!e.cat || e.cat === 'buscada') && e.modos.includes(S.modo) && e.meses.includes(mes) && (!e.zonas || e.zonas.includes(zona) || (calido && ESP_CALIDAS.includes(e.nombre) && (zona === 'centrosur' || zona === 'biobio'))) && !enVeda(NORMAS[e.nombre], hoy, zona));
   const nota = e => {
     if (calido && ESP_CALIDAS.includes(e.nombre)) return `<span class="voy-tag cal">${e.zonas && !e.zonas.includes(zona) ? 'Posible por El Niño, fuera de su zona habitual' : 'Más probable que lo normal por el agua cálida'}</span>`;
     if (calido && ESP_FRIAS.includes(e.nombre)) return '<span class="voy-tag fri">Puede escasear: busca agua más fría</span>';
@@ -4508,11 +4596,11 @@ function renderVoy() {
   const veda = Object.entries(NORMAS).filter(([, x]) => !x.devolver && enVeda(x, hoy, zona)).map(([n]) => n);
   const dev = Object.entries(NORMAS).filter(([, x]) => x.devolver).map(([n]) => n);
   // 5. Riesgos
-  const fragata = (mes === 12 || mes <= 3) && ['norte', 'nortechico', 'centro', 'centrosur'].includes(zona);
+  const fragata = (mes === 12 || mes <= 3) && ['norte', 'nortechico', 'centro', 'centrosur', 'biobio'].includes(zona);
   const dato = DATO_GRUPO[l.id];
   $('#voy').innerHTML = `
     <div class="panel"><h3>Cuándo ir<small>próximos 7 días, desde ${MODOS[S.modo].nombre}</small></h3>${cuando}</div>
-    <div class="panel"><h3>Qué se pesca en ${MESES_LARGO[hoy.getMonth()]}<small>desde ${MODOS[S.modo].nombre}, ${ZONAS.find(z => z.id === zona).nombre.toLowerCase()}</small></h3>
+    <div class="panel"><h3>Qué se pesca en ${MESES_LARGO[hoy.getMonth()]}<small>desde ${MODOS[S.modo].nombre}, ${ZONAS.find(z => z.id === zona).nombre}</small></h3>
       ${txtAgua ? `<p class="nota" style="margin:0 0 10px">${txtAgua} Con el mar más cálido se mueven las especies: es una probabilidad, no una promesa.</p>` : ''}
       <ul class="voy-esp">${esp || '<li>No hay especies registradas para esta zona y mes.</li>'}</ul>
       <p class="nota">Información general de la zona, no de la playa exacta. ¿Sacaste algo distinto? Regístralo en tu diario.</p></div>
@@ -4521,7 +4609,7 @@ function renderVoy() {
     <div class="panel"><h3>Normas que aplican</h3>
       ${veda.length ? `<div class="norma rojo">${ICONO_ALERTA}<span><b>En veda:</b> ${veda.join(', ')}.</span></div>` : '<div class="norma ok">✓<span>No hay especies en veda en esta fecha y zona.</span></div>'}
       <div class="norma ambar">${ICONO_ALERTA}<span><b>Solo captura y devolución:</b> ${dev.join(', ').toLowerCase()}.</span></div>
-      <p class="nota">Cupos y tallas en Pronóstico. Lleva tu licencia y tu cédula.</p></div>
+      <p class="nota">Cupos y tallas en Pronóstico. Lleva tu licencia y tu cédula.${(() => { const d = diasLicencia(); return d != null && d < 0 ? ' Tu licencia está vencida: renuévala en casa, antes de viajar.' : ''; })()}</p></div>
     <div class="panel"><h3>Cuidado en esta zona</h3>
       <p style="margin:0 0 8px">${RIESGOS_ZONA[zona] || ''}</p>
       ${fragata ? '<p style="margin:0 0 8px">En verano puede haber fragata portuguesa en la playa: no la toques, aunque esté muerta.</p>' : ''}
@@ -4583,6 +4671,7 @@ function aplicarGuia() {
 }
 function init() {
   setTimeout(cargarAvisos, 300);
+  cargarLicDoc().then(() => { const li = $('#licencia'); if (li && li.innerHTML) li.innerHTML = panelLicencia(); });
   S.zonaMapa = store.get('zonaMapa', null) || lugarActual().zona;
   const sel = $('#lugar');
   llenarSelector();
@@ -4631,6 +4720,16 @@ function init() {
     const sb = e.target.closest('[data-sub]'); if (sb) { D.sub = sb.dataset.sub; renderDiario(); }
   });
   document.addEventListener('click', e => { const v = e.target.closest('[data-ver-cap]'); if (v) abrirDetalle(v.dataset.verCap); });
+  document.addEventListener('click', async e => {
+    if (e.target.closest('[data-licguardar]')) { D.sub = 'mas'; setTimeout(() => { const f = $('#licencia .lic-doc'); if (f) f.scrollIntoView({ block: 'center' }); }, 400); return; }
+    const b = e.target.closest('[data-licdoc]'); if (!b) return;
+    const k = b.dataset.licdoc;
+    if (k === 'ver') verLicencia();
+    if (k === 'cerrar') cerrarLicencia();
+    if (k === 'quitar') { b.dataset.licdoc = 'quitar2'; b.textContent = '¿Quitarla? Toca de nuevo'; return; }
+    if (k === 'quitar2') { try { await dbDoc.del('licencia'); } catch (err) {} LIC.doc = null; const li = $('#licencia'); if (li) li.innerHTML = panelLicencia(); }
+  });
+  document.addEventListener('change', e => { if (e.target.id === 'lic-file' && e.target.files[0]) guardarLicDoc(e.target.files[0]); });
   vd.addEventListener('change', e => {
     if (e.target.dataset.filtro === 'esp') { D.filtroEsp = e.target.value; renderDiario(); }
     if (e.target.dataset.filtro === 'lugar') { D.filtroLugar = e.target.value; renderDiario(); }
@@ -4774,7 +4873,7 @@ function init() {
     const rp = e.target.closest('[data-respaldo]'); if (rp) { store.set('respaldoVisto', Date.now()); const x = $('#resp-av'); if (x) x.remove(); if (rp.dataset.respaldo === 'guardar') exportarDiario(); }
     const lr = e.target.closest('[data-licrec]'); if (lr) { store.set('licRecVisto', Date.now()); const x = $('#lic-rec'); if (x) x.remove(); }
     const fr = e.target.closest('[data-fragata]'); if (fr) { store.set('fragataVisto', Math.floor(Date.now() / (7 * dayMs))); const x = $('#fragata-av'); if (x) x.remove(); }
-    const ig = e.target.closest('[data-ir-guia]'); if (ig) { S.guia = ig.dataset.irGuia; if (!$('#hoja').hidden) cerrarHoja(); if (location.hash === '#especies') aplicarGuia(); else location.hash = '#especies'; } const g = e.target.closest('[data-d="limpieza"]'); if (g && !e.target.closest('#v-diario')) abrirLimpieza(); const rc = e.target.closest('[data-hoy="registrar"]'); if (rc) { location.hash = '#diario'; setTimeout(abrirFormulario, 50); } });
+    const ig = e.target.closest('[data-ir-guia]'); if (ig) { S.guia = ig.dataset.irGuia; if (!$('#hoja').hidden) cerrarHoja(); if (location.hash === '#especies') aplicarGuia(); else location.hash = '#especies'; } const g = e.target.closest('[data-d="limpieza"]'); if (g && !e.target.closest('#v-diario')) abrirLimpieza(); const rc = e.target.closest('[data-hoy="registrar"]'); const fue = e.target.closest('[data-fue]'); if (fue) { anotarJornada(fue.dataset.fue); const hr = $('#hoy-res .como-fue'); if (hr) hr.outerHTML = htmlComoFue(); return; } if (rc) { location.hash = '#diario'; setTimeout(abrirFormulario, 50); } });
   renderFirmaCab(); renderTemaFila(); revisarPreguntaDestino(); revisarNovedades();
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persisted().then(p => { if (!p) navigator.storage.persist(); }); } catch (e) {}
   { const P0 = plataforma(); contar(P0.standalone ? '/app-instalada' : '/navegador', P0.standalone ? 'Abrió Pique instalada' : 'Abrió Pique en el navegador');
@@ -4806,7 +4905,7 @@ function init() {
     if (k === 'luz') luzSOS();
     if (k === 'pito') pito();
   });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (!$('#estrobo').hidden) pararLuz(); else if (!$('#sos').hidden) cerrarSOS(); } });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (!$('#lic-ver').hidden) cerrarLicencia(); else if (!$('#estrobo').hidden) pararLuz(); else if (!$('#sos').hidden) cerrarSOS(); } });
   $('#estrobo').addEventListener('click', pararLuz);
   // Brújula
   $('#brujula').addEventListener('click', () => { store.set('brujulaUsada', true); activarBrujula(); });
