@@ -1,7 +1,10 @@
 name: Avisos oficiales de marejadas
 on:
   schedule:
-    - cron: '23 * * * *'   # cada hora
+    - cron: '23 * * * *'   # cada hora (GitHub a veces se salta horas)
+  push:                    # respaldo: también revisa cada vez que se publica la app
+    branches: [main]
+    paths-ignore: ['avisos.json']
   workflow_dispatch:
 permissions:
   contents: write
