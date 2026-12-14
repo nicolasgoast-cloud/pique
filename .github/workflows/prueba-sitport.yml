@@ -1,0 +1,19 @@
+name: Prueba sitport (temporal)
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  ver:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Explorar sitport
+        run: |
+          set +e
+          curl -sSL -m 30 -A "Mozilla/5.0" https://sitport.directemar.cl/ -o index.html; echo "status $?"; head -c 1500 index.html; echo
+          for s in $(grep -oE 'src="[^"]+\.js"' index.html | sed 's/src="//;s/"//'); do
+            u="$s"; case "$u" in http*) ;; *) u="https://sitport.directemar.cl/${u#/}";; esac
+            echo "== $u"; curl -sSL -m 30 "$u" -o b.js; wc -c b.js
+            grep -oE 'https?://[a-zA-Z0-9./_-]*(api|rest|servicio|ws)[a-zA-Z0-9./_-]*' b.js | sort -u | head -40
+            grep -oE '"/?(api|rest|ws)[a-zA-Z0-9/_-]{2,80}"' b.js | sort -u | head -60
+            grep -oiE '.{60}(estadoPuerto|estado_puerto|EstadoPuerto|condicion).{80}' b.js | head -15
+          done
