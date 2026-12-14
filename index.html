@@ -583,6 +583,9 @@ html[data-tema="claro"] .leaflet-control-attribution{background:rgba(255,255,255
 .seg button{padding:9px 0}
 .tabs a{font-size:11px}
 /* Hoy de un vistazo */
+.comu h3{margin-bottom:8px}.comu-lista{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px;font-size:15px}.comu-lista li{line-height:1.35}.comu-lista small{color:var(--suave);font-size:13px}.comu-ahora{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin:0 0 8px;font-size:14px;color:var(--suave)}.comu-ahora{flex-direction:column;align-items:stretch}.comu-ahora .seg{margin:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.comu-ahora .seg button{padding:10px 6px;font-size:15px;font-weight:600;border:1px solid var(--linea);border-radius:12px;background:transparent;color:var(--texto);min-height:44px}.comu-ahora .seg button[data-mar=peligroso]{color:#E5484D;border-color:rgba(229,72,77,.45)}.comu-ok{font-size:14px;color:var(--acento);margin:0 0 8px}
+.punto-n{position:relative}.punto-com{position:absolute;top:-4px;right:-4px;width:9px;height:9px;border-radius:50%;background:#F28C38;border:1.5px solid #0B1620}
+.ev h2{margin:0 0 6px}.ev .btn.grande{width:100%}.ev-mapa{margin-top:16px}.ev-mapa+.nota{margin:6px 0 16px}.ev-ops{display:grid;gap:10px;margin:16px 0 12px}.ev-no{display:block;margin:6px auto 0}.ev-mapa[aria-pressed="true"]{border-color:var(--acento);color:var(--acento)}.en-mapa small{display:block;color:var(--suave);font-size:12px;font-weight:400}
 .como-fue{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin:-4px 0 12px;padding:10px 14px;border:1px dashed var(--linea);border-radius:14px;font-size:14px;color:var(--suave);background:var(--panel)}.como-fue .seg{margin:0}.como-fue .seg button{padding:6px 12px;font-size:14px}.como-fue.hecho{display:block;border-style:solid}
 .hoy-res{display:flex;align-items:center;gap:14px;background:var(--panel);border:1px solid var(--linea);border-radius:18px;padding:14px 16px;margin:4px 0 12px}
 .hoy-res .num{font-size:44px;font-weight:800;font-stretch:85%;line-height:1;min-width:64px;text-align:center}
@@ -1509,25 +1512,11 @@ function renderPuntaje(d) {
 
 /* ¿Cómo te fue? Fase 1: se guarda en este teléfono y alimenta "Tu índice". Sin servidor, nadie más lo ve. */
 const jornadas = () => store.get('jornadas', []);
-function jornadaHoy(l) { return jornadas().find(j => j.dia === hoyClave && j.lugar === l.id) || null; }
-function htmlComoFue(d) {
-  const l = lugarActual(), j = jornadaHoy(l);
-  if (j) return `<p class="como-fue hecho">Anotado: te fue ${j.res === 'nada' ? 'sin pique' : j.res} en ${escH(l.corto || l.nombre)}. Gracias, esto afina tu índice.${j.res !== 'nada' ? ' <button type="button" class="enlace-nudo" data-hoy="registrar">Registrar la captura</button>' : ''}</p>`;
-  if (new Date().getHours() < 6) return '';
-  return `<div class="como-fue" role="group" aria-label="¿Cómo te fue hoy?"><span>¿Pescaste hoy en ${escH(l.corto || l.nombre)}? ¿Cómo te fue?</span><div class="seg"><button type="button" data-fue="bien">Bien</button><button type="button" data-fue="regular">Regular</button><button type="button" data-fue="nada">Nada</button></div></div>`;
-}
-function anotarJornada(res) {
-  const l = lugarActual(), pts = S.hoyPts;
-  const lista = jornadas().filter(j => !(j.dia === hoyClave && j.lugar === l.id));
-  lista.push({ dia: hoyClave, t: Date.now(), lugar: l.id, nombre: l.corto || l.nombre, modo: S.modo, res, pts: pts != null ? Math.round(pts) : null });
-  store.set('jornadas', lista.slice(-300));
-  contar('jornada-' + res, 'Cómo le fue: ' + res, true);
-}
 function htmlJornadas() {
   const js = jornadas(); if (!js.length) return '';
   const n = k => js.filter(j => j.res === k).length, conPts = js.filter(j => j.pts != null);
   const altos = conPts.filter(j => j.pts >= 70), bienAltos = altos.filter(j => j.res === 'bien').length;
-  return `<div class="st-patron"><b>Tus jornadas.</b> ${js.length} ${js.length === 1 ? 'anotada' : 'anotadas'}: ${n('bien')} bien, ${n('regular')} regular, ${n('nada')} sin pique.${altos.length >= 3 ? ` En días que Pique marcó 70 o más, te fue bien ${bienAltos} de ${altos.length} veces.` : ''}<small>Se anota con "¿Cómo te fue?" en Pronóstico. Queda solo en tu teléfono.</small></div>`;
+  return `<div class="st-patron"><b>Tus jornadas.</b> ${js.length} ${js.length === 1 ? 'anotada' : 'anotadas'}: ${n('bien')} bien, ${n('regular')} regular, ${n('nada')} sin pique.${altos.length >= 3 ? ` En días que Pique marcó 70 o más, te fue bien ${bienAltos} de ${altos.length} veces.` : ''}<small>Se anota cuando cuentas cómo te fue después de pescar.</small></div>`;
 }
 function renderHoyRes(d) {
   const el = $('#hoy-res'); if (!el) return;
@@ -1537,7 +1526,8 @@ function renderHoyRes(d) {
   const txt = d.peligro ? 'No salgas: condiciones peligrosas' : `${veredicto(d.pts)} para pescar`;
   const frase = hoy && !d.peligro ? fraseMomento(d) : '';
   const hero = `<div class="hero"><span class="hero-ver" style="color:${d.peligro ? 'var(--alerta)' : 'var(--acento)'}">${cuando} en ${escH(l.corto || l.nombre)}: ${d.peligro ? 'no salgas' : veredicto(d.pts).toLowerCase()}</span>${!d.peligro && d.ventanas.length ? `<span class="hero-hora">Mejor ${d.ventanas.map(textoVentana).join(' y ')}</span>` : ''}${tuIndiceHoy(d)}</div>`;
-  el.innerHTML = `${hero}${htmlAvisosOfCorto(d)}${d.lluvia && !d.peligro ? `<p class="hero-ll">${ICONO_LLUVIA}<span>${textoLluvia(d)}</span></p>` : ''}${frase ? `<p class="frase-mom">${frase}</p>` : ''}<div class="hoy-res solo-btn"><button type="button" class="btn prim" data-hoy="registrar">+ Registrar captura</button></div>${hoy ? htmlComoFue(d) : ''}`;
+  el.innerHTML = `${hero}${htmlAvisosOfCorto(d)}${d.lluvia && !d.peligro ? `<p class="hero-ll">${ICONO_LLUVIA}<span>${textoLluvia(d)}</span></p>` : ''}${frase ? `<p class="frase-mom">${frase}</p>` : ''}<div class="hoy-res solo-btn"><button type="button" class="btn prim" data-hoy="registrar">+ Registrar captura</button></div>${hoy ? htmlComu() : ''}`;
+  if (hoy) { const prev = COMU.datos && COMU.datos.t; cargarComunidad().then(x => { if (x && x.t !== prev) { const p = $('#hoy-comu'); if (p) p.outerHTML = htmlComu(); } }); }
   const hc = $('#hoy-consejo'); if (hc) hc.innerHTML = avisosHoy();
 }
 /* Avisos oficiales (Armada, Dirección Meteorológica): se cargan de avisos.json. No cambian el índice: solo invitan a revisar. */
@@ -1562,6 +1552,158 @@ function htmlAvisosOfCorto(d) {
   return avisosDelDia(d).map(a => `<div class="aviso-of">${ICONO_OLA}<span><b>${escH(a.titulo)}</b> (${escH(a.cuando)}). Es para mar abierto: mira tu playa antes de entrar. <button type="button" class="enlace-aviso" data-ver-aviso>Ver más</button></span></div>`).join('');
 }
 document.addEventListener('click', e => { if (e.target.closest('[data-ver-aviso]')) { const t = document.querySelector('#p-puntaje .aviso-of'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'center' }); } });
+/* ---------- Comunidad (servidor Supabase): sin cuentas ni datos personales ----------
+   La app solo puede agregar datos y leer resúmenes; las reglas viven en el servidor. */
+const SB = { url: 'https://stasbpfcxtwqtrylltxk.supabase.co', key: 'sb_publishable_Q-RDRifCFc4-aXHAO_FpDQ_oYhkAncJ' };
+const COMU = { datos: store.get('comuCache', null), cargando: null };
+function dispId() {
+  let d = store.get('disp', '');
+  if (!d) { d = (crypto.randomUUID ? crypto.randomUUID().replace(/-/g, '') : Date.now().toString(36) + Math.random().toString(36).slice(2)).slice(0, 24); store.set('disp', d); }
+  return d;
+}
+const lugarBase = l => (!l || l.mio || l.temp || !LUGARES.some(x => x.id === l.id)) ? masCercano(l).l : l;
+async function sbPost(tabla, body) {
+  const r = await fetch(`${SB.url}/rest/v1/${tabla}`, { method: 'POST', headers: { apikey: SB.key, 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify(body) });
+  return r.status;
+}
+function encolar(tabla, body) { const c = store.get('colaComu', []); c.push({ tabla, body: { ...body, disp: dispId() }, t: Date.now() + Math.random() }); store.set('colaComu', c.slice(-50)); enviarCola(); }
+let enviandoCola = false;
+async function enviarCola() {
+  if (enviandoCola || navigator.onLine === false) return;
+  enviandoCola = true; let algo = false;
+  try {
+    const quitar = it => store.set('colaComu', store.get('colaComu', []).filter(x => !(x.t === it.t && x.tabla === it.tabla)));
+    let it;
+    while ((it = store.get('colaComu', [])[0])) {
+      if (Date.now() - it.t > 3 * dayMs) { quitar(it); continue; }
+      let st; try { st = await sbPost(it.tabla, it.body); } catch (e) { break; }
+      if (!st || st >= 500) break;
+      quitar(it); algo = algo || st < 300;
+    }
+  } finally { enviandoCola = false; }
+  if (algo) cargarComunidad(true).then(refrescarComu);
+}
+window.addEventListener('online', enviarCola);
+async function cargarComunidad(forzar) {
+  if (!forzar && COMU.datos && Date.now() - COMU.datos.t < 5 * 60e3) return COMU.datos;
+  if (COMU.cargando) return COMU.cargando;
+  COMU.cargando = (async () => {
+    try {
+      const r = await fetch(`${SB.url}/rest/v1/rpc/resumen_mapa`, { method: 'POST', headers: { apikey: SB.key, 'Content-Type': 'application/json' }, body: '{}' });
+      if (!r.ok) return COMU.datos;
+      const m = {}; (await r.json()).forEach(x => { m[x.lugar_id] = x; });
+      COMU.datos = { t: Date.now(), m }; store.set('comuCache', COMU.datos);
+    } catch (e) {}
+    return COMU.datos;
+  })();
+  try { return await COMU.cargando; } finally { COMU.cargando = null; }
+}
+const comuDe = id => (COMU.datos && COMU.datos.m && COMU.datos.m[id]) || null;
+function comuReciente(id) { const c = comuDe(id); return !!c && (c.n_piques > 0 || c.calmo + c.movido + c.peligroso > 0); }
+function hace(ts) {
+  const m = Math.max(1, Math.round((Date.now() - new Date(ts).getTime()) / 60e3));
+  if (m < 60) return `hace ${m} min`; const h = Math.round(m / 60); if (h < 24) return `hace ${h} h`; const d = Math.round(h / 24); return `hace ${d} ${d === 1 ? 'día' : 'días'}`;
+}
+function refrescarComu() {
+  const p = $('#hoy-comu'); if (p) p.outerHTML = htmlComu();
+  if (S.vista === 'mapa' && mapa) renderMapa();
+}
+function estadoMayoria(c) { return c.peligroso && c.peligroso >= Math.max(c.calmo, c.movido) ? 'peligroso' : c.movido > c.calmo ? 'movido' : 'calmo'; }
+/* Lo que cuentan los pescadores, en Pronóstico (solo hoy) */
+function htmlComu() {
+  const l = lugarBase(lugarActual()), c = comuDe(l.id), li = [];
+  if (c) {
+    if (c.n_piques) li.push(`<li><b>Picó ${c.n_piques === 1 ? 'una vez' : c.n_piques + ' veces'}</b> en los últimos 3 días <small>la última ${hace(c.ultimo_pique)}</small></li>`);
+    const est = c.calmo + c.movido + c.peligroso;
+    if (est) li.push(`<li><b>Mar ${estadoMayoria(c)}</b> según ${est === 1 ? 'un pescador' : est + ' pescadores'} <small>${hace(c.ultimo_estado)}</small></li>`);
+    if (c.eval_7d) li.push(`<li><b>${c.bien_7d} de ${c.eval_7d}</b> ${c.eval_7d === 1 ? 'tuvo' : 'tuvieron'} buena pesca esta semana</li>`);
+    if (c.mar_30d >= 10) li.push(`<li>El mar estuvo como dijo Pique <b>${c.mar_igual_30d} de cada ${c.mar_30d}</b> veces este mes</li>`);
+  }
+  return `<div class="panel comu" id="hoy-comu"><h3>Lo que cuentan los pescadores<small>${escH(l.corto || l.nombre)}</small></h3>
+    ${li.length ? `<ul class="comu-lista">${li.join('')}</ul>` : '<p class="nota" style="margin:0 0 10px">Todavía nadie ha contado cómo está aquí. Sé el primero.</p>'}${htmlAhora(l)}</div>`;
+}
+function htmlAhora(l) {
+  const mio = store.get('miEstado', null), h = new Date().getHours();
+  const yaDije = mio && mio.lugar === l.id && Date.now() - mio.t < 3 * 36e5;
+  const mar = yaDije ? `<p class="comu-ok">Avisaste que el mar está ${mio.estado}. Lo verán otros pescadores por 3 horas.</p>`
+    : (h >= 5 && h < 22 ? `<div class="comu-ahora"><span>¿Estás aquí ahora? El mar está:</span><div class="seg" role="group" aria-label="Cómo está el mar ahora"><button type="button" data-mar="calmo">Calmo</button><button type="button" data-mar="movido">Movido</button><button type="button" data-mar="peligroso">Peligroso</button></div></div>` : '');
+  return `${mar}<button type="button" class="enlace-nudo" data-eval-hoy>¿Ya pescaste hoy? Cuenta cómo te fue</button>`;
+}
+function reportarMar(estado) {
+  const l = lugarBase(lugarActual());
+  encolar('estado_mar', { lugar: l.id, estado });
+  store.set('miEstado', { lugar: l.id, estado, t: Date.now() });
+  contar('estado-mar-' + estado, 'Reportó el mar: ' + estado, true);
+  const p = $('#hoy-comu'); if (p) p.outerHTML = htmlComu();
+}
+/* Evaluación después de ir a pescar (estilo Uber, pero para aprender) */
+function registrarVisita(id, dia = hoyClave) {
+  const l0 = todosLugares().find(x => x.id === id); if (!l0) return;
+  const l = lugarBase(l0); let pts = null;
+  try { if (dia === hoyClave) { const d = puntajeLugar(l0); if (!d.estimado) pts = Math.round(d.peligro ? 0 : d.pts); } } catch (e) {}
+  store.set('visitaPend', { dia, lugar: l.id, nombre: l.corto || l.nombre, modo: S.modo, pts });
+}
+function evalPendiente() {
+  const v = store.get('visitaPend', null); if (!v) return null;
+  const dias = Math.round((deClave(hoyClave) - deClave(v.dia)) / dayMs);
+  if (dias > 3) { store.set('visitaPend', null); return null; }
+  return dias >= 1 || (dias === 0 && new Date().getHours() >= 20) ? v : null;
+}
+let EV = null;
+function abrirEvaluacion(v, despues, saltarFue) {
+  store.set('visitaPend', null); // se pregunta una sola vez
+  EV = { v, despues, paso: saltarFue ? 1 : 0, fue: saltarFue ? true : null, pesca: null, mar: null, enMapa: false };
+  renderEval();
+}
+function renderEval() {
+  const v = EV.v, dias = Math.round((deClave(hoyClave) - deClave(v.dia)) / dayMs);
+  const cuando = dias === 0 ? 'hoy' : dias === 1 ? 'ayer' : 'el ' + fmtLargo.format(deClave(v.dia));
+  const b = (k, t, prim) => `<button type="button" class="btn grande${prim ? ' prim' : ''}" data-ev="${k}">${t}</button>`;
+  let h;
+  if (EV.paso === 0) h = `<h2 id="hoja-tit">¿Fuiste a pescar a ${escH(v.nombre)} ${cuando}?</h2><p class="nota">Tu respuesta ayuda a que Pique acierte más, y a otros pescadores a saber cómo estuvo.</p><div class="ev-ops">${b('fue-si', 'Sí, fui', true)}${b('fue-no', 'No fui')}</div>`;
+  else if (EV.paso === 1) h = `<h2 id="hoja-tit">¿Cómo estuvo la pesca?</h2><p class="nota">${escH(v.nombre)}, ${cuando}.</p><div class="ev-ops">${b('pesca-bien', 'Picó bien', true)}${b('pesca-poco', 'Poco')}${b('pesca-nada', 'Nada')}</div>`;
+  else if (EV.paso === 2) h = `<h2 id="hoja-tit">¿El mar estuvo como dijo Pique?</h2><p class="nota">${v.pts != null ? `Pique había marcado ${v.pts}, ${veredicto(v.pts).toLowerCase()}.` : 'Olas, viento y marea.'}</p><div class="ev-ops">${b('mar-igual', 'Sí, igual', true)}${b('mar-mas_bravo', 'Más bravo')}${b('mar-mas_calmo', 'Más calmo')}</div><button type="button" class="enlace-nudo" data-ev="mar-">No me fijé</button>`;
+  else h = `<h2 id="hoja-tit">Gracias</h2><p>Con esto Pique aprende de cada salida y les cuenta a otros pescadores cómo estuvo ${escH(v.nombre)}.</p>
+    ${EV.pesca === 'bien' || EV.pesca === 'poco' ? `<button type="button" class="btn grande ev-mapa" data-ev="mapa" aria-pressed="${EV.enMapa}">${EV.enMapa ? '✓ ' : ''}Mostrar en el mapa que picó</button><p class="nota">Aproximado (a 1 km), sin tu nombre y se borra en 3 días.</p>` : ''}
+    ${b('listo', 'Listo', true)}`;
+  abrirHoja(`<div class="ev">${h}${EV.paso < 3 ? '<button type="button" class="enlace-nudo ev-no" data-ev="saltar">Ahora no</button>' : ''}</div>`);
+}
+function terminarEval(guardar) {
+  const e = EV; if (!e) return; EV = null;
+  if (guardar) {
+    const v = e.v;
+    encolar('evaluaciones', { dia: v.dia, lugar: v.lugar, modo: v.modo, fue: !!e.fue, pesca: e.fue ? e.pesca : null, mar: e.fue ? e.mar : null, pts: v.pts });
+    if (e.fue && e.pesca) {
+      const lista = store.get('jornadas', []).filter(j => !(j.dia === v.dia && j.lugar === v.lugar));
+      lista.push({ dia: v.dia, t: Date.now(), lugar: v.lugar, nombre: v.nombre, modo: v.modo, res: e.pesca === 'poco' ? 'regular' : e.pesca, pts: v.pts, mar: e.mar });
+      store.set('jornadas', lista.slice(-300));
+    }
+    if (e.enMapa) { const l = LUGARES.find(x => x.id === v.lugar); if (l) encolar('piques', { lugar: l.id, lat: l.lat, lng: l.lng, especie: null, modo: v.modo }); }
+    contar('evaluacion-' + (e.fue ? e.pesca || 'fui' : 'no-fui'), 'Evaluó una salida', true);
+  }
+  cerrarHoja();
+  if (e.despues) e.despues();
+}
+function accionEval(k) {
+  if (!EV) return;
+  if (k === 'saltar') return terminarEval(false);
+  if (k === 'fue-no') { EV.fue = false; return terminarEval(true); }
+  if (k === 'fue-si') { EV.fue = true; EV.paso = 1; return renderEval(); }
+  if (k.startsWith('pesca-')) { EV.pesca = k.slice(6); EV.paso = 2; return renderEval(); }
+  if (k.startsWith('mar-')) { EV.mar = k.slice(4) || null; EV.paso = 3; return renderEval(); }
+  if (k === 'mapa') { EV.enMapa = !EV.enMapa; return renderEval(); }
+  if (k === 'listo') return terminarEval(true);
+}
+function alAbrir() {
+  const v = evalPendiente();
+  const siguiente = () => { if (store.get('preguntarDestino', true)) setTimeout(() => { if ($('#hoja').hidden) preguntaDestino(); }, 350); else novedadesTrasPregunta(); };
+  if (v) abrirEvaluacion(v, siguiente); else if (store.get('preguntarDestino', true)) preguntaDestino();
+}
+document.addEventListener('click', e => {
+  const ev = e.target.closest('[data-ev]'); if (ev) { accionEval(ev.dataset.ev); return; }
+  const m = e.target.closest('[data-mar]'); if (m) { reportarMar(m.dataset.mar); return; }
+  if (e.target.closest('[data-eval-hoy]')) { const l = lugarBase(lugarActual()); registrarVisita(l.id); const v = store.get('visitaPend', null); if (v) abrirEvaluacion(v, null, true); }
+});
 /* Avisos de Hoy: uno a la vez, el más importante primero */
 function avisosHoy() {
   for (const f of [avisoSalida, avisoTemporada, recordatorioLicencia, avisoAgua, recordatorioRespaldo, consejoDelDia]) { const h = f(); if (h) return h; }
@@ -1778,6 +1920,7 @@ function puntajeLugar(l) {
   return analizarDia(f, ctx);
 }
 async function renderMapa() {
+  { const prev = COMU.datos && COMU.datos.t; cargarComunidad().then(x => { if (x && x.t !== prev && S.vista === 'mapa') renderMapa(); }); }
   $('#mapa-tit').textContent = `Índice desde ${MODOS[S.modo].nombre}, ${claveDia(deClave(S.sel)) === hoyClave ? 'hoy' : fmtLargo.format(deClave(S.sel))}. Toca cualquier lugar de la costa para ver sus condiciones, o un globo para su pronóstico completo.`;
   const zona = S.zonaMapa;
   $('#zonas').innerHTML = ZONAS.map(z => `<button type="button" data-zona="${z.id}" aria-pressed="${z.id === zona}">${z.nombre}</button>`).join('');
@@ -1785,7 +1928,7 @@ async function renderMapa() {
   $('#spots').innerHTML = [...res].sort((p, q) => (p.d.estimado - q.d.estimado) || (q.d.pts - p.d.pts)).map(({ l, d }) => {
     const c = color(ESC_PTS, d.pts);
     if (l.mio) return `<li class="mio"><button type="button" data-lugar="${l.id}"><span class="bola" style="background:${c};color:${oscuro(c) ? '#fff' : '#0B1620'}">${d.pts}</span><span><b>★ ${l.nombre}</b><small>${d.estimado ? 'Abre el pronóstico para cargar sus datos' : (d.peligro ? 'No salir' : veredicto(d.pts))}</small></span><span class="v">${d.olaMax != null ? dec1(d.olaMax) + ' m' : ''}${d.vientoMax != null ? '<br>' + Math.round(d.vientoMax) + ' km/h' : ''}</span></button><button type="button" class="quitar" data-quitar="${l.id}" aria-label="Quitar ${l.nombre} de mis puntos">Quitar</button></li>`;
-    return `<li><button type="button" data-lugar="${l.id}"><span class="bola" style="background:${c};color:${oscuro(c) ? '#fff' : '#0B1620'}">${d.pts}</span><span><b>${l.nombre}</b><small>${d.peligro ? 'No salir' : veredicto(d.pts)}${d.estimado ? ', solo luna' : ''}</small></span><span class="v">${d.olaMax != null ? dec1(d.olaMax) + ' m' : ''}${d.vientoMax != null ? '<br>' + Math.round(d.vientoMax) + ' km/h' : ''}</span></button></li>`;
+    return `<li><button type="button" data-lugar="${l.id}"><span class="bola" style="background:${c};color:${oscuro(c) ? '#fff' : '#0B1620'}">${d.pts}</span><span><b>${l.nombre}</b><small>${d.peligro ? 'No salir' : veredicto(d.pts)}${d.estimado ? ', solo luna' : ''}${(() => { const cm = comuDe(l.id); if (!cm) return ''; const est = cm.calmo + cm.movido + cm.peligroso; return (cm.n_piques ? ` · picó ${cm.n_piques === 1 ? '1 vez' : cm.n_piques + ' veces'}` : '') + (est ? ` · mar ${estadoMayoria(cm)}` : ''); })()}</small></span><span class="v">${d.olaMax != null ? dec1(d.olaMax) + ' m' : ''}${d.vientoMax != null ? '<br>' + Math.round(d.vientoMax) + ' km/h' : ''}</span></button></li>`;
   }).join('');
   try { await cargarLeaflet(); } catch (e) { leafletListo = null; $('#mapa').innerHTML = '<p class="nota" style="padding:16px">El mapa necesita conexión a internet.</p>'; return; }
   const L = window.L;
@@ -1813,7 +1956,7 @@ async function renderMapa() {
   capa = L.layerGroup().addTo(mapa);
   for (const { l, d } of res) {
     const c = color(ESC_PTS, d.pts);
-    const mk = L.marker([l.lat, l.lng], { icon: L.divIcon({ className: '', iconSize: [22, 22], iconAnchor: [11, 11], html: `<div class="punto-n" style="background:${c};color:${oscuro(c) ? '#fff' : '#0B1620'}" title="${l.nombre}">${d.pts}</div>` }), keyboard: false }).addTo(capa);
+    const mk = L.marker([l.lat, l.lng], { icon: L.divIcon({ className: '', iconSize: [22, 22], iconAnchor: [11, 11], html: `<div class="punto-n" style="background:${c};color:${oscuro(c) ? '#fff' : '#0B1620'}" title="${l.nombre}">${d.pts}${comuReciente(l.id) ? '<span class="punto-com" aria-label="Pescadores contaron hace poco"></span>' : ''}</div>` }), keyboard: false }).addTo(capa);
     mk.on('click', () => { S.etExtra = l.id; dibujarEtiquetas(); });
   }
   S.resMapa = res;
@@ -2890,6 +3033,7 @@ function preguntaDestino(forzar) {
 }
 function irDestino(id) {
   cerrarHoja();
+  registrarVisita(id);
   if (id !== S.lugar) elegirLugar(id, false);
   if (location.hash !== '#hoy') location.hash = '#hoy'; else window.scrollTo(0, 0);
 }
@@ -2899,14 +3043,14 @@ document.addEventListener('visibilitychange', () => {
   if (!pdOculta || Date.now() - pdOculta < 30 * 60e3 || !(store.get('pescador', '') || '').trim() || !$('#hoja').hidden) return;
   let corta = false; try { const hoy = new Date().toDateString(); corta = localStorage.getItem('pique.introDia') === hoy; localStorage.setItem('pique.introDia', hoy); } catch (e) {}
   const p = window.__lanzarIntro ? window.__lanzarIntro(corta) : Promise.resolve();
-  if (store.get('preguntarDestino', true)) (window.__introPronto || p).then(() => { if ($('#hoja').hidden) preguntaDestino(); });
+  if (store.get('preguntarDestino', true) || evalPendiente()) (window.__introPronto || p).then(() => { if ($('#hoja').hidden) alAbrir(); });
 });
 function revisarPreguntaDestino() {
-  if (!INTRO_AL_ABRIR || !store.get('preguntarDestino', true)) return;
+  if (!INTRO_AL_ABRIR || (!store.get('preguntarDestino', true) && !evalPendiente())) return;
   if (!(store.get('pescador', '') || '').trim() || S.enlace || S.instalar || /^#[csp]=/.test(location.hash)) return;
   const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
   S.pdPendiente = true;
-  (window.__introPronto || window.__introListo || Promise.resolve()).then(() => { if ($('#hoja').hidden) preguntaDestino(); else { S.pdPendiente = false; } });
+  (window.__introPronto || window.__introListo || Promise.resolve()).then(() => { if ($('#hoja').hidden) alAbrir(); else { S.pdPendiente = false; } });
 }
 /* Nombres de ejemplo en los formularios: cambian cada vez */
 const EJEMPLOS = [['Camila', 'La Roquera'], ['Matías', 'El Lenguadero'], ['Fernanda', 'La del Jig'], ['Tomás', 'El Paciente'], ['Javiera', 'La Madrugadora'], ['Diego', 'El Pejerrey']];
@@ -3814,6 +3958,7 @@ function abrirFormulario(ed = null) {
       </div>
       <label class="con-captura">Foto de<input name="fotoDe" maxlength="30" autocomplete="off" placeholder="Quién sacó la foto, si no fuiste tú"></label>
     </div></details>
+    ${ed ? '' : '<label class="interruptor con-captura en-mapa"><input type="checkbox" name="enMapa"> Mostrar en el mapa que picó aquí<small>Aproximado (a 1 km), sin tu nombre y por 3 días.</small></label>'}
     <p class="nota">Pique agrega sola las condiciones de esa hora: índice, marea, viento, olas, presión, temperatura y luna.</p>
     <p class="error-form" id="f-error" role="alert"></p>
     <button type="submit" class="btn prim grande" id="f-guardar">${ed ? 'Guardar cambios' : 'Guardar en el diario'}</button>
@@ -3885,7 +4030,15 @@ async function guardarCaptura(form) {
   if (v.aCaja && rec.carnada.cual) agregarACaja({ k: v.ctipo === 'artificial' ? 'senuelo' : 'carnada', cual: rec.carnada.cual, color: rec.carnada.color, peso: rec.carnada.peso || null });
   rec.avisos = sin ? [] : revisarNorma({ especie, cantidad: rec.cantidad, cm: rec.cm, devuelto: rec.devuelto, t, zona: lugar.zona }).filter(a => a.nivel !== 'ok');
   F.guardando = true; $('#f-guardar').textContent = 'Guardando…';
-  try { await dbGuardar(rec); if (!editando) contar('captura-registrada', 'Registró una captura', true); }
+  try {
+    await dbGuardar(rec); if (!editando) contar('captura-registrada', 'Registró una captura', true);
+    if (!editando && !sin && v.enMapa && Date.now() - t < dayMs && isFinite(lugar.lat)) {
+      const base = lugarBase(lugar.id ? todosLugares().find(x => x.id === lugar.id) || lugar : lugar), n = NORMAS[especie];
+      const esp = n && (n.devolver || enVeda(n, new Date(t), lugar.zona)) ? null : especie;
+      encolar('piques', { lugar: base.id, lat: +lugar.lat.toFixed(4), lng: +lugar.lng.toFixed(4), especie: esp, modo: rec.modo });
+      contar('pique-en-mapa', 'Mostró un pique en el mapa', true);
+    }
+  }
   catch (e) { F.guardando = false; $('#f-guardar').textContent = editando ? 'Guardar cambios' : 'Guardar en el diario'; err.textContent = 'No se pudo guardar. Revisa que el teléfono tenga espacio y que no estés en modo privado.'; return; }
   cerrarHoja();
   await cargarDiario();
@@ -4048,7 +4201,8 @@ function renderDiario() {
       <div class="panel"><h3>Privacidad y datos</h3><ul class="priv">
         <li><b>Tus datos quedan en este teléfono.</b> Capturas, fotos, puntos, caja, limpiezas y tu nombre se guardan solo aquí. Pique no tiene cuentas ni publicidad.</li>
         <li><b>Contador anónimo.</b> Para saber a cuántos pescadores llegamos, Pique cuenta las aperturas y algunos hitos (instalarla, completar la bienvenida, registrar o compartir una captura) con GoatCounter, sin cookies y sin tu nombre, ubicación, fotos ni datos de tus capturas.</li>
-        <li><b>Compartir lo decides tú.</b> Solo sale información cuando tú envías un archivo o una imagen a alguien.</li>
+        <li><b>Compartir lo decides tú.</b> Solo sale información cuando tú envías un archivo o una imagen a alguien, o cuando eliges contar cómo te fue, mostrar en el mapa que picó o avisar cómo está el mar.</li>
+        <li><b>Lo que cuentan los pescadores.</b> En esos casos se envía al servidor de Pique solo el lugar de la lista (o un punto aproximado, a 1 km), tu respuesta, la hora y un código al azar de este teléfono. Nunca tu nombre, apodo ni ubicación exacta. Nadie puede ver las respuestas de una persona: solo resúmenes por playa. Los piques se borran a los 3 días y los avisos del mar a los 2.</li>
         <li><b>Servicios que usa Pique:</b> el pronóstico viene de Open-Meteo (recibe la ubicación del lugar que consultas, no la tuya), el mapa de Esri, las letras de Google Fonts y algunas fotos de especies de Wikimedia. Como cualquier página web, esos servicios ven la dirección de internet de tu teléfono.</li>
         <li><b>Tu ubicación GPS</b> solo se usa en el teléfono, cuando tú la pides (seguirte en el mapa, registrar una captura o el SOS).</li>
         <li><b>Pique no reemplaza</b> la normativa oficial de Sernapesca ni los avisos de la Armada. Ante una emergencia, llama al 137.</li>
@@ -4876,7 +5030,7 @@ function init() {
     const rp = e.target.closest('[data-respaldo]'); if (rp) { store.set('respaldoVisto', Date.now()); const x = $('#resp-av'); if (x) x.remove(); if (rp.dataset.respaldo === 'guardar') exportarDiario(); }
     const lr = e.target.closest('[data-licrec]'); if (lr) { store.set('licRecVisto', Date.now()); const x = $('#lic-rec'); if (x) x.remove(); }
     const fr = e.target.closest('[data-fragata]'); if (fr) { store.set('fragataVisto', Math.floor(Date.now() / (7 * dayMs))); const x = $('#fragata-av'); if (x) x.remove(); }
-    const ig = e.target.closest('[data-ir-guia]'); if (ig) { S.guia = ig.dataset.irGuia; if (!$('#hoja').hidden) cerrarHoja(); if (location.hash === '#especies') aplicarGuia(); else location.hash = '#especies'; } const g = e.target.closest('[data-d="limpieza"]'); if (g && !e.target.closest('#v-diario')) abrirLimpieza(); const rc = e.target.closest('[data-hoy="registrar"]'); const fue = e.target.closest('[data-fue]'); if (fue) { anotarJornada(fue.dataset.fue); const hr = $('#hoy-res .como-fue'); if (hr) hr.outerHTML = htmlComoFue(); return; } if (rc) { location.hash = '#diario'; setTimeout(abrirFormulario, 50); } });
+    const ig = e.target.closest('[data-ir-guia]'); if (ig) { S.guia = ig.dataset.irGuia; if (!$('#hoja').hidden) cerrarHoja(); if (location.hash === '#especies') aplicarGuia(); else location.hash = '#especies'; } const g = e.target.closest('[data-d="limpieza"]'); if (g && !e.target.closest('#v-diario')) abrirLimpieza(); const rc = e.target.closest('[data-hoy="registrar"]'); if (rc) { location.hash = '#diario'; setTimeout(abrirFormulario, 50); } });
   renderFirmaCab(); renderTemaFila(); revisarPreguntaDestino(); revisarNovedades();
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persisted().then(p => { if (!p) navigator.storage.persist(); }); } catch (e) {}
   { const P0 = plataforma(); contar(P0.standalone ? '/app-instalada' : '/navegador', P0.standalone ? 'Abrió Pique instalada' : 'Abrió Pique en el navegador');
