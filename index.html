@@ -583,9 +583,11 @@ html[data-tema="claro"] .leaflet-control-attribution{background:rgba(255,255,255
 .seg button{padding:9px 0}
 .tabs a{font-size:11px}
 /* Hoy de un vistazo */
+.esp-rap-tit{margin:4px 0 8px;font-weight:600}.chips-esp{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}.chip-esp{min-height:44px;padding:8px 14px;border-radius:22px;border:1px solid var(--linea);background:transparent;color:var(--texto);font:inherit;font-size:15px}.chip-esp[aria-pressed="true"]{background:var(--acento);border-color:var(--acento);color:#0B1620;font-weight:700}
+.f-lugar-rap{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:15px}.post-guardada p{margin:0 0 10px}.post-acc{display:flex;gap:10px;flex-wrap:wrap}
 .comu h3{margin-bottom:8px}.comu-lista{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px;font-size:15px}.comu-lista li{line-height:1.35}.comu-lista small{color:var(--suave);font-size:13px}.comu-ahora{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin:0 0 8px;font-size:14px;color:var(--suave)}.comu-ahora{flex-direction:column;align-items:stretch}.comu-ahora .seg{margin:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.comu-ahora .seg button{padding:10px 6px;font-size:15px;font-weight:600;border:1px solid var(--linea);border-radius:12px;background:transparent;color:var(--texto);min-height:44px}.comu-ahora .seg button[data-mar=peligroso]{color:#E5484D;border-color:rgba(229,72,77,.45)}.comu-ok{font-size:14px;color:var(--acento);margin:0 0 8px}
 .punto-n{position:relative}.punto-com{position:absolute;top:-4px;right:-4px;width:9px;height:9px;border-radius:50%;background:#F28C38;border:1.5px solid #0B1620}
-.ev h2{margin:0 0 6px}.ev .btn.grande{width:100%}.ev-mapa{margin-top:16px}.ev-mapa+.nota{margin:6px 0 16px}.ev-ops{display:grid;gap:10px;margin:16px 0 12px}.ev-no{display:block;margin:6px auto 0}.ev-mapa[aria-pressed="true"]{border-color:var(--acento);color:var(--acento)}.en-mapa small{display:block;color:var(--suave);font-size:12px;font-weight:400}
+.ev h2{margin:0 0 6px}.ev .btn.grande{width:100%}.ev-mapa{margin-top:16px}.ev-mapa+.nota{margin:6px 0 16px}.ev-ops{display:grid;gap:10px;margin:16px 0 12px}.ev-no{display:block;margin:6px auto 0}.ev-mapa[aria-pressed="true"]{border-color:var(--acento);color:var(--acento)}.en-mapa{flex-wrap:wrap}.en-mapa small{flex-basis:100%;padding-left:34px;display:block;color:var(--suave);font-size:12px;font-weight:400}
 .como-fue{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin:-4px 0 12px;padding:10px 14px;border:1px dashed var(--linea);border-radius:14px;font-size:14px;color:var(--suave);background:var(--panel)}.como-fue .seg{margin:0}.como-fue .seg button{padding:6px 12px;font-size:14px}.como-fue.hecho{display:block;border-style:solid}
 .hoy-res{display:flex;align-items:center;gap:14px;background:var(--panel);border:1px solid var(--linea);border-radius:18px;padding:14px 16px;margin:4px 0 12px}
 .hoy-res .num{font-size:44px;font-weight:800;font-stretch:85%;line-height:1;min-width:64px;text-align:center}
@@ -1700,6 +1702,18 @@ function alAbrir() {
   if (v) abrirEvaluacion(v, siguiente); else if (store.get('preguntarDestino', true)) preguntaDestino();
 }
 document.addEventListener('click', e => {
+  const ch = e.target.closest('[data-espchip]');
+  if (ch) {
+    const sel = $('#f-esp'); if (!sel) return; const n = ch.dataset.espchip;
+    document.querySelectorAll('[data-espchip]').forEach(b => b.setAttribute('aria-pressed', b === ch));
+    if (n === '__lista') { $('#f-esp-l').hidden = false; sel.value = ''; sel.focus(); }
+    else { $('#f-esp-l').hidden = true; if ([...sel.options].some(o => o.value === n)) sel.value = n; else { sel.value = '__otra'; const o = $('#f-cap').espOtra; if (o) o.value = n; } }
+    sel.dispatchEvent(new Event('change', { bubbles: true })); if (n !== '__lista' && sel.value !== '__otra') $('#f-otra-l').hidden = true;
+    return;
+  }
+  if (e.target.closest('[data-flugar]')) { $('#f-lugar-l').hidden = false; const r = $('.f-lugar-rap'); if (r) r.hidden = true; $('#f-lugar').focus(); return; }
+  const pd = e.target.closest('[data-postdet]');
+  if (pd) { const id = D.guardadaPost; D.guardadaPost = null; if (pd.dataset.postdet === 'si') { const rc = D.lista.find(x => x.id === id); if (rc) abrirFormulario(rc); } else renderDiario(); return; }
   const ev = e.target.closest('[data-ev]'); if (ev) { accionEval(ev.dataset.ev); return; }
   const m = e.target.closest('[data-mar]'); if (m) { reportarMar(m.dataset.mar); return; }
   if (e.target.closest('[data-eval-hoy]')) { const l = lugarBase(lugarActual()); registrarVisita(l.id); const v = store.get('visitaPend', null); if (v) abrirEvaluacion(v, null, true); }
@@ -3110,9 +3124,16 @@ function debeInstalarPrimero() {
   const P = plataforma();
   return (P.ios || P.android) && !P.standalone && !(store.get('pescador', '') || '').trim();
 }
+function instalarTrasUso(intentos = 0) {
+  setTimeout(() => {
+    if (!debeInstalarPrimero() || store.get('instPrimeroVisto', false)) return;
+    if (document.visibilityState === 'visible' && $('#hoja').hidden && $('#sos').hidden !== false) { contar('inst-sugerida', 'Se sugirió instalar tras usarla', true); abrirInstalarPrimero(); }
+    else if (intentos < 6) instalarTrasUso(intentos + 1);
+  }, intentos ? 10000 : 25000);
+}
 function abrirInstalarPrimero() {
   const intro = `<div class="sos-cab"><h2 id="inst-tit" style="color:var(--texto)">Instala Pique</h2><button type="button" class="sos-cerrar" data-h="usar-nav">Ahora no</button></div>
-    <p style="margin-top:0">Pique es gratis y se instala en un minuto, sin App Store ni Google Play. <b>Primero instálala</b> y después ábrela desde su ícono: ahí te damos la bienvenida y anotas tu nombre una sola vez.</p>
+    <p style="margin-top:0"><b>Instálala y ábrela en un toque</b>, a pantalla completa, sin buscar el enlace. Lo último que revisaste queda guardado para mirarlo en la playa, aunque no haya señal. Es gratis y toma un minuto, sin App Store ni Google Play.</p><p class="nota" style="margin-top:0">Después ábrela desde su ícono: ahí te damos la bienvenida y anotas tu nombre una sola vez.</p>
     <div class="norma ambar" style="margin:0 0 6px">${ICONO_ALERTA}<span><b>¿Ya tienes Pique instalada?</b> Ábrela desde su ícono en tu pantalla de inicio: tus datos están ahí, no en Safari.</span></div>`;
   abrirInstalar(intro, `<button type="button" class="btn grande" data-h="usar-nav" style="width:100%;margin-top:16px">Prefiero usarla sin instalar</button>`);
 }
@@ -3896,7 +3917,7 @@ async function accionInstalar(k, b) {
     try { await navigator.clipboard.writeText(ENLACE); b.textContent = 'Copiado'; if (m) m.textContent = 'Enlace copiado. Pégalo en Safari o en el chat del grupo.'; }
     catch (e) { if (m) m.textContent = 'No se pudo copiar. Mantén el dedo sobre el enlace para copiarlo.'; }
   }
-  if (k === 'compartir') { try { await navigator.share({ title: 'Pique', text: 'Pique: calendario de pesca con luna, mareas, viento y oleaje. Abre el enlace y sigue los pasos para instalarla en tu teléfono.', url: ENLACE }); } catch (e) {} }
+  if (k === 'compartir') { try { await navigator.share({ title: 'Pique', text: 'Pique: calendario de pesca con luna, mareas, viento y oleaje. Abre el enlace y sigue los pasos para instalarla en tu teléfono.', url: ENLACE + '?utm_campaign=amigos' }); } catch (e) {} }
 }
 function abrirHoja(html) { const h = $('#hoja'); h.classList.remove('con-foto'); h.innerHTML = `<div class="sos-in">${html}</div>`; h.hidden = false; document.body.style.overflow = 'hidden'; h.scrollTop = 0; }
 function cerrarHoja() { if (S.pdAbierta) { S.pdAbierta = false; S.pdPendiente = false; novedadesTrasPregunta(); } const h = $('#hoja'); h.hidden = true; h.innerHTML = ''; h.classList.remove('con-foto'); h.style.removeProperty('--foto'); document.body.style.overflow = ''; }
@@ -3906,6 +3927,7 @@ function abrirFormulario(ed = null) {
   const opcLugar = `${ed ? `<option value="__orig" selected>${escH(ed.lugar.nombre)} (el guardado)</option>` : ''}<option value="gps">Mi ubicación (GPS)</option><option value="${l.id}">${l.nombre} (lugar elegido)</option>
     ${mios.filter(m => m.id !== l.id).map(m => `<option value="${m.id}">★ ${m.nombre}</option>`).join('')}
     ${ZONAS.map(z => `<optgroup label="${z.nombre}">${LUGARES.filter(x => x.zona === z.id && x.id !== l.id).map(x => `<option value="${x.id}">${x.nombre}</option>`).join('')}</optgroup>`).join('')}`;
+  const nuevo = !ed, rapidas = nuevo ? especiesRapidas(l) : [];
   const dl = (id, k) => `<datalist id="${id}">${miCaja().filter(x => x.k === k || (k === 'cana' && x.k === 'equipo')).map(x => `<option value="${escH(x.cual)}">`).join('')}</datalist>`;
   abrirHoja(`<div class="sos-cab"><h2 id="hoja-tit" style="color:var(--texto)">${ed ? 'Editar captura' : 'Registrar captura'}</h2><button type="button" class="sos-cerrar" data-h="cerrar">Cancelar</button></div>
   <form id="f-cap" class="form-cap" novalidate>
@@ -3914,18 +3936,20 @@ function abrirFormulario(ed = null) {
       <div class="fotos-prev" id="f-prev"></div>
       <label class="btn"><input type="file" accept="image/*" multiple id="f-fotos" class="sr">📷 Fotos del pez</label>
     </div>
-    <div class="fila2 con-captura">
-      <label>Especie<select name="esp" id="f-esp"><option value="">Elegir…</option>${ESP_NOMBRES().map(n => `<option>${n}</option>`).join('')}<option value="__otra">Otra…</option></select></label>
-      <label>Cantidad<input type="number" name="cant" min="1" value="1" inputmode="numeric"></label>
+    <div class="con-captura">
+      ${nuevo ? `<p class="esp-rap-tit">¿Qué sacaste?</p><div class="chips-esp" role="group" aria-label="Especie">${rapidas.map(n => `<button type="button" class="chip-esp" data-espchip="${escH(n)}" aria-pressed="false">${escH(n)}</button>`).join('')}<button type="button" class="chip-esp" data-espchip="__lista" aria-pressed="false">Otra…</button></div>` : ''}
+      <label id="f-esp-l" ${nuevo ? 'hidden' : ''}>Especie<select name="esp" id="f-esp"><option value="">Elegir…</option>${ESP_NOMBRES().map(n => `<option>${n}</option>`).join('')}<option value="__otra">Otra…</option></select></label>
     </div>
     <label class="con-captura" id="f-otra-l" hidden>¿Qué especie?<input name="espOtra" maxlength="40" autocomplete="off"></label>
     <div class="con-captura" id="f-norma" aria-live="polite"></div>
     <label class="interruptor con-captura"><input type="checkbox" name="devuelto" id="f-dev"> Lo devolví al agua</label>
     <div class="con-captura guia-dev" id="f-guia-dev" hidden><b>Bien hecho.</b> Manos mojadas, anzuelo en el agua con alicate, y sostenlo en el agua hasta que nade solo.</div>
-    <label>Lugar<select name="lugar" id="f-lugar">${opcLugar}</select></label>
+    ${nuevo ? `<div class="f-lugar-rap"><span id="f-lugar-txt">📍 Tu ubicación (GPS)</span><button type="button" class="enlace-nudo" data-flugar>Cambiar</button></div>` : ''}
+    <label id="f-lugar-l" ${nuevo ? 'hidden' : ''}>Lugar<select name="lugar" id="f-lugar">${opcLugar}</select></label>
     <small class="ayuda" id="f-gps">Buscando tu posición…</small>
-    <label>Tu comentario<textarea name="nota" rows="2" maxlength="300" placeholder="Cuenta cómo fue: picó al cambio de marea, cardumen cerca…"></textarea><small class="ayuda">Se muestra junto a tu nombre cuando compartes la foto.</small></label>
-    <details class="mas-det"><summary>Más detalles: señuelo, equipo, medida, hora…</summary><div class="form-cap">
+    <details class="mas-det" ${ed ? 'open' : ''}><summary>${nuevo ? 'Agregar detalles (opcional): medida, carnada, equipo, comentario…' : 'Detalles: medida, carnada, equipo, comentario…'}</summary><div class="form-cap">
+      <label class="con-captura">Cantidad<input type="number" name="cant" min="1" value="1" inputmode="numeric"></label>
+      <label>Tu comentario<textarea name="nota" rows="2" maxlength="300" placeholder="Cuenta cómo fue: picó al cambio de marea, cardumen cerca…"></textarea><small class="ayuda">Se muestra junto a tu nombre cuando compartes la foto.</small></label>
       <label>Fecha y hora<input type="datetime-local" name="fecha" value="${aLocal(Date.now())}" max="${aLocal(Date.now() + 60e3)}"></label>
       <div class="seg f-modo" role="radiogroup" aria-label="Modalidad">${['orilla', 'roca', 'bote'].map(m => `<label><input type="radio" name="modo" value="${m}" ${m === S.modo ? 'checked' : ''} class="sr">${mayus(m)}</label>`).join('')}</div>
       <div class="fila2 con-captura">
@@ -3959,13 +3983,23 @@ function abrirFormulario(ed = null) {
       <label class="con-captura">Foto de<input name="fotoDe" maxlength="30" autocomplete="off" placeholder="Quién sacó la foto, si no fuiste tú"></label>
     </div></details>
     ${ed ? '' : '<label class="interruptor con-captura en-mapa"><input type="checkbox" name="enMapa"> Mostrar en el mapa que picó aquí<small>Aproximado (a 1 km), sin tu nombre y por 3 días.</small></label>'}
-    <p class="nota">Pique agrega sola las condiciones de esa hora: índice, marea, viento, olas, presión, temperatura y luna.</p>
+    <p class="nota">Pique agrega sola la hora, el lugar y las condiciones: índice, marea, viento, olas, presión, temperatura y luna.</p>
     <p class="error-form" id="f-error" role="alert"></p>
-    <button type="submit" class="btn prim grande" id="f-guardar">${ed ? 'Guardar cambios' : 'Guardar en el diario'}</button>
+    <button type="submit" class="btn prim grande" id="f-guardar">${ed ? 'Guardar cambios' : 'Guardar captura'}</button>
   </form>`);
   if (ed) llenarFormulario(ed); else buscarPosForm();
   renderPrevFotos();
   renderAvisoNormaForm();
+}
+// Especies para elegir con un toque: las últimas que usaste y las más buscadas de tu zona este mes
+function especiesRapidas(l) {
+  const zona = l.zona || masCercano(l).l.zona, hoy = new Date(), mes = hoy.getMonth() + 1;
+  const zonaMes = ESPECIES.filter(e => (!e.cat || e.cat === 'buscada') && e.modos.includes(S.modo) && e.meses.includes(mes) && (!e.zonas || e.zonas.includes(zona)) && !enVeda(NORMAS[e.nombre], hoy, zona)).map(e => e.nombre);
+  return [...new Set([...store.get('espRecientes', []), ...zonaMes])].slice(0, 6);
+}
+function actualizarLugarTxt() {
+  const s = $('#f-lugar'), t = $('#f-lugar-txt'); if (!s || !t) return;
+  const o = s.options[s.selectedIndex]; t.textContent = '📍 ' + (s.value === 'gps' ? 'Tu ubicación (GPS)' : (o ? o.textContent.replace(/ \(lugar elegido\)$/, '') : ''));
 }
 function llenarFormulario(r) {
   const f = $('#f-cap'); if (!f) return;
@@ -3990,10 +4024,10 @@ function llenarFormulario(r) {
   const g = $('#f-gps'); if (g) g.textContent = 'Puedes dejar el lugar guardado o elegir otro.';
 }
 function buscarPosForm() {
-  const out = () => { const el = $('#f-gps'); if (!el) return; el.textContent = F.gps === 'ok' ? `GPS: ${dms(F.pos.lat, 'N', 'S')} ${dms(F.pos.lng, 'E', 'O')} (±${Math.round(F.pos.acc)} m), cerca de ${masCercano(F.pos).l.nombre}` : F.gps === 'buscando' ? 'Buscando tu posición…' : 'No se pudo usar el GPS. Elige el lugar en la lista.'; };
+  const out = () => { const el = $('#f-gps'); if (!el) return; el.textContent = F.gps === 'ok' ? `GPS: ${dms(F.pos.lat, 'N', 'S')} ${dms(F.pos.lng, 'E', 'O')} (±${Math.round(F.pos.acc)} m), cerca de ${masCercano(F.pos).l.nombre}` : F.gps === 'buscando' ? 'Buscando tu posición…' : ($('#f-lugar-l') && $('#f-lugar-l').hidden ? 'Sin GPS: se guarda en el lugar de arriba. Toca "Cambiar" si pescaste en otro.' : 'No se pudo usar el GPS. Elige el lugar en la lista.'); };
   if (!('geolocation' in navigator)) { F.gps = 'error'; out(); return; }
   navigator.geolocation.getCurrentPosition(p => { F.pos = { lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy }; F.gps = 'ok'; out(); },
-    () => { F.gps = 'error'; const s = $('#f-lugar'); if (s && s.value === 'gps') s.value = lugarActual().id; out(); }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 120000 });
+    () => { F.gps = 'error'; const s = $('#f-lugar'); if (s && s.value === 'gps') s.value = lugarActual().id; actualizarLugarTxt(); out(); }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 120000 });
 }
 function renderPrevFotos() {
   const el = $('#f-prev'); if (!el) return;
@@ -4010,7 +4044,13 @@ async function guardarCaptura(form) {
   let lugar;
   if (v.lugar === '__orig' && F.edit) lugar = F.edit.lugar;
   else if (v.lugar === 'gps') {
-    if (!F.pos) { err.textContent = 'Todavía no hay posición GPS. Espera unos segundos o elige el lugar en la lista.'; return; }
+    if (!F.pos) {
+      if (F.edit) { err.textContent = 'Todavía no hay posición GPS. Espera unos segundos o elige el lugar en la lista.'; return; }
+      v.lugar = lugarActual().id; // sin señal de GPS: se guarda en el lugar elegido y se puede cambiar después
+    }
+  }
+  if (v.lugar === '__orig' && F.edit) {}
+  else if (v.lugar === 'gps') {
     const c = masCercano(F.pos);
     lugar = { nombre: `Cerca de ${c.l.corto || c.l.nombre}`, lat: +F.pos.lat.toFixed(5), lng: +F.pos.lng.toFixed(5), zona: c.l.zona, gps: true };
   } else {
@@ -4044,6 +4084,7 @@ async function guardarCaptura(form) {
   await cargarDiario();
   D.ultimosAvisos = rec.avisos && rec.avisos.length ? { esp: rec.especie, avisos: rec.avisos } : null;
   D.sub = 'capturas'; F.edit = null;
+  if (!editando && !rec.sin) { store.set('espRecientes', [rec.especie, ...store.get('espRecientes', []).filter(x => x !== rec.especie)].slice(0, 3)); D.guardadaPost = rec.id; }
   if (editando) { S.estado = 'Cambios guardados.'; S.aviso = false; $('#estado').textContent = S.estado; }
   if (!editando && !rec.sin && !store.get('consejosOff', false)) {
     if (!rec.devuelto && !(rec.avisos && rec.avisos.length)) D.consejoPost = 'Pesca y cuida: recuerda que siempre puedes devolver un pez en buen estado. ' + consejoAzar('devolver');
@@ -4175,7 +4216,8 @@ function renderDiario() {
     ${D.error ? `<p class="peligro">${ICONO_ALERTA}<span>${D.error}</span></p>` : ''}`;
   let cuerpo = '';
   if (sub === 'capturas') {
-    cuerpo = `${tarjetaPasarDatos(todas)}
+    cuerpo = `${D.guardadaPost ? `<div class="panel post-guardada"><p><b>Captura guardada.</b> ¿Quieres agregar la medida, la carnada o el equipo? Puedes hacerlo ahora o más tarde, tranquilo en la casa.</p><div class="post-acc"><button type="button" class="btn prim" data-postdet="si">Agregar detalles</button><button type="button" class="btn" data-postdet="no">Listo</button></div></div>` : ''}
+    ${tarjetaPasarDatos(todas)}
     ${tarjetaPrincipiante()}
     ${tarjetaAlbum()}
     ${D.consejoPost ? `<div class="consejo" id="consejo-post">${ICO_HOJA}<div><p>${D.consejoPost}</p><div class="consejo-acc"><button type="button" class="enlace-nudo" data-consejo="post">Entendido</button></div></div></div>` : ''}
@@ -4983,6 +5025,7 @@ function init() {
       } catch (err) {}
     }
     if (e.target.id === 'f-esp') $('#f-otra-l').hidden = e.target.value !== '__otra';
+    if (e.target.id === 'f-lugar') actualizarLugarTxt();
     if (e.target.id === 'f-sin') { hoja.querySelectorAll('.con-captura').forEach(x => { x.hidden = e.target.checked; }); const g = $('#f-guia-dev'); if (g) g.hidden = e.target.checked || !$('#f-dev').checked; }
     if (e.target.id === 'f-dev') { const g = $('#f-guia-dev'); if (g) g.hidden = !e.target.checked; }
     if (e.target.id === 'ced-file' && e.target.files[0]) { try { F.cajaFoto = await blobA64(await comprimir(e.target.files[0], 640, .75)); const f = $('#ced-foto .reco-img'); if (f) f.outerHTML = `<img class="reco-img" src="${F.cajaFoto}" alt="">`; const bt = $('#ced-foto .ced-btns'); if (bt) bt.innerHTML = '<label class="btn"><input type="file" accept="image/*" class="sr" id="ced-file">📷 Cambiar foto</label><button type="button" class="btn" data-h="ced-sinfoto">Quitar foto</button>'; } catch (err) {} }
@@ -5037,7 +5080,11 @@ function init() {
     if (P0.standalone) contarUnaVez('instalada', 'instalada', 'Primera apertura de la app instalada'); }
   if (!(store.get('pescador', '') || '').trim() && !S.enlace && !/^#[csp]=/.test(location.hash)) {
     const vieneInstalar = location.hash === '#instalar';
-    if (debeInstalarPrimero()) { if (!vieneInstalar && !store.get('instPrimeroVisto', false)) setTimeout(abrirInstalarPrimero, 600); }
+    if (debeInstalarPrimero()) {
+      const vis = store.get('visitasNav', 0) + 1; store.set('visitasNav', vis);
+      // Primero que vea para qué sirve: la primera vez se ofrece después de un rato de uso; desde la segunda visita, al abrir
+      if (!vieneInstalar && !store.get('instPrimeroVisto', false)) { if (vis >= 2) setTimeout(abrirInstalarPrimero, 600); else instalarTrasUso(); }
+    }
     else if (!vieneInstalar) setTimeout(abrirBienvenida, 600);
   }
   // Nudos
