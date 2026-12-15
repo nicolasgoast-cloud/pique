@@ -590,6 +590,8 @@ html[data-tema="claro"] .leaflet-control-attribution{background:rgba(255,255,255
 .f-lugar-rap{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:15px}.post-guardada p{margin:0 0 10px}.post-acc{display:flex;gap:10px;flex-wrap:wrap}
 .bienv-chile{display:flex;align-items:center;gap:12px;margin:16px 0 6px;padding:12px 14px;border-radius:14px;background:rgba(8,18,26,.55);border:1px solid rgba(255,255,255,.14);font-size:15px;line-height:1.35;color:#EDE6D6}.bienv-chile small{display:block;font-size:13px;opacity:.75;margin-top:2px}
 .bandera{flex:none;width:36px;height:24px;border-radius:4px;overflow:hidden;background:linear-gradient(#fff 0 50%,#D52B1E 50% 100%);position:relative;box-shadow:0 0 0 1px rgba(255,255,255,.25)}.bandera i{position:absolute;left:0;top:0;width:12px;height:12px;background:#0039A6}.bandera i::after{content:'★';position:absolute;inset:0;color:#fff;font-size:8px;line-height:12px;text-align:center;font-style:normal}
+.lo-tienes{margin-left:8px;font-size:12px;font-weight:700;color:var(--acento);white-space:nowrap}.eslabon.tengo{border-color:var(--acento)}
+.armado{scroll-margin-top:150px}.armado.foco{outline:2px solid var(--acento);outline-offset:3px;transition:outline-color .6s}.cv-armar{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:4px 0 14px}.cv-armar .enlace-nudo{text-align:left}
 .comu h3{margin-bottom:8px}.comu-lista{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px;font-size:15px}.comu-lista li{line-height:1.35}.comu-lista small{color:var(--suave);font-size:13px}.comu-ahora{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin:0 0 8px;font-size:14px;color:var(--suave)}.comu-ahora{flex-direction:column;align-items:stretch}.comu-ahora .seg{margin:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.comu-ahora .seg button{padding:10px 6px;font-size:15px;font-weight:600;border:1px solid var(--linea);border-radius:12px;background:transparent;color:var(--texto);min-height:44px}.comu-ahora .seg button[data-mar=peligroso]{color:#E5484D;border-color:rgba(229,72,77,.45)}.comu-ok{font-size:14px;color:var(--acento);margin:0 0 8px}
 .punto-n{position:relative}.punto-com{position:absolute;top:-4px;right:-4px;width:9px;height:9px;border-radius:50%;background:#F28C38;border:1.5px solid #0B1620}
 .ev h2{margin:0 0 6px}.ev .btn.grande{width:100%}.ev-mapa{margin-top:16px}.ev-mapa+.nota{margin:6px 0 16px}.ev-ops{display:grid;gap:10px;margin:16px 0 12px}.ev-no{display:block;margin:6px auto 0}.ev-mapa[aria-pressed="true"]{border-color:var(--acento);color:var(--acento)}.en-mapa{flex-wrap:wrap}.en-mapa small{flex-basis:100%;padding-left:34px;display:block;color:var(--suave);font-size:12px;font-weight:400}
@@ -3543,13 +3545,38 @@ const ARMADOS = [
     pasos: [['Línea madre', 'Monofilamento resistente al roce'], ['Plomo corredizo', 'Pasa por la línea; deja que el pez tome la carnada sin sentir peso'], ['Tope', 'Perla o tope de goma para proteger el nudo'], ['nudo', 'clinch'], ['Destorcedor', ''], ['Leader', '30 a 50 cm'], ['nudo', 'palomar', 'clinch'], ['Anzuelo', 'Firme, de acero']],
     ojo: ['Saca rápido al pez de la roca para que no se meta en una cueva.', 'Usa un plomo de "sacrificio" atado con línea más delgada: si se engancha, pierdes solo el plomo y no dejas el armado entero en el fondo.'] }
 ];
+// Puente entre Mi caja y los armados
+const sinTilde = t => minus(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+function claseItem(it) {
+  const t = sinTilde(it.cual + ' ' + (it.color || ''));
+  if (it.k === 'senuelo') return tipoIcono(it) === 'vinilo' || /vinil|shad|goma|cabeza plomada/.test(t) ? 'vinilo' : /jig/.test(t) ? 'jig' : 'senuelo';
+  if (it.k === 'linea') return /multi|pe\b|trenz|hebra|x4|x8/.test(t) ? 'multi' : /mono|nylon|nailon/.test(t) ? 'mono' : 'linea';
+  if (it.k === 'leader') return 'leader';
+  if (it.k === 'carnada') return 'carnada';
+  if (/anzuelo/.test(t)) return 'anzuelo'; if (/plomo/.test(t)) return 'plomo'; if (/destorced|girator/.test(t)) return 'destorcedor'; if (/snap|broche/.test(t)) return 'snap'; if (/bajo/.test(t)) return 'bajo';
+  return it.k;
+}
+// Qué clases de la caja sirven para cada eslabón de un armado
+function clasesPaso(p) {
+  const n = sinTilde(p[0]), d = sinTilde(p[1] || '');
+  if (n === 'linea madre') return /multi/.test(d) && /mono/.test(d) ? ['multi', 'mono', 'linea'] : /multi/.test(d) ? ['multi', 'linea'] : /mono/.test(d) ? ['mono', 'linea'] : ['linea'];
+  if (n === 'leader') return ['leader'];
+  if (n === 'senuelo') return /jig/.test(d) ? ['jig'] : /vinilo|shad/.test(d) ? ['vinilo'] : ['jig', 'vinilo', 'senuelo'];
+  if (/anzuelo/.test(n)) return ['anzuelo']; if (/plomo/.test(n)) return ['plomo']; if (/destorcedor/.test(n)) return ['destorcedor']; if (/snap/.test(n)) return ['snap']; if (/bajo/.test(n)) return ['bajo'];
+  return [];
+}
+function armadosDeItem(it) {
+  const c = claseItem(it);
+  if (c === 'carnada') return ARMADOS.filter(a => a.id === 'corvina-fondo' || a.id === 'roca-fondo');
+  return ARMADOS.filter(a => a.pasos.some(p => p[0] !== 'nudo' && clasesPaso(p).includes(c)));
+}
 function renderArmados() {
   const el = $('#g-armados'); if (!el) return;
-  const usados = id => D.lista.filter(r => r.armado === id).reduce((s, r) => s + (r.cantidad || 1), 0);
+  const usados = id => D.lista.filter(r => r.armado === id).reduce((s, r) => s + (r.cantidad || 1), 0), caja = miCaja();
   el.innerHTML = `<p class="esp-intro">Cómo armar la línea según lo que vas a pescar. Toca un nudo para ver cómo se hace.</p>
     ${KIT_VISIBLE ? '<button type="button" class="panel kit-link" data-kit><b>¿Recién empiezas?</b><span class="nota">Equipo recomendado para partir en orilla, roca o bote.</span></button>' : ''}
-    ${ARMADOS.map(a => { const n = usados(a.id); return `<article class="armado"><h3>${a.nombre}</h3><p class="cient">${a.esp}${n ? ` · ${n} ${n === 1 ? 'pez' : 'peces'} en tu diario` : ''}</p>
-      <ol class="cadena">${a.pasos.map(p => p[0] === 'nudo' ? `<li class="eslabon-nudo"><span>Se une con</span> ${p.slice(1).map(linkNudo).join(' o ')}</li>` : `<li class="eslabon"><b>${p[0]}</b>${p[1] ? `<small>${p[1]}</small>` : ''}</li>`).join('')}</ol>
+    ${ARMADOS.map(a => { const n = usados(a.id); return `<article class="armado" id="arm-${a.id}"><h3>${a.nombre}</h3><p class="cient">${a.esp}${n ? ` · ${n} ${n === 1 ? 'pez' : 'peces'} en tu diario` : ''}</p>
+      <ol class="cadena">${a.pasos.map(p => { if (p[0] === 'nudo') return `<li class="eslabon-nudo"><span>Se une con</span> ${p.slice(1).map(linkNudo).join(' o ')}</li>`; const cl = clasesPaso(p), tengo = cl.length && caja.some(x => cl.includes(claseItem(x))); return `<li class="eslabon${tengo ? ' tengo' : ''}"><b>${p[0]}${tengo ? '<span class="lo-tienes">✓ Lo tienes</span>' : ''}</b>${p[1] ? `<small>${p[1]}</small>` : ''}</li>`; }).join('')}</ol>
       <ul class="nudo-tips">${a.ojo.map(t => `<li>${t}</li>`).join('')}</ul></article>`; }).join('')}
     <p class="aviso-legal">Armados orientativos. Ajusta grosores y pesos a tu caña y al lugar. Rehaz los nudos cada pocas salidas.</p>`;
 }
@@ -3736,6 +3763,7 @@ function abrirItemCaja(id) {
     ${it.foto ? `<img class="cv-foto" src="${it.foto}" alt="${escH(textoItem(it))}">` : `<div class="cv-ico">${ICO_SEN[tipoIcono(it)]}</div>`}
     <dl class="cv-dl"><dt>Tipo</dt><dd>${TIPO_CAJA[it.k]}</dd>${it.color ? `<dt>Color</dt><dd>${escH(it.color)}</dd>` : ''}${it.peso ? `<dt>Peso</dt><dd>${escH(String(it.peso))} g</dd>` : ''}
     <dt>Capturas</dt><dd>${u.peces ? `${u.peces} ${u.peces === 1 ? 'pez' : 'peces'}${u.especies.length ? `: ${u.especies.map(escH).join(', ')}` : ''}` : 'Todavía ninguna'}</dd></dl>
+    ${(() => { const ar = armadosDeItem(it); return ar.length ? `<div class="cv-armar"><b>¿Cómo lo armo?</b>${ar.map(a => `<button type="button" class="enlace-nudo" data-ir-guia="armados" data-ir-armado="${a.id}">${a.nombre}</button>`).join('')}</div>` : ''; })()}
     <div class="cal-btns"><button type="button" class="btn prim" data-h="cv-reco" data-id="${it.id}">Recomendar a un amigo</button><button type="button" class="btn" data-h="cv-editar" data-id="${it.id}">Editar</button></div>`);
 }
 function abrirRecomendar(id) {
@@ -4873,6 +4901,7 @@ function aplicarGuia() {
   document.querySelectorAll('#guia-seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.guia === g));
   ['especies', 'armados', 'mar', 'cuidar'].forEach(k => { $('#g-' + k).hidden = g !== k; });
   if (g === 'mar') renderMar(); if (g === 'armados') renderArmados(); if (g === 'cuidar') renderCuidar();
+  if (g === 'armados' && S.armadoFoco) { const a = $('#arm-' + S.armadoFoco); S.armadoFoco = null; if (a) setTimeout(() => { a.scrollIntoView({ behavior: 'smooth', block: 'start' }); a.classList.add('foco'); setTimeout(() => a.classList.remove('foco'), 2200); }, 120); }
 }
 function init() {
   setTimeout(cargarAvisos, 300);
@@ -5079,6 +5108,7 @@ function init() {
     const rp = e.target.closest('[data-respaldo]'); if (rp) { store.set('respaldoVisto', Date.now()); const x = $('#resp-av'); if (x) x.remove(); if (rp.dataset.respaldo === 'guardar') exportarDiario(); }
     const lr = e.target.closest('[data-licrec]'); if (lr) { store.set('licRecVisto', Date.now()); const x = $('#lic-rec'); if (x) x.remove(); }
     const fr = e.target.closest('[data-fragata]'); if (fr) { store.set('fragataVisto', Math.floor(Date.now() / (7 * dayMs))); const x = $('#fragata-av'); if (x) x.remove(); }
+    const ia = e.target.closest('[data-ir-armado]'); if (ia) { S.armadoFoco = ia.dataset.irArmado; contar('caja-a-armado', 'Fue de Mi caja a un armado', true); }
     const ig = e.target.closest('[data-ir-guia]'); if (ig) { S.guia = ig.dataset.irGuia; if (!$('#hoja').hidden) cerrarHoja(); if (location.hash === '#especies') aplicarGuia(); else location.hash = '#especies'; } const g = e.target.closest('[data-d="limpieza"]'); if (g && !e.target.closest('#v-diario')) abrirLimpieza(); const rc = e.target.closest('[data-hoy="registrar"]'); if (rc) { location.hash = '#diario'; setTimeout(abrirFormulario, 50); } });
   renderFirmaCab(); renderTemaFila(); revisarPreguntaDestino(); revisarNovedades();
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persisted().then(p => { if (!p) navigator.storage.persist(); }); } catch (e) {}
