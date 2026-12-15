@@ -592,6 +592,7 @@ html[data-tema="claro"] .leaflet-control-attribution{background:rgba(255,255,255
 .bandera{flex:none;width:36px;height:24px;border-radius:4px;overflow:hidden;background:linear-gradient(#fff 0 50%,#D52B1E 50% 100%);position:relative;box-shadow:0 0 0 1px rgba(255,255,255,.25)}.bandera i{position:absolute;left:0;top:0;width:12px;height:12px;background:#0039A6}.bandera i::after{content:'★';position:absolute;inset:0;color:#fff;font-size:8px;line-height:12px;text-align:center;font-style:normal}
 .lo-tienes{margin-left:8px;font-size:12px;font-weight:700;color:var(--acento);white-space:nowrap}.eslabon.tengo{border-color:var(--acento)}
 .armado{scroll-margin-top:150px}.armado.foco{outline:2px solid var(--acento);outline-offset:3px;transition:outline-color .6s}.cv-armar{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:4px 0 14px}.cv-armar .enlace-nudo{text-align:left}
+.reloj-ley .ley-pel{background:repeating-linear-gradient(45deg,#E5484D 0 3px,#5A1E1A 3px 7px)}
 .comu h3{margin-bottom:8px}.comu-lista{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px;font-size:15px}.comu-lista li{line-height:1.35}.comu-lista small{color:var(--suave);font-size:13px}.comu-ahora{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin:0 0 8px;font-size:14px;color:var(--suave)}.comu-ahora{flex-direction:column;align-items:stretch}.comu-ahora .seg{margin:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.comu-ahora .seg button{padding:10px 6px;font-size:15px;font-weight:600;border:1px solid var(--linea);border-radius:12px;background:transparent;color:var(--texto);min-height:44px}.comu-ahora .seg button[data-mar=peligroso]{color:#E5484D;border-color:rgba(229,72,77,.45)}.comu-ok{font-size:14px;color:var(--acento);margin:0 0 8px}
 .punto-n{position:relative}.punto-com{position:absolute;top:-4px;right:-4px;width:9px;height:9px;border-radius:50%;background:#F28C38;border:1.5px solid #0B1620}
 .ev h2{margin:0 0 6px}.ev .btn.grande{width:100%;white-space:normal;line-height:1.3;padding-top:12px;padding-bottom:12px}.ev-mapa{margin-top:16px}.ev-mapa+.nota{margin:6px 0 16px}.ev-ops{display:grid;gap:10px;margin:16px 0 12px}.ev-no{display:block;margin:6px auto 0}.ev-mapa[aria-pressed="true"]{border-color:var(--acento);color:var(--acento)}.en-mapa{flex-wrap:wrap}.en-mapa small{flex-basis:100%;padding-left:34px;display:block;color:var(--suave);font-size:12px;font-weight:400}
@@ -2299,8 +2300,15 @@ function horaInicial(d) {
   if (claveDia(d.fecha) === hoyClave) return new Date().getHours();
   return d.ventanas[0] ? d.ventanas[0].h : 6;
 }
-const COL_HORA = [[75, '#4FB6F0', 'Buena'], [50, '#F2C230', 'Media'], [0, '#E8892F', 'Baja, no recomendada']];
+// Rueda de horas: un solo color (el celeste de Pique) que se enciende en las buenas horas; rojo achurado solo para peligro
+const COL_HORA = [[75, '#4FB6F0', 'Buena', 1], [50, '#4FB6F0', 'Media', .5], [0, '#4FB6F0', 'Baja', .16]];
 const colorHora = v => COL_HORA.find(c => v >= c[0])[1];
+const opHora = v => COL_HORA.find(c => v >= c[0])[3];
+const colorActHora = v => v >= 75 ? '#4FB6F0' : v >= 50 ? '#9CCFEA' : '#8DA3B3';
+function horaPeligro(x) {
+  const cfg = MODOS[S.modo], r = x.r || {};
+  return (r.ola != null && r.ola >= cfg.peligro.ola) || (r.viento != null && r.viento >= cfg.peligro.viento) || (r.racha != null && r.racha >= cfg.peligro.racha) || TORMENTA.includes(r.cod);
+}
 function arcoSeg(i, r0, r1) {
   const a0 = (i * 15 + .9 - 90) * Math.PI / 180, a1 = ((i + 1) * 15 - .9 - 90) * Math.PI / 180, c = 150;
   const p = (r, a) => `${(c + r * Math.cos(a)).toFixed(2)} ${(c + r * Math.sin(a)).toFixed(2)}`;
@@ -2313,7 +2321,9 @@ function renderReloj(d) {
   let segs = '', etiq = '';
   d.horas.forEach(x => {
     const sm = d.a.solAlt[Math.min(d.a.solAlt.length - 1, Math.round((x.h + .5) * 6))];
-    segs += `<path class="seg-h" data-h="${x.h}" d="${arcoSeg(x.h, 112, 138)}" fill="${colorHora(Math.round(x.puntaje * 100))}"/>`;
+    const v = Math.round(x.puntaje * 100);
+    segs += horaPeligro(x) ? `<path class="seg-h pel" data-h="${x.h}" d="${arcoSeg(x.h, 112, 138)}" fill="url(#rayas-pel)"/>`
+      : `<path class="seg-h" data-h="${x.h}" d="${arcoSeg(x.h, 112, 138)}" fill="${colorHora(v)}" fill-opacity="${opHora(v)}"${v >= 75 ? ' filter="url(#brillo-h)"' : ''}/>`;
     if (sm < -6) segs += `<path d="${arcoSeg(x.h, 104, 108)}" fill="#5D7686" opacity=".7"/>`;
   });
   [[0, '0'], [6, '6'], [12, '12'], [18, '18']].forEach(([h, t]) => {
@@ -2328,13 +2338,15 @@ function renderReloj(d) {
   $('#p-reloj').innerHTML = `<h3>Hora a hora en el reloj<small>desliza o toca una hora</small></h3>
     <div class="reloj">
       <svg viewBox="0 0 300 300" id="reloj-svg" role="slider" tabindex="0" aria-label="Hora del día" aria-valuemin="0" aria-valuemax="23">
+        <defs><pattern id="rayas-pel" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#5A1E1A"/><rect width="3" height="7" fill="#E5484D"/></pattern>
+        <filter id="brillo-h" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
         <circle cx="150" cy="150" r="125" fill="none" stroke="#1A2E3C" stroke-width="30"/>
         ${segs}${etiq}${ahora}
         <circle id="reloj-sel" cx="150" cy="25" r="11" fill="#E7EFF4" stroke="#0C1822" stroke-width="3"/>
       </svg>
       <div class="reloj-cen" id="reloj-cen"></div>
     </div>
-    <div class="reloj-ley">${COL_HORA.map(c => `<span><i style="background:${c[1]}"></i>${c[2]} ${c[0] ? (c[0] === 75 ? '(75 o más)' : '(50 a 74)') : '(menos de 50)'}</span>`).join('')}<span><i style="background:#5D7686;height:4px"></i>Noche</span></div>
+    <div class="reloj-ley">${COL_HORA.map(c => `<span><i style="background:${c[1]};opacity:${c[3]}"></i>${c[2]} ${c[0] ? (c[0] === 75 ? '(75 o más)' : '(50 a 74)') : '(menos de 50)'}</span>`).join('')}${d.horas.some(horaPeligro) ? '<span><i class="ley-pel"></i>Peligro: olas o viento fuertes</span>' : ''}<span><i style="background:#5D7686;height:4px"></i>Noche</span></div>
     <div class="reloj-ctrl"><button type="button" data-rh="-1" aria-label="Hora anterior">‹</button><input type="range" min="0" max="23" step="1" id="reloj-rango" aria-label="Hora del día"><button type="button" data-rh="1" aria-label="Hora siguiente">›</button></div>
     <div class="rdatos" id="reloj-datos"></div>
     <div class="cal-btns" id="reloj-cal"></div>`;
@@ -2356,7 +2368,7 @@ function actualizarReloj() {
     <span class="temp">${r.temp != null ? Math.round(r.temp) + '°' : '–'}</span>
     <span class="sens">${r.sens != null ? `sensación ${Math.round(r.sens)}°` : ''}</span>
     <div class="peces" aria-label="Actividad de peces ${act} de 4">${[1, 2, 3, 4].map(i => PEZ(i <= act)).join('')}</div>
-    <span class="act" style="color:${colorHora(Math.round(x.puntaje * 100))}">Actividad ${TXT_ACT[act].toLowerCase()}</span>`;
+    <span class="act" style="color:${horaPeligro(x) ? '#E5484D' : colorActHora(Math.round(x.puntaje * 100))}">${horaPeligro(x) ? 'Peligro: no recomendado · ' : ''}Actividad ${TXT_ACT[act].toLowerCase()}</span>`;
   const t = x.t, sig = (ctx.mareas || []).find(m => m.t > t);
   const rAnt = regEn(ctx, t - 3 * H);
   const tendP = r.presion != null && rAnt && rAnt.presion != null ? (r.presion - rAnt.presion > .6 ? '↑ subiendo' : r.presion - rAnt.presion < -.6 ? '↓ bajando' : '→ estable') : '';
