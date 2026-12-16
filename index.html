@@ -2669,8 +2669,11 @@ function abrirDB() {
       if (!db.objectStoreNames.contains('limpiezas')) db.createObjectStore('limpiezas', { keyPath: 'id' });
       if (!db.objectStoreNames.contains('amigos')) db.createObjectStore('amigos', { keyPath: 'key' });
       if (!db.objectStoreNames.contains('docs')) db.createObjectStore('docs', { keyPath: 'id' }); };
-    r.onsuccess = () => ok(r.result);
+    let lista = false;
+    r.onsuccess = () => { lista = true; const db = r.result; db.onversionchange = () => { db.close(); DB.p = null; }; ok(db); };
     r.onerror = () => mal(r.error);
+    // Si otra ventana de Pique (por ejemplo, Safari) tiene abierta la versión anterior, la base queda bloqueada: avisar en vez de quedarse esperando
+    r.onblocked = () => setTimeout(() => { if (!lista) mal(new Error('bloqueada')); }, 4000);
   });
   DB.p.catch(() => { DB.p = null; });
   return DB.p;
@@ -2690,7 +2693,13 @@ const dbBorrar = id => dbOp('readwrite', st => st.delete(id));
 /* Mi licencia: foto o PDF guardado solo en este teléfono, se abre sin señal */
 const dbDoc = { get: id => dbOp('readonly', st => st.get(id), 'docs'), put: rec => dbOp('readwrite', st => st.put(rec), 'docs'), del: id => dbOp('readwrite', st => st.delete(id), 'docs') };
 const LIC = { doc: null, url: '' };
-async function cargarLicDoc() { try { LIC.doc = (await dbDoc.get('licencia')) || null; } catch (e) { LIC.doc = null; } }
+async function cargarLicDoc() {
+  try {
+    const d = (await dbDoc.get('licencia')) || null;
+    if (d && d.buf && !d.blob) d.blob = new Blob([d.buf], { type: d.mime || (d.tipo === 'pdf' ? 'application/pdf' : 'image/jpeg') });
+    LIC.doc = d;
+  } catch (e) { LIC.doc = null; }
+}
 function htmlLicDoc() {
   const d = LIC.doc, inp = '<input type="file" accept="image/*,application/pdf" class="sr" id="lic-file">';
   return `<div class="lic-doc">${d
@@ -2703,12 +2712,21 @@ async function guardarLicDoc(file) {
   try {
     const pdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name || '');
     if (pdf && file.size > 8e6) { if (msg()) msg().textContent = 'Ese PDF es muy pesado. Prueba con una foto o captura de pantalla de tu licencia.'; return; }
-    const blob = pdf ? file : await comprimir(file, 1800, .86);
-    await dbDoc.put({ id: 'licencia', blob, tipo: pdf ? 'pdf' : 'img', t: Date.now() });
+    if (msg()) msg().textContent = 'Guardando…';
+    let blob = file;
+    if (!pdf) { try { blob = await comprimir(file, 1800, .86); } catch (e) { blob = file; } }
+    if (!pdf && blob.size > 12e6) { if (msg()) msg().textContent = 'Esa imagen es muy pesada. Prueba con una captura de pantalla de tu licencia.'; return; }
+    // Se guarda como datos simples (no como archivo): algunos iPhone no permiten guardar archivos elegidos desde Fotos o Archivos
+    const buf = blob.arrayBuffer ? await blob.arrayBuffer() : await new Response(blob).arrayBuffer();
+    await dbDoc.put({ id: 'licencia', buf, mime: blob.type || (pdf ? 'application/pdf' : 'image/jpeg'), tipo: pdf ? 'pdf' : 'img', t: Date.now() });
     await cargarLicDoc(); const li = $('#licencia'); if (li) li.innerHTML = panelLicencia();
     if (msg()) msg().textContent = 'Listo: tu licencia quedó guardada en este teléfono. Ábrela con "Ver mi licencia", aunque no tengas señal.';
     contarUnaVez('licencia-guardada', 'licencia-guardada', 'Guardó su licencia en Pique');
-  } catch (e) { if (msg()) msg().textContent = 'No se pudo guardar. Prueba con una foto o captura de pantalla de tu licencia.'; }
+  } catch (e) {
+    const bloq = e && e.message === 'bloqueada';
+    if (msg()) msg().textContent = bloq ? 'No se pudo guardar porque Pique está abierta en otra ventana (por ejemplo, en Safari). Ciérrala y vuelve a intentarlo.' : 'No se pudo guardar. Prueba con una captura de pantalla de tu licencia.';
+    contar('licencia-error', 'Error al guardar licencia: ' + ((e && (e.name || e.message)) || 'desconocido'), true);
+  } finally { const f = $('#lic-file'); if (f) f.value = ''; }
 }
 function verLicencia() {
   const d = LIC.doc; if (!d || !d.blob) return;
@@ -4438,7 +4456,7 @@ async function importarDiario(file) {
     if (Array.isArray(data.utiles)) { const ya = new Set(misUtiles().map(x => x.id)); const nuevos = data.utiles.filter(x => x.id && !ya.has(x.id)); nu = nuevos.length; store.set('utiles', [...misUtiles(), ...nuevos]); try { dibujarUtiles(); } catch (e) {} }
     if (Array.isArray(data.caja)) data.caja.forEach(x => { if (x && x.cual && agregarACaja({ k: x.k, cual: x.cual, color: x.color || '', peso: x.peso || null, foto: x.foto || null })) nk++; });
     const lic = data.licencia && data.licencia.vence && !licencia(); if (lic) store.set('licencia', data.licencia);
-    if (data.licDoc && data.licDoc.data && !LIC.doc) { try { await dbDoc.put({ id: 'licencia', blob: await (await fetch(data.licDoc.data)).blob(), tipo: data.licDoc.tipo === 'pdf' ? 'pdf' : 'img', t: Date.now() }); await cargarLicDoc(); } catch (e) {} }
+    if (data.licDoc && data.licDoc.data && !LIC.doc) { try { const bl = await (await fetch(data.licDoc.data)).blob(); await dbDoc.put({ id: 'licencia', buf: await bl.arrayBuffer(), mime: bl.type, tipo: data.licDoc.tipo === 'pdf' ? 'pdf' : 'img', t: Date.now() }); await cargarLicDoc(); } catch (e) {} }
     if (data.pescador && !store.get('pescador', '')) store.set('pescador', data.pescador);
     if (data.apodo && !store.get('apodo', '')) store.set('apodo', limpiarApodo(data.apodo));
     if (data.codigo && /^[A-Z2-9]{5}$/.test(data.codigo)) store.set('codigo', data.codigo);
