@@ -593,6 +593,7 @@ html[data-tema="claro"] .leaflet-control-attribution{background:rgba(255,255,255
 .lo-tienes{margin-left:8px;font-size:12px;font-weight:700;color:var(--acento);white-space:nowrap}.eslabon.tengo{border-color:var(--acento)}
 .armado{scroll-margin-top:150px}.armado.foco{outline:2px solid var(--acento);outline-offset:3px;transition:outline-color .6s}.cv-armar{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:4px 0 14px}.cv-armar .enlace-nudo{text-align:left}
 .reloj-ley .ley-pel{background:repeating-linear-gradient(45deg,#E5484D 0 3px,#5A1E1A 3px 7px)}
+.licencia .lic-doc{margin:4px 0 14px;padding-bottom:14px;border-bottom:1px solid var(--linea)}
 .comu h3{margin-bottom:8px}.comu-lista{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px;font-size:15px}.comu-lista li{line-height:1.35}.comu-lista small{color:var(--suave);font-size:13px}.comu-ahora{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin:0 0 8px;font-size:14px;color:var(--suave)}.comu-ahora{flex-direction:column;align-items:stretch}.comu-ahora .seg{margin:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.comu-ahora .seg button{padding:10px 6px;font-size:15px;font-weight:600;border:1px solid var(--linea);border-radius:12px;background:transparent;color:var(--texto);min-height:44px}.comu-ahora .seg button[data-mar=peligroso]{color:#E5484D;border-color:rgba(229,72,77,.45)}.comu-ok{font-size:14px;color:var(--acento);margin:0 0 8px}
 .punto-n{position:relative}.punto-com{position:absolute;top:-4px;right:-4px;width:9px;height:9px;border-radius:50%;background:#F28C38;border:1.5px solid #0B1620}
 .ev h2{margin:0 0 6px}.ev .btn.grande{width:100%;white-space:normal;line-height:1.3;padding-top:12px;padding-bottom:12px}.ev-mapa{margin-top:16px}.ev-mapa+.nota{margin:6px 0 16px}.ev-ops{display:grid;gap:10px;margin:16px 0 12px}.ev-no{display:block;margin:6px auto 0}.ev-mapa[aria-pressed="true"]{border-color:var(--acento);color:var(--acento)}.en-mapa{flex-wrap:wrap}.en-mapa small{flex-basis:100%;padding-left:34px;display:block;color:var(--suave);font-size:12px;font-weight:400}
@@ -2704,7 +2705,7 @@ function htmlLicDoc() {
   const d = LIC.doc, inp = '<input type="file" accept="image/*,application/pdf" class="sr" id="lic-file">';
   return `<div class="lic-doc">${d
     ? `<div class="cal-btns"><button type="button" class="btn prim" data-licdoc="ver">Ver mi licencia</button><label class="btn">Cambiar${inp}</label><button type="button" class="btn" data-licdoc="quitar">Quitar</button></div><p class="nota" id="lic-doc-msg">Guardada en este teléfono. Se abre sin señal, también desde el botón SOS.</p>`
-    : `<label class="btn prim">Guardar mi licencia en Pique${inp}</label><p class="nota" id="lic-doc-msg">Sube el PDF que te entrega Sernapesca o una foto de tu licencia. Queda solo en este teléfono y la abres sin señal en la orilla.</p>`}
+    : `<label class="btn prim">Subir mi licencia (PDF o foto)${inp}</label><p class="nota" id="lic-doc-msg">Sube el PDF que te entrega Sernapesca, una foto o una captura de pantalla de tu licencia. Queda solo en este teléfono y la abres sin señal en la orilla.</p>`}
     <p class="nota">Sácala o renuévala en casa, antes de salir: es en línea en <a href="https://pescarecreativa.sernapesca.cl/" target="_blank" rel="noopener">pescarecreativa.sernapesca.cl</a> y en la orilla muchas veces no hay señal. Pique te ayuda a tenerla a mano, pero no reemplaza el documento oficial.</p></div>`;
 }
 async function guardarLicDoc(file) {
@@ -4286,6 +4287,7 @@ function tarjetaPasarDatos(todas) {
 }
 function renderDiario() {
   const el = $('#diario'); if (!el) return;
+  { const li = $('#licencia'); if (li && li.closest('#diario')) el.after(li); } // se saca antes de redibujar, para no perderla
   const todas = D.lista, caps = todas.filter(r => !r.sin);
   const nPeces = caps.reduce((s, r) => s + (r.cantidad || 1), 0), nEsp = new Set(caps.map(r => r.especie)).size, nDev = caps.filter(r => r.devuelto).reduce((s, r) => s + (r.cantidad || 1), 0);
   const especies = [...new Set(caps.map(r => r.especie))].sort(), lugares = [...new Set(todas.map(r => r.lugar.nombre))].sort();
@@ -4320,7 +4322,7 @@ function renderDiario() {
   if (sub === 'caja') cuerpo = panelCaja();
   if (sub === 'nudos') cuerpo = htmlNudos();
   if (sub === 'amigos') cuerpo = panelAmigos() + panelRecos();
-  if (sub === 'mas') cuerpo = `<div class="panel respaldo"><h3>Respaldo</h3><p class="nota" style="margin:0 0 10px">Tu diario, tu caja, tus limpiezas, puntos, lugares útiles y senderos se guardan solo en este teléfono. Si borras la app o los datos del navegador, se pierden. Haz un respaldo de vez en cuando y guárdalo en Archivos, Drive o tu correo.</p>
+  if (sub === 'mas') cuerpo = `<div id="lic-slot"></div><div class="panel respaldo"><h3>Respaldo</h3><p class="nota" style="margin:0 0 10px">Tu diario, tu caja, tus limpiezas, puntos, lugares útiles y senderos se guardan solo en este teléfono. Si borras la app o los datos del navegador, se pierden. Haz un respaldo de vez en cuando y guárdalo en Archivos, Drive o tu correo.</p>
       <div class="cal-btns" style="margin:0"><button type="button" class="btn" data-d="exportar">Guardar mis datos</button><label class="btn"><input type="file" accept="application/json,.json" class="sr" id="d-importar">Traer mis datos</label></div><p class="nota" id="d-msg"></p></div>
       <div class="panel"><h3>Tu nombre de pescador</h3><form id="f-nombre" class="caja-form"><label class="ancho">Nombre<input name="nombre" maxlength="30" autocomplete="given-name" value="${escH(store.get('pescador', '') || '')}" placeholder="Ej. ${EJ[0]}"></label><label class="ancho">Apodo (opcional)<input name="apodo" maxlength="24" autocomplete="off" value="${escH(store.get('apodo', '') || '')}" placeholder="Ej. ${EJ[1]}"></label><p class="nota ancho" style="margin:0">Así apareces al compartir: <b>${escH(firmaPescador() || 'escribe tu nombre')}</b>. El código #${codigoPescador()} lo crea tu teléfono y viaja en tu respaldo.</p><button type="submit" class="btn ancho">Guardar</button></form></div>
       <div class="panel"><h3>Privacidad y datos</h3><ul class="priv">
@@ -4333,7 +4335,7 @@ function renderDiario() {
         <li><b>Pique no reemplaza</b> la normativa oficial de Sernapesca ni los avisos de la Armada. Ante una emergencia, llama al 137.</li>
       </ul></div>`;
   el.innerHTML = cab + cuerpo;
-  const li = $('#licencia'); if (li) li.hidden = sub !== 'mas';
+  const li = $('#licencia'); if (li) { li.hidden = sub !== 'mas'; const slot = $('#lic-slot'); if (slot) slot.appendChild(li); } // la licencia va primero en "Respaldo y licencia"
 }
 function abrirDetalle(id) {
   const r = D.lista.find(x => x.id === id); if (!r) return;
@@ -4495,13 +4497,14 @@ function panelLicencia() {
   const l = licencia() || {}, d = diasLicencia();
   const estado = d == null ? 'Anota la fecha de vencimiento y Pique te avisará 15 días antes.' : d < 0 ? `Vencida hace ${-d} ${-d === 1 ? 'día' : 'días'}.` : d <= 15 ? `Vence en ${d} ${d === 1 ? 'día' : 'días'}: es momento de renovarla.` : `Vigente. Vence en ${d} días (${deClave(l.vence).toLocaleDateString('es-CL', { day: 'numeric', month: 'long', year: 'numeric' })}).`;
   return `<div class="panel licencia"><h3>Licencia de pesca<small>${d != null && d <= 15 ? '<span style="color:var(--ambar)">renovar</span>' : ''}</small></h3>
+    ${htmlLicDoc()}
     <form id="f-lic" class="form-cap">
       <div class="fila2"><label>Número o folio<input name="num" maxlength="30" value="${(l.num || '').replace(/"/g, '&quot;')}" autocomplete="off" placeholder="Opcional"></label>
       <label>Vence el<input type="date" name="vence" value="${l.vence || ''}" required></label></div>
       <p class="nota" style="margin:0">${estado}</p>
       <div class="cal-btns" style="margin-top:8px"><button type="submit" class="btn prim">Guardar</button>${l.vence ? '<button type="button" class="btn" data-d="lic-cal">Recordatorio en el calendario</button>' : ''}</div>
       <p class="nota" id="lic-msg">El aviso aparece dentro de Pique al abrirla. Para que te llegue aunque no abras la app, agrega el recordatorio al calendario del teléfono.</p>
-    </form>${htmlLicDoc()}</div>
+    </form></div>
     <div class="inst-fila"><button type="button" class="btn" data-inst="abrir">${plataforma().standalone ? 'Pique está instalada: compartir enlace' : 'Cómo instalar Pique (todos los equipos)'}</button></div>
     ${CONTACTO_VISIBLE ? `<div class="panel"><h3>¿Una idea o algo que no funciona?</h3><p class="nota" style="margin-top:0">Escríbenos. Cuéntanos qué pasó y, si puedes, adjunta una captura de pantalla.</p>
       <a class="btn prim" href="${enlaceContacto()}">Enviar sugerencia o error</a><p class="nota">contacto@alpique.cl</p></div>` : ''}
@@ -5004,7 +5007,7 @@ function init() {
   });
   document.addEventListener('click', e => { const v = e.target.closest('[data-ver-cap]'); if (v) abrirDetalle(v.dataset.verCap); });
   document.addEventListener('click', async e => {
-    if (e.target.closest('[data-licguardar]')) { D.sub = 'mas'; setTimeout(() => { const f = $('#licencia .lic-doc'); if (f) f.scrollIntoView({ block: 'center' }); }, 400); return; }
+    if (e.target.closest('[data-licguardar]')) { D.sub = 'mas'; setTimeout(() => { renderDiario(); const f = $('#licencia .lic-doc'); if (f) f.scrollIntoView({ block: 'center' }); }, 400); return; }
     const b = e.target.closest('[data-licdoc]'); if (!b) return;
     const k = b.dataset.licdoc;
     if (k === 'ver') verLicencia();
