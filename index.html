@@ -4912,13 +4912,31 @@ function tarjetaAlbum() {
     <span class="nota">Gíralos, mira cómo trabaja cada uno y cuál sirve en tu zona. Está en Caja.</span></button>`;
 }
 // Sonido corto del carrete al abrir un señuelo (grabado por Nicolás)
-let audioCarrete = null;
-function sonarCarrete() {
+// Sonido del carrete: se decodifica apenas abre la app y suena al instante (Web Audio), sin esperar a que cargue
+const SND_CARRETE = 'sonidos/carrete.m4a?v=3';
+let ctxAudio = null, bufCarrete = null, audioCarrete = null, ultimoCarrete = 0;
+function prepararCarrete() {
   try {
-    if (!audioCarrete) { audioCarrete = new Audio('sonidos/carrete.m4a?v=2'); audioCarrete.volume = 0.55; }
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC || ctxAudio) return;
+    ctxAudio = new AC();
+    fetch(SND_CARRETE).then(r => r.arrayBuffer()).then(b => new Promise((ok, mal) => ctxAudio.decodeAudioData(b, ok, mal))).then(buf => { bufCarrete = buf; }).catch(() => {});
+  } catch (e) {}
+}
+function sonarCarrete() {
+  const ahora = performance.now(); if (ahora - ultimoCarrete < 400) return; ultimoCarrete = ahora;
+  try {
+    if (ctxAudio && bufCarrete) {
+      if (ctxAudio.state === 'suspended') ctxAudio.resume();
+      const src = ctxAudio.createBufferSource(), g = ctxAudio.createGain(); g.gain.value = 0.6;
+      src.buffer = bufCarrete; src.connect(g).connect(ctxAudio.destination); src.start(0); return;
+    }
+    if (!audioCarrete) { audioCarrete = new Audio(SND_CARRETE); audioCarrete.preload = 'auto'; audioCarrete.volume = 0.6; }
     audioCarrete.currentTime = 0; const p = audioCarrete.play(); if (p) p.catch(() => {});
   } catch (e) {}
 }
+prepararCarrete();
+// suena apenas el dedo toca la tarjeta (antes del clic), así no hay retraso
+document.addEventListener('pointerdown', e => { if (e.target.closest('[data-album],[data-nudo]')) sonarCarrete(); }, { passive: true });
 function abrirAlbum(id, ver3d) {
   const a = ALBUM.find(x => x.id === id); if (!a) return;
   const its = itemsAlbum(a), esp = especiesAlbum(a), peces = its.reduce((n, it) => n + pecesConItem(it), 0);
