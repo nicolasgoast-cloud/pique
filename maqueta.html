@@ -825,6 +825,11 @@ html[data-tema="claro"] .ig-seguir{color:#fff}
 #v-diario.modo-caja #licencia,#v-diario.modo-caja .tema-fila{display:none}
 .lejos .punto-n:not(.top){width:12px;height:12px;font-size:0;border-width:1.5px;opacity:.85;transform:translate(5px,5px)}
 .lejos .punto-n:not(.top) .punto-com{display:none}
+.mapa-res{margin:12px 0}
+.mapa-res #p-puntaje{margin-top:0}
+.pro-cab h2{font-size:24px;font-weight:800;font-stretch:88%;margin:4px 0 2px;color:var(--acento)}
+.pro-cab p{margin:0 0 10px;font-size:16px;font-weight:600}
+.dias-chico .dia-chip{transform:scale(.92);transform-origin:left center}
 </style>
 </head>
 <body>
@@ -871,11 +876,9 @@ lanzar(de.classList.contains('intro-corta'))})();</script>
   <div id="aviso-inst"></div>
 
   <section class="vista activa" id="v-hoy" aria-label="Pronóstico del día">
-    <div id="hoy-res"></div>
-    <div class="dias" id="dias" role="group" aria-label="Elegir día"></div>
-    <div id="mejor-dia"></div>
+    <div class="pro-cab" id="pro-cab"></div>
+    <div class="dias dias-chico" id="dias2" role="group" aria-label="Elegir día"></div>
     <div class="grid-hoy">
-      <div class="panel" id="p-puntaje"></div>
       <div class="panel" id="p-reloj"></div>
       <div class="ancho" id="hoy-acc"></div>
       <div class="ancho" id="hoy-consejo"></div>
@@ -908,6 +911,7 @@ lanzar(de.classList.contains('intro-corta'))})();</script>
     <p class="mapa-tit" id="mapa-tit"></p>
     <div class="mapa-wrap"><div id="mapa"></div><button type="button" class="brujula" id="brujula" aria-label="Rosa de los vientos"></button><div class="punto-box" id="punto" hidden aria-live="polite"></div></div>
     <div class="map-acc" id="map-acc"></div>
+    <div class="mapa-res"><div id="hoy-res"></div><div class="dias" id="dias" role="group" aria-label="Elegir día"></div><div id="mejor-dia"></div><div class="panel" id="p-puntaje"></div></div>
     <ul class="spots" id="spots"></ul>
     <div id="senderos"></div>
     <div id="utiles"></div>
@@ -4946,7 +4950,7 @@ function render() {
   document.querySelectorAll('#modos button').forEach(b => b.setAttribute('aria-pressed', b.dataset.modo === S.modo));
   renderTira(); renderAvisoLicencia();
   const d = analizarDia(deClave(S.sel));
-  renderHoyRes(d); renderNormaHoy(d); renderDias(); renderPuntaje(d); renderReloj(d); renderSenuelos(d); renderMarea(d); renderTabla(d); renderKpis(d); renderEspDia(d);
+  renderHoyRes(d); renderNormaHoy(d); renderDias(); { const d2 = $('#dias2'); if (d2) d2.innerHTML = $('#dias').innerHTML; const pc = $('#pro-cab'), lu = lugarActual(); if (pc) pc.innerHTML = `<h2>Hora a hora en ${escH(lu.corto || lu.nombre)}</h2><p>${S.sel === hoyClave ? 'Hoy' : mayus(fmtLargo.format(d.fecha))}: ${d.peligro ? 'no salgas' : veredicto(d.pts).toLowerCase()}${d.ventanas && d.ventanas.length && !d.peligro ? `, mejor ${d.ventanas.map(textoVentana).join(' y ')}` : ''}</p>`; const a2 = $('#dias2 [aria-pressed="true"]'); if (a2 && a2.scrollIntoView && S.vista === 'hoy') a2.scrollIntoView({ inline: 'nearest', block: 'nearest' }); } renderPuntaje(d); renderReloj(d); renderSenuelos(d); renderMarea(d); renderTabla(d); renderKpis(d); renderEspDia(d);
   renderMes(); renderEspecies();
   if (S.vista === 'mapa') renderMapa();
   renderVoy();
@@ -5002,6 +5006,7 @@ function init() {
   sel.addEventListener('change', () => elegirLugar(sel.value, false));
   $('#modos').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.modo = b.dataset.modo; store.set('modo', S.modo); render(); if (S.modo === 'bote') avisoBote(); });
   $('#dias').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b) return; S.sel = b.dataset.k; render(); });
+  $('#dias2').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b) return; S.sel = b.dataset.k; render(); });
   $('#mes-ant').addEventListener('click', () => { S.mes = new Date(S.mes.getFullYear(), S.mes.getMonth() - 1, 1); renderMes(); });
   $('#mes-sig').addEventListener('click', () => { S.mes = new Date(S.mes.getFullYear(), S.mes.getMonth() + 1, 1); renderMes(); });
   $('#voy-sel').addEventListener('change', e => elegirLugar(e.target.value, false));

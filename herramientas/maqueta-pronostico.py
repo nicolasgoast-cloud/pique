@@ -115,5 +115,23 @@ rep('</head>', '''<style>
 </style>
 </head>''')
 
+# ---------- v3: resumen del día bajo el mapa; Pronóstico abre con la rueda ----------
+rep('    <div id="hoy-res"></div>\n    <div class="dias" id="dias" role="group" aria-label="Elegir día"></div>\n    <div id="mejor-dia"></div>\n',
+    '    <div class="pro-cab" id="pro-cab"></div>\n    <div class="dias dias-chico" id="dias2" role="group" aria-label="Elegir día"></div>\n')
+rep('      <div class="panel" id="p-puntaje"></div>\n      <div class="panel" id="p-reloj"></div>', '      <div class="panel" id="p-reloj"></div>')
+rep('    <div class="map-acc" id="map-acc"></div>',
+    '    <div class="map-acc" id="map-acc"></div>\n    <div class="mapa-res"><div id="hoy-res"></div><div class="dias" id="dias" role="group" aria-label="Elegir día"></div><div id="mejor-dia"></div><div class="panel" id="p-puntaje"></div></div>')
+rep("renderDias(); renderPuntaje(d);",
+    "renderDias(); { const d2 = $('#dias2'); if (d2) d2.innerHTML = $('#dias').innerHTML; const pc = $('#pro-cab'), lu = lugarActual(); if (pc) pc.innerHTML = `<h2>Hora a hora en ${escH(lu.corto || lu.nombre)}</h2><p>${S.sel === hoyClave ? 'Hoy' : mayus(fmtLargo.format(d.fecha))}: ${d.peligro ? 'no salgas' : veredicto(d.pts).toLowerCase()}${d.ventanas && d.ventanas.length && !d.peligro ? `, mejor ${d.ventanas.map(textoVentana).join(' y ')}` : ''}</p>`; const a2 = $('#dias2 [aria-pressed=\"true\"]'); if (a2 && a2.scrollIntoView && S.vista === 'hoy') a2.scrollIntoView({ inline: 'nearest', block: 'nearest' }); } renderPuntaje(d);")
+rep("  $('#dias').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b) return; S.sel = b.dataset.k; render(); });",
+    "  $('#dias').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b) return; S.sel = b.dataset.k; render(); });\n  $('#dias2').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b) return; S.sel = b.dataset.k; render(); });")
+rep('</style>\n</head>', """.mapa-res{margin:12px 0}
+.mapa-res #p-puntaje{margin-top:0}
+.pro-cab h2{font-size:24px;font-weight:800;font-stretch:88%;margin:4px 0 2px;color:var(--acento)}
+.pro-cab p{margin:0 0 10px;font-size:16px;font-weight:600}
+.dias-chico .dia-chip{transform:scale(.92);transform-origin:left center}
+</style>
+</head>""")
+
 open(RUTA + 'maqueta.html', 'w').write(s)
 print('maqueta ok')
