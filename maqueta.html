@@ -2322,7 +2322,9 @@ function horaInicial(d) {
 // Rueda de horas: un solo color (el celeste de Pique) que se enciende en las buenas horas; rojo achurado solo para peligro
 const COL_HORA = [[75, '#4FB6F0', 'Buena', 1], [50, '#4FB6F0', 'Media', .5], [0, '#4FB6F0', 'Baja', .16]];
 const colorHora = v => COL_HORA.find(c => v >= c[0])[1];
-const opHora = v => COL_HORA.find(c => v >= c[0])[3];
+const opHora = v => 1;
+const RAMPA_H = [[0, [24, 46, 62]], [35, [27, 74, 112]], [55, [34, 120, 200]], [70, [56, 160, 238]], [82, [92, 196, 255]], [95, [190, 236, 255]]];
+const colorRampa = v => { v = Math.max(0, Math.min(100, v)); let i = 0; while (i < RAMPA_H.length - 2 && v > RAMPA_H[i + 1][0]) i++; const [a, ca] = RAMPA_H[i], [b, cb] = RAMPA_H[i + 1], t = Math.max(0, Math.min(1, (v - a) / (b - a))); return 'rgb(' + ca.map((x, k) => Math.round(x + (cb[k] - x) * t)).join(',') + ')'; };
 const colorActHora = v => v >= 75 ? '#4FB6F0' : v >= 50 ? '#9CCFEA' : '#8DA3B3';
 function horaPeligro(x) {
   const cfg = MODOS[S.modo], r = x.r || {};
@@ -2342,7 +2344,7 @@ function renderReloj(d) {
     const sm = d.a.solAlt[Math.min(d.a.solAlt.length - 1, Math.round((x.h + .5) * 6))];
     const v = Math.round(x.puntaje * 100);
     segs += horaPeligro(x) ? `<path class="seg-h pel" data-h="${x.h}" d="${arcoSeg(x.h, 112, 138)}" fill="url(#rayas-pel)"/>`
-      : `<path class="seg-h" data-h="${x.h}" d="${arcoSeg(x.h, 112, 138)}" fill="${colorHora(v)}" fill-opacity="${opHora(v)}"${v >= 75 ? ' filter="url(#brillo-h)"' : ''}/>`;
+      : `<path class="seg-h" data-h="${x.h}" d="${arcoSeg(x.h, 112, 138)}" fill="${colorRampa(v)}"${v >= 75 ? ' filter="url(#brillo-h)"' : ''}/>`;
     if (sm < -6) segs += `<path d="${arcoSeg(x.h, 104, 108)}" fill="#5D7686" opacity=".7"/>`;
   });
   [[0, '0'], [6, '6'], [12, '12'], [18, '18']].forEach(([h, t]) => {
@@ -2365,7 +2367,7 @@ function renderReloj(d) {
       </svg>
       <div class="reloj-cen" id="reloj-cen"></div>
     </div>
-    <div class="reloj-ley">${COL_HORA.map(c => `<span><i style="background:${c[1]};opacity:${c[3]}"></i>${c[2]} ${c[0] ? (c[0] === 75 ? '(75 o más)' : '(50 a 74)') : '(menos de 50)'}</span>`).join('')}${d.horas.some(horaPeligro) ? '<span><i class="ley-pel"></i>Peligro: olas o viento fuertes</span>' : ''}<span><i style="background:#5D7686;height:4px"></i>Noche</span></div>
+    <div class="reloj-ley"><span class="ley-rampa">Menos actividad<i style="width:96px;height:8px;border-radius:4px;background:linear-gradient(90deg,${[10, 35, 55, 70, 82, 97].map(colorRampa).join(',')})"></i>Más actividad</span>${d.horas.some(horaPeligro) ? '<span><i class="ley-pel"></i>Peligro: olas o viento fuertes</span>' : ''}<span><i style="background:#5D7686;height:4px"></i>Noche</span></div>
     <div class="reloj-ctrl"><button type="button" data-rh="-1" aria-label="Hora anterior">‹</button><input type="range" min="0" max="23" step="1" id="reloj-rango" aria-label="Hora del día"><button type="button" data-rh="1" aria-label="Hora siguiente">›</button></div>
     <div class="rdatos" id="reloj-datos"></div>
     <div class="cal-btns" id="reloj-cal"></div>`;
