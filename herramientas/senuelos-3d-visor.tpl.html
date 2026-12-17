@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0C1822">
+<title>Pique · Señuelos en 3D (maqueta)</title>
+<!-- Cada señuelo se arma desde su imagen (Gemini, Pique): el cuerpo se infla con su textura y las potas cuelgan sueltas. three.js (MIT) en lib/three. -->
+<style>
+:root{--fondo:#0C1822;--panel:#12222E;--texto:#E7EFF4;--suave:#9DB2C0;--acento:#4FB6F0;--linea:rgba(255,255,255,.12)}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fondo);color:var(--texto);font-family:Archivo,system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
+.banda{position:sticky;top:0;z-index:5;background:#F2B33D;color:#1B1405;font:600 13px/1.3 system-ui,sans-serif;padding:8px 14px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.banda a{color:#1B1405;font-weight:800}
+main{max-width:560px;margin:0 auto;padding:12px 16px 40px}
+.elegir{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.elegir::-webkit-scrollbar{display:none}
+.elegir button{flex:0 0 auto;border:1px solid var(--linea);background:var(--panel);color:var(--texto);font:600 14px/1 inherit;padding:10px 14px;border-radius:999px;cursor:pointer}
+.elegir button[aria-pressed="true"]{background:var(--acento);color:#0B1620;border-color:var(--acento)}
+h1{font-size:30px;font-weight:800;margin:4px 0 12px;font-stretch:88%}
+.visor{position:relative;height:min(60vh,430px);border-radius:18px;overflow:hidden;background:radial-gradient(120% 90% at 50% 40%,#1B3446 0%,#0C1822 70%);border:1px solid var(--linea);touch-action:none}
+.visor canvas{display:block;width:100%;height:100%}
+.ayuda{position:absolute;left:0;right:0;bottom:10px;text-align:center;font-size:13px;color:var(--suave);pointer-events:none;transition:opacity .4s}
+.cargando{position:absolute;inset:0;display:grid;place-items:center;color:var(--suave);font-size:14px;pointer-events:none}
+.fase{position:absolute;left:12px;right:12px;top:12px;font-size:15px;font-weight:700;line-height:1.3;text-shadow:0 1px 6px rgba(0,0,0,.6);pointer-events:none;opacity:0;transition:opacity .3s}
+.fase small{display:block;font-weight:500;font-size:13px;color:#CFE3EE;margin-top:2px}
+.regla{position:absolute;left:10px;top:0;bottom:0;display:none;flex-direction:column;justify-content:space-between;padding:86px 0 18px;font-size:11px;color:#BFD9E6;pointer-events:none}
+.regla span{background:rgba(12,24,34,.45);padding:2px 6px;border-radius:6px}
+.modo-nado .regla{display:flex}
+.botones{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 6px}
+.btn{appearance:none;border:1px solid var(--linea);background:var(--panel);color:var(--texto);font:700 16px/1.2 inherit;padding:14px 10px;border-radius:14px;cursor:pointer}
+.btn[aria-pressed="true"]{background:var(--acento);color:#0B1620;border-color:var(--acento)}
+.txt p{font-size:17px;line-height:1.45;margin:12px 0}
+.txt .nota{font-size:14px;color:var(--suave)}
+</style>
+</head>
+<body>
+<div class="banda"><span>Maqueta de los señuelos en 3D. La app real no cambia.</span><a href="/">Volver a Pique</a></div>
+<main>
+  <div class="elegir" id="elegir" role="group" aria-label="Elegir señuelo"></div>
+  <h1 id="titulo"></h1>
+  <div class="visor" id="visor">
+    <div class="cargando" id="cargando">Cargando…</div>
+    <div class="fase" id="fase"></div>
+    <div class="regla"><span>Superficie</span><span>Media agua</span><span>Fondo</span></div>
+    <div class="ayuda" id="ayuda">Gíralo con el dedo · pellizca para acercar</div>
+  </div>
+  <div class="botones">
+    <button type="button" class="btn" id="b-girar" aria-pressed="true">Girar</button>
+    <button type="button" class="btn" id="b-nado" aria-pressed="false">Ver cómo trabaja</button>
+  </div>
+  <div class="txt">
+    <p id="que"></p>
+    <p><b>Cómo se usa.</b> <span id="rec"></span></p>
+    <p class="nota">La animación es una referencia: cada modelo nada un poco distinto según su peso, su forma y la velocidad de recogida.</p>
+  </div>
+</main>
+<script type="importmap">{"imports":{"three":"./lib/three/three.module.min.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from './lib/three/OrbitControls.js';
+import { RoomEnvironment } from './lib/three/RoomEnvironment.js';
+
+const ALBUM = __ALBUM__;
+// Cómo trabaja cada uno: nivel (1 superficie, 0 media agua, -1 fondo), tipo de movimiento y textos de cada fase (según la ficha de la app)
+const P = {
+  minnow:   { nivel: -0.05, tipo: 'paleta', f: [['Recogida constante', 'La paleta lo hace bajar y vibrar de lado a lado.'], ['Pausa corta', 'Se detiene: los flotantes suben despacio.']] },
+  jerk:     { nivel: -0.1, tipo: 'jerk', f: [['Tirones cortos con la puntera', 'Se mueve a tirones, como un pez herido.'], ['Pausa', 'Queda quieto. Muchas veces pica aquí.']] },
+  crank:    { nivel: -0.45, tipo: 'paleta', fuerte: true, f: [['Recogida constante', 'La paleta grande lo hace bajar y vibrar fuerte. Más rápido, más hondo.'], ['Pausa', 'Al parar, sube.']] },
+  vib:      { nivel: -0.35, tipo: 'vib', f: [['Recogida', 'Vibra fuerte, sin paleta.'], ['Caída', 'Se hunde rápido hacia el fondo.']] },
+  paseante: { nivel: 0.93, tipo: 'paseante', f: [['Golpes rítmicos de puntera', 'Zigzaguea en la superficie (walking the dog).'], ['Pausa corta', 'Queda flotando.']] },
+  popper:   { nivel: 0.93, tipo: 'popper', f: [['Tirón seco', 'La boca cóncava salpica y hace ruido.'], ['Pausa', 'Queda flotando. Ideal cuando los peces comen arriba.']] },
+  jig:      { nivel: 0.1, tipo: 'jig', f: [['Recogida rápida a tirones', 'El metal pesado avanza a saltos.'], ['Entre tirones', 'Baja rápido.']] },
+  slow:     { nivel: -0.6, tipo: 'slow', f: [['Levanta la caña suave', 'Sube desde el fondo.'], ['Déjalo caer', 'Cae planeando, como un pez herido. La mayoría pica aquí.']] },
+  cuchara:  { nivel: 0, tipo: 'cuchara', f: [['Recogida constante', 'La lámina ondula y brilla.'], ['Más lenta', 'Más lenta para que ondule más.']] },
+  vinilo:   { nivel: -0.8, tipo: 'saltos', cola: true, f: [['Saltito', 'Recoge lento con saltitos cerca del fondo.'], ['Caída', 'Vuelve al fondo. Muchos peces pican en la caída.']] },
+  bucktail: { nivel: -0.8, tipo: 'saltos', f: [['Salto', 'Saltos cerca del fondo.'], ['Pausa', 'El pelo ondula en el agua.']] },
+  potera:   { nivel: -0.4, tipo: 'potera', f: [['Súbela lento', 'Desde bote o muelle, al atardecer o de noche.'], ['Déjala caer', 'Baja despacio, planeando.']] },
+  pluma:    { nivel: 0.7, tipo: 'pluma', f: [['Curricán', 'Arrástrala a velocidad constante detrás del bote.'], ['Curricán', 'Arrástrala a velocidad constante detrás del bote.']] },
+  sabiki:   { nivel: -0.1, tipo: 'sabiki', f: [['Sube la caña lento', 'Sobre un cardumen.'], ['Bájala lento', 'Las plumillas brillan al moverse.']] },
+  mosca:    { nivel: 0.2, tipo: 'mosca', f: [['Tirón corto', 'Tirando la línea con la mano.'], ['Pausa', 'La fibra se abre y se cierra.']] },
+};
+
+const visor = document.getElementById('visor');
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+visor.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+const camera = new THREE.PerspectiveCamera(35, 1, 0.01, 50);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.enablePan = false; controls.minDistance = 0.8; controls.maxDistance = 4.5;
+scene.add(new THREE.HemisphereLight(0xdfefff, 0x1a2a33, 0.45));
+const sol = new THREE.DirectionalLight(0xffffff, 0.9); sol.position.set(1.5, 2.5, 2); scene.add(sol);
+const contra = new THREE.DirectionalLight(0x9fdcff, 0.45); contra.position.set(-2, 0.5, -1.5); scene.add(contra);
+
+/* ---------- Agua (para "cómo trabaja") ---------- */
+const agua = new THREE.Group(); agua.visible = false; scene.add(agua);
+const cArena = document.createElement('canvas'); cArena.width = cArena.height = 512;
+{ const g = cArena.getContext('2d'); g.fillStyle = '#B89A6A'; g.fillRect(0, 0, 512, 512); for (let i = 0; i < 2600; i++) { g.fillStyle = `rgba(${90 + Math.random() * 80},${70 + Math.random() * 60},${40 + Math.random() * 40},${.25 + Math.random() * .4})`; g.fillRect(Math.random() * 512, Math.random() * 512, 2 + Math.random() * 3, 2 + Math.random() * 3); } }
+const texArena = new THREE.CanvasTexture(cArena); texArena.wrapS = texArena.wrapT = THREE.RepeatWrapping; texArena.repeat.set(6, 3); texArena.colorSpace = THREE.SRGBColorSpace;
+const arena = new THREE.Mesh(new THREE.PlaneGeometry(14, 6), new THREE.MeshStandardMaterial({ map: texArena, roughness: 1, color: 0x6F7F80 }));
+arena.rotation.x = -Math.PI / 2; arena.position.y = -1.05; agua.add(arena);
+const superficie = new THREE.Mesh(new THREE.PlaneGeometry(14, 6), new THREE.MeshBasicMaterial({ color: 0x9BE3FF, transparent: true, opacity: 0.18, side: THREE.DoubleSide }));
+superficie.rotation.x = Math.PI / 2; superficie.position.y = 1.05; agua.add(superficie);
+const nP = 260, geoP = new THREE.BufferGeometry(), posP = new Float32Array(nP * 3);
+for (let i = 0; i < nP; i++) { posP[i * 3] = (Math.random() - .5) * 8; posP[i * 3 + 1] = -1 + Math.random() * 2; posP[i * 3 + 2] = (Math.random() - .5) * 3; }
+geoP.setAttribute('position', new THREE.BufferAttribute(posP, 3));
+agua.add(new THREE.Points(geoP, new THREE.PointsMaterial({ color: 0xCFEFFF, size: 0.012, transparent: true, opacity: 0.6 })));
+const geoLinea = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]);
+agua.add(new THREE.Line(geoLinea, new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.55 })));
+// salpicadura (popper)
+const nS = 40, geoS = new THREE.BufferGeometry(), posS = new Float32Array(nS * 3), velS = new Float32Array(nS * 3);
+geoS.setAttribute('position', new THREE.BufferAttribute(posS, 3));
+const salpica = new THREE.Points(geoS, new THREE.PointsMaterial({ color: 0xffffff, size: 0.03, transparent: true, opacity: 0.85 })); agua.add(salpica);
+let vidaS = 0;
+function salpicar(p) { for (let i = 0; i < nS; i++) { posS.set([p.x + 0.05, p.y, p.z], i * 3); velS.set([0.3 + Math.random() * 0.9, 0.6 + Math.random() * 1.2, (Math.random() - .5) * 1.2], i * 3); } vidaS = 0.7; }
+
+/* ---------- Carga de un señuelo ---------- */
+let GEO, senuelo = null, piezas = [], cola = null, AMARRE = new THREE.Vector3(), actual = null;
+const loader = new THREE.TextureLoader();
+const tex = async f => { const t = await loader.loadAsync(f); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+async function cargar(id) {
+  document.getElementById('cargando').style.display = 'grid';
+  if (!GEO) GEO = await fetch('img/3d/senuelos.json').then(r => r.json());
+  const G = GEO[id], s = G.px, aM = (px, py) => [(px - G.cx) * s, -(py - G.cy) * s];
+  const grupo = new THREE.Group(); const nuevasPiezas = []; let nuevaCola = null;
+  if (G.cuerpo) {
+    const C = G.cuerpo, [buf, mapa] = await Promise.all([fetch(`img/3d/${id}.bin`).then(r => r.arrayBuffer()), tex(`img/3d/${id}-cuerpo.webp`)]);
+    const V = new Uint16Array(buf, 0, C.nv * 3), T = new Uint16Array(buf, C.nv * 6, C.nt);
+    const lado = signo => {
+      const pos = new Float32Array(C.nv * 3), uv = new Float32Array(C.nv * 2);
+      for (let i = 0; i < C.nv; i++) {
+        const [x, y] = aM(V[i * 3], V[i * 3 + 1]);
+        pos[i * 3] = x; pos[i * 3 + 1] = y; pos[i * 3 + 2] = signo * (V[i * 3 + 2] / 65535) * C.grosor * s;
+        uv[i * 2] = (V[i * 3] - C.x0) / C.w; uv[i * 2 + 1] = 1 - (V[i * 3 + 1] - C.y0) / C.h;
+      }
+      const idx = new Uint16Array(T); if (signo < 0) for (let k = 0; k < idx.length; k += 3) { const t = idx[k + 1]; idx[k + 1] = idx[k + 2]; idx[k + 2] = t; }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setIndex(new THREE.BufferAttribute(idx, 1)); g.computeVertexNormals();
+      g.userData.base = pos.slice(); return g;
+    };
+    const mat = new THREE.MeshPhysicalMaterial({ map: mapa, emissiveMap: mapa, emissive: 0xffffff, emissiveIntensity: 0.55, roughness: 0.42, clearcoat: 0.7, clearcoatRoughness: 0.1, envMapIntensity: 0.3, side: THREE.DoubleSide });
+    const m1 = new THREE.Mesh(lado(1), mat), m2 = new THREE.Mesh(lado(-1), mat); grupo.add(m1, m2);
+    if (P[id].cola) nuevaCola = [m1.geometry, m2.geometry];
+  }
+  const lamina = async (f, L) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(L.w * s, L.h * s), new THREE.MeshBasicMaterial({ map: await tex(f), transparent: true, alphaTest: 0.12, side: THREE.DoubleSide, depthWrite: false }));
+    return m;
+  };
+  if (G.lam) { const m = await lamina(`img/3d/${id}-lam.webp`, G.lam); const [x, y] = aM(G.lam.x0 + G.lam.w / 2, G.lam.y0 + G.lam.h / 2); m.position.set(x, y, 0); m.renderOrder = 1; grupo.add(m); }
+  for (const p of G.piezas) {
+    const m = await lamina(`img/3d/${p.f}.webp`, p), [px, py] = aM(...p.piv), [mx, my] = aM(p.x0 + p.w / 2, p.y0 + p.h / 2);
+    const piv = new THREE.Group(); piv.position.set(px, py, 0); m.position.set(mx - px, my - py, 0); m.renderOrder = 2; piv.add(m); grupo.add(piv);
+    // ¿cuelga hacia abajo o va detrás (en la cola)?
+    const atras = (mx - px) < -Math.abs(my - py);
+    nuevasPiezas.push({ piv, az: 0, vz: 0, ax: 0, vx: 0, atras });
+  }
+  const [ax, ay] = aM(...G.amarre); AMARRE.set(ax, ay, 0);
+  if (senuelo) scene.remove(senuelo);
+  senuelo = grupo; piezas = nuevasPiezas; cola = nuevaCola; scene.add(senuelo); actual = id;
+  document.getElementById('cargando').style.display = 'none';
+  ponerModo(modo);
+}
+
+/* ---------- Modos ---------- */
+let modo = 'girar', t0 = performance.now(), textoFase = '';
+const fase = document.getElementById('fase'), ayuda = document.getElementById('ayuda');
+const bG = document.getElementById('b-girar'), bN = document.getElementById('b-nado');
+function ponerModo(m) {
+  modo = m; t0 = performance.now(); estado.y = P[actual] ? P[actual].nivel : 0; estado.vy = 0;
+  bG.setAttribute('aria-pressed', m === 'girar'); bN.setAttribute('aria-pressed', m === 'nado');
+  visor.classList.toggle('modo-nado', m === 'nado'); agua.visible = m === 'nado';
+  scene.fog = m === 'nado' ? new THREE.Fog(0x0E4A66, 3.2, 9) : null;
+  visor.style.background = m === 'nado' ? 'linear-gradient(180deg,#2E8DB8 0%,#13506E 45%,#0B2F44 100%)' : '';
+  if (senuelo) { senuelo.rotation.set(0, 0, 0); senuelo.position.set(0, 0, 0); }
+  if (m === 'nado') { const ty = Math.max(-0.35, Math.min(0.45, (P[actual] ? P[actual].nivel : 0) * 0.5)); controls.autoRotate = false; camera.position.set(0.3, ty + 0.05, 3.4); controls.target.set(0.15, ty, 0); fase.style.opacity = 1; ayuda.textContent = 'Puedes girar la vista con el dedo'; }
+  else { controls.autoRotate = true; controls.autoRotateSpeed = 1.4; camera.position.set(0.32, 0.2, 2.25); controls.target.set(0, 0, 0); fase.style.opacity = 0; ayuda.textContent = 'Gíralo con el dedo · pellizca para acercar'; }
+  ayuda.style.opacity = 1; controls.update();
+}
+bG.addEventListener('click', () => ponerModo('girar'));
+bN.addEventListener('click', () => ponerModo('nado'));
+controls.addEventListener('start', () => { controls.autoRotate = false; ayuda.style.opacity = 0; });
+
+/* ---------- Movimiento de cada tipo ---------- */
+const estado = { y: 0, vy: 0 };
+const ease = x => Math.min(1, Math.max(0, x));
+function mover(id, t, dt) {
+  const p = P[id], R = { vel: 0, rx: 0, ry: 0, rz: 0, z: 0, fase: 0 };
+  const suave = (obj, k) => { estado.y += (obj - estado.y) * Math.min(1, dt * k); };
+  const vib = (hz, a) => Math.sin(2 * Math.PI * hz * t) * a;
+  switch (p.tipo) {
+    case 'paleta': { const c = t % 4.6, on = c < 3.3, a = on ? ease(c / .35) : 1 - ease((c - 3.3) / .25), k = p.fuerte ? 1.5 : 1;
+      R.vel = on ? 1.1 * a : 0; R.rx = vib(6.5, .42 * k) * a; R.ry = vib(6.5, .2 * k) * a; R.z = vib(6.5, .012) * a;
+      if (on) { suave(p.nivel, 2.2); R.rz = -0.12 * a * k; } else { estado.y += 0.14 * dt; R.rz = 0.12 * (1 - a); }
+      R.fase = on ? 0 : 1; break; }
+    case 'jerk': { const c = t % 4.2, on = c < 2.4, n = Math.floor(c / .6), d = (c % .6) / .6;
+      if (on) { const golpe = d < .3 ? Math.sin(d / .3 * Math.PI) : 0; R.vel = 2.2 * golpe; R.ry = (n % 2 ? 1 : -1) * .55 * Math.sin(Math.min(1, d / .45) * Math.PI); R.rx = R.ry * .6; suave(p.nivel, 2); }
+      R.fase = on ? 0 : 1; break; }
+    case 'vib': { const c = t % 4.4, on = c < 3;
+      if (on) { R.vel = 1.2; R.rx = vib(12, .18); R.ry = vib(12, .06); suave(p.nivel, 2); R.rz = -.06; } else { estado.y = Math.max(-0.85, estado.y - 0.35 * dt); R.rz = -.35; }
+      R.fase = on ? 0 : 1; break; }
+    case 'paseante': { const c = t % 4.4, on = c < 3.4, n = Math.floor(c / .45), d = (c % .45) / .45;
+      estado.y = p.nivel; if (on) { R.vel = 0.9; R.ry = (n % 2 ? 1 : -1) * .55 * Math.sin(d * Math.PI); R.rx = R.ry * .3; }
+      R.fase = on ? 0 : 1; break; }
+    case 'popper': { const c = t % 1.9, d = c / .25; estado.y = p.nivel;
+      if (c < .25) { R.vel = 2.4 * Math.sin(d * Math.PI); R.rz = .35 * Math.sin(d * Math.PI); if (c < dt * 1.5) salpicar(new THREE.Vector3(AMARRE.x, p.nivel, 0)); }
+      R.fase = c < .5 ? 0 : 1; break; }
+    case 'jig': { const c = t % 1.2;
+      if (c < .35) { const d = c / .35; R.vel = 3 * Math.sin(d * Math.PI); estado.y += 0.5 * dt; R.rz = .25 * Math.sin(d * Math.PI); } else { estado.y -= 0.35 * dt; R.rz = -.3; R.rx = vib(3, .25); }
+      estado.y = Math.max(-0.5, Math.min(0.6, estado.y)); R.fase = c < .35 ? 0 : 1; break; }
+    case 'slow': { const c = t % 4.4, on = c < 1.1;
+      if (on) { const d = c / 1.1; estado.y += 0.75 * dt; R.rz = .9 * Math.sin(d * Math.PI * .9); R.vel = .3; }
+      else { estado.y = Math.max(-0.82, estado.y - 0.24 * dt); R.rx = vib(1.6, .75); R.ry = vib(.8, .5); R.rz = vib(1.1, .35); R.vel = .15; }
+      R.fase = on ? 0 : 1; break; }
+    case 'cuchara': { const c = t % 6, lento = c >= 3.5; R.vel = lento ? .6 : 1.1; R.rx = vib(lento ? 2.2 : 3.4, lento ? .9 : .65); R.ry = vib(lento ? 2.2 : 3.4, .18); suave(p.nivel, 2); R.fase = lento ? 1 : 0; break; }
+    case 'saltos': { const c = t % 2.2;
+      if (c < .45) { const d = c / .45; estado.y += 1.3 * dt; R.vel = 1.1; R.rz = .5 * Math.sin(d * Math.PI); }
+      else { estado.y = Math.max(p.nivel, estado.y - 0.55 * dt); R.vel = estado.y > p.nivel + .01 ? .45 : 0; R.rz = estado.y > p.nivel + .01 ? -.25 : 0; }
+      R.fase = c < .45 ? 0 : 1; break; }
+    case 'potera': { const c = t % 5, on = c < 1.6;
+      if (on) { estado.y += 0.5 * dt; R.rz = .5 * Math.sin(c / 1.6 * Math.PI); R.vel = .35; } else { estado.y = Math.max(-0.85, estado.y - 0.16 * dt); R.rz = -.12; R.rx = vib(.6, .12); R.vel = .2; }
+      R.fase = on ? 0 : 1; break; }
+    case 'pluma': { R.vel = 1.8; R.rx = vib(2, .12); R.ry = vib(1.3, .08); estado.y = p.nivel + vib(.7, .03); break; }
+    case 'sabiki': { const c = t % 4, on = c < 2; estado.y = p.nivel + (on ? ease(c / 2) : 1 - ease((c - 2) / 2)) * .45; R.rz = vib(.5, .05); R.fase = on ? 0 : 1; break; }
+    case 'mosca': { const c = t % 1.6;
+      if (c < .3) { const d = c / .3; R.vel = 2 * Math.sin(d * Math.PI); } else { estado.y -= 0.05 * dt; }
+      suave(p.nivel, .8); R.rz = c < .3 ? .08 : -.05; R.fase = c < .3 ? 0 : 1; break; }
+  }
+  return R;
+}
+
+/* ---------- Bucle ---------- */
+let avance = 0, ultimo = performance.now();
+function animar(ahora) {
+  const dt = Math.min(0.05, (ahora - ultimo) / 1000); ultimo = ahora;
+  const t = (ahora - t0) / 1000;
+  let vel = 0;
+  if (senuelo && actual) {
+    if (modo === 'nado') {
+      const R = mover(actual, t, dt); vel = R.vel;
+      senuelo.position.set(0, estado.y, R.z); senuelo.rotation.set(R.rx, R.ry, R.rz);
+      avance += vel * dt; texArena.offset.x = (avance * 0.43) % 1;
+      const p = geoP.attributes.position; for (let i = 0; i < nP; i++) { let x = p.getX(i) - vel * dt; if (x < -4) x += 8; p.setX(i, x); } p.needsUpdate = true;
+      const tie = AMARRE.clone(); senuelo.localToWorld(tie); geoLinea.setFromPoints([tie, new THREE.Vector3(3.2, 1.05, 0)]);
+      const [tt, dd] = P[actual].f[R.fase], txt = `${tt}<small>${dd}</small>`; if (txt !== textoFase) { fase.innerHTML = txt; textoFase = txt; }
+      if (vidaS > 0) { vidaS -= dt; for (let i = 0; i < nS; i++) { velS[i * 3 + 1] -= 3 * dt; for (let k = 0; k < 3; k++) posS[i * 3 + k] += velS[i * 3 + k] * dt; } geoS.attributes.position.needsUpdate = true; salpica.material.opacity = Math.max(0, vidaS / .7); } else salpica.material.opacity = 0;
+      if (cola) { const w = Math.sin(2 * Math.PI * 5 * t) * Math.min(1, vel); for (const g of cola) { const b = g.userData.base, pos = g.attributes.position; for (let i = 0; i < pos.count; i++) { const x = b[i * 3]; pos.array[i * 3 + 2] = b[i * 3 + 2] + (x < -0.2 ? w * (-0.2 - x) * 0.35 : 0); } pos.needsUpdate = true; } }
+    } else {
+      // en vitrina se mece suave, para que las potas cuelguen y se muevan solas
+      senuelo.rotation.set(Math.sin(t * 1.3) * 0.12, 0, Math.sin(t * 0.9) * 0.1);
+    }
+    // potas: péndulos con gravedad, inercia y roce del agua
+    const rz = senuelo.rotation.z, rx = senuelo.rotation.x, agua_ = modo === 'nado';
+    for (const pz of piezas) {
+      const objZ = (pz.atras ? 0.5 : 1) * -rz - (agua_ ? 0.45 * Math.min(1.5, vel) * (pz.atras ? 0.3 : 1) : 0);
+      const objX = (pz.atras ? 0.4 : 1) * -rx;
+      const K = 55, Cd = agua_ ? 6 : 2.5;
+      pz.vz += (K * (objZ - pz.az) - Cd * pz.vz) * dt; pz.az += pz.vz * dt;
+      pz.vx += (K * (objX - pz.ax) - Cd * pz.vx) * dt; pz.ax += pz.vx * dt;
+      pz.piv.rotation.set(pz.ax, 0, pz.az);
+    }
+  }
+  controls.update(); renderer.render(scene, camera); requestAnimationFrame(animar);
+}
+function ajustar() { const w = visor.clientWidth, h = visor.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+new ResizeObserver(ajustar).observe(visor); ajustar();
+
+/* ---------- Selector ---------- */
+const elegir = document.getElementById('elegir');
+elegir.innerHTML = Object.entries(ALBUM).map(([id, a]) => `<button type="button" data-s="${id}" aria-pressed="false">${a.n}</button>`).join('');
+async function mostrar(id) {
+  const a = ALBUM[id]; document.getElementById('titulo').textContent = a.n; document.getElementById('que').textContent = a.que; document.getElementById('rec').textContent = a.rec;
+  elegir.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === id));
+  const b = elegir.querySelector(`[data-s="${id}"]`); if (b) b.scrollIntoView({ inline: 'center', block: 'nearest' });
+  history.replaceState(null, '', `?s=${id}`); await cargar(id);
+}
+elegir.addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (b) mostrar(b.dataset.s); });
+const pedido = new URLSearchParams(location.search).get('s');
+mostrar(ALBUM[pedido] ? pedido : 'minnow');
+requestAnimationFrame(animar);
+window.__s = { mostrar, ponerModo };
+</script>
+</body>
+</html>
