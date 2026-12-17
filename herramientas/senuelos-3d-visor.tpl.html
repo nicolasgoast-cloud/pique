@@ -35,6 +35,12 @@ h1{font-size:30px;font-weight:800;margin:4px 0 12px;font-stretch:88%}
 .btn[aria-pressed="true"]{background:var(--acento);color:#0B1620;border-color:var(--acento)}
 .txt p{font-size:17px;line-height:1.45;margin:12px 0}
 .txt .nota{font-size:14px;color:var(--suave)}
+.embed .banda,.embed .elegir,.embed h1,.embed .txt{display:none}
+.embed body,.embed{background:transparent}
+.embed main{padding:0;max-width:none}
+.embed .visor{height:calc(100vh - 74px);border-radius:14px}
+.embed .botones{margin:8px 0 0}
+.embed .btn{padding:12px 8px;font-size:15px}
 </style>
 </head>
 <body>
@@ -63,6 +69,8 @@ h1{font-size:30px;font-weight:800;margin:4px 0 12px;font-stretch:88%}
 import * as THREE from 'three';
 import { OrbitControls } from './lib/three/OrbitControls.js';
 import { RoomEnvironment } from './lib/three/RoomEnvironment.js';
+const Q = new URLSearchParams(location.search), EMBED = Q.has('embed');
+if (EMBED) document.documentElement.classList.add('embed');
 
 const ALBUM = __ALBUM__;
 // Cómo trabaja cada uno: nivel (1 superficie, 0 media agua, -1 fondo), tipo de movimiento y textos de cada fase (según la ficha de la app)
@@ -175,7 +183,7 @@ async function cargar(id) {
 }
 
 /* ---------- Modos ---------- */
-let modo = 'girar', t0 = performance.now(), textoFase = '';
+let modo = Q.get('modo') === 'nado' ? 'nado' : 'girar', t0 = performance.now(), textoFase = '';
 const fase = document.getElementById('fase'), ayuda = document.getElementById('ayuda');
 const bG = document.getElementById('b-girar'), bN = document.getElementById('b-nado');
 function ponerModo(m) {
@@ -290,7 +298,7 @@ async function mostrar(id) {
   const a = ALBUM[id]; document.getElementById('titulo').textContent = a.n; document.getElementById('que').textContent = a.que; document.getElementById('rec').textContent = a.rec;
   elegir.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === id));
   const b = elegir.querySelector(`[data-s="${id}"]`); if (b) b.scrollIntoView({ inline: 'center', block: 'nearest' });
-  history.replaceState(null, '', `?s=${id}`); await cargar(id);
+  if (!EMBED) history.replaceState(null, '', `?s=${id}`); await cargar(id);
 }
 elegir.addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (b) mostrar(b.dataset.s).catch(err => { document.getElementById('cargando').textContent = 'No se pudo cargar. Recarga la página.'; }); });
 const pedido = new URLSearchParams(location.search).get('s');
