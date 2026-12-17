@@ -25,7 +25,9 @@ h1{font-size:30px;font-weight:800;margin:4px 0 12px;font-stretch:88%}
 .cargando{position:absolute;inset:0;display:grid;place-items:center;color:var(--suave);font-size:14px;pointer-events:none}
 .fase{position:absolute;left:12px;right:12px;top:12px;font-size:15px;font-weight:700;line-height:1.3;text-shadow:0 1px 6px rgba(0,0,0,.6);pointer-events:none;opacity:0;transition:opacity .3s}
 .fase small{display:block;font-weight:500;font-size:13px;color:#CFE3EE;margin-top:2px}
-.regla{position:absolute;left:10px;top:0;bottom:0;display:none;flex-direction:column;justify-content:space-between;padding:86px 0 18px;font-size:11px;color:#BFD9E6;pointer-events:none}
+.fase .paso{opacity:.42;transition:opacity .6s;margin-bottom:6px;padding-left:12px;border-left:3px solid transparent}
+.fase .paso.activo{opacity:1;border-left-color:#4FB6F0}
+.regla{position:absolute;left:10px;top:0;bottom:0;display:none;flex-direction:column;justify-content:space-between;padding:118px 0 18px;font-size:11px;color:#BFD9E6;pointer-events:none}
 .regla span{background:rgba(12,24,34,.45);padding:2px 6px;border-radius:6px}
 .modo-nado .regla{display:flex}
 .botones{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 6px}
@@ -120,7 +122,7 @@ let vidaS = 0;
 function salpicar(p) { for (let i = 0; i < nS; i++) { posS.set([p.x + 0.05, p.y, p.z], i * 3); velS.set([0.3 + Math.random() * 0.9, 0.6 + Math.random() * 1.2, (Math.random() - .5) * 1.2], i * 3); } vidaS = 0.7; }
 
 /* ---------- Carga de un señuelo ---------- */
-const VER = '12170431'; let GEO, senuelo = null, turno = 0, piezas = [], cola = null, AMARRE = new THREE.Vector3(), actual = null;
+const VER = '12171112'; let GEO, senuelo = null, turno = 0, piezas = [], cola = null, AMARRE = new THREE.Vector3(), actual = null;
 const loader = new THREE.TextureLoader();
 const tex = async f => { const t = await loader.loadAsync(f + '?v=' + VER); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
 async function cargar(id) {
@@ -159,11 +161,10 @@ async function cargar(id) {
   if (G.lam) { const m = await lamina(`img/3d/${id}-lam.webp`, G.lam); const [x, y] = aM(G.lam.x0 + G.lam.w / 2, G.lam.y0 + G.lam.h / 2); m.position.set(x, y, 0); m.renderOrder = 1; grupo.add(m); }
   for (const p of G.piezas) {
     const m = await lamina(`img/3d/${p.f}.webp`, p), [px, py] = aM(...p.piv), [mx, my] = aM(p.x0 + p.w / 2, p.y0 + p.h / 2);
-    const piv = new THREE.Group(); piv.position.set(px, py, 0); m.position.set(mx - px, my - py, 0); m.renderOrder = 2; piv.add(m);
-    const cruz = new THREE.Group(); const m2 = m.clone(); cruz.add(m2); cruz.rotation.y = Math.PI / 2; piv.add(cruz); grupo.add(piv);
+    const piv = new THREE.Group(), gira = new THREE.Group(); piv.position.set(px, py, 0); m.position.set(mx - px, my - py, 0); m.renderOrder = 2; gira.add(m); piv.add(gira); grupo.add(piv);
     // ¿cuelga hacia abajo o va detrás (en la cola)?
     const atras = (mx - px) < -Math.abs(my - py);
-    nuevasPiezas.push({ piv, az: 0, vz: 0, ax: 0, vx: 0, atras });
+    nuevasPiezas.push({ piv, gira, az: 0, vz: 0, ax: 0, vx: 0, atras });
   }
   const [ax, ay] = aM(...G.amarre); AMARRE.set(ax, ay, 0);
   if (mio !== turno) return; // llegó otro pedido mientras cargaba
@@ -178,7 +179,7 @@ let modo = 'girar', t0 = performance.now(), textoFase = '';
 const fase = document.getElementById('fase'), ayuda = document.getElementById('ayuda');
 const bG = document.getElementById('b-girar'), bN = document.getElementById('b-nado');
 function ponerModo(m) {
-  modo = m; t0 = performance.now(); estado.y = P[actual] ? P[actual].nivel : 0; estado.vy = 0;
+  modo = m; t0 = performance.now(); estado.y = P[actual] ? P[actual].nivel : 0; estado.vy = 0; Object.assign(S_, { rx: 0, ry: 0, rz: 0, z: 0, y: estado.y });
   bG.setAttribute('aria-pressed', m === 'girar'); bN.setAttribute('aria-pressed', m === 'nado');
   visor.classList.toggle('modo-nado', m === 'nado'); agua.visible = m === 'nado';
   scene.fog = m === 'nado' ? new THREE.Fog(0x0E4A66, 3.2, 9) : null;
@@ -186,7 +187,7 @@ function ponerModo(m) {
   if (senuelo) { senuelo.rotation.set(0, 0, 0); senuelo.position.set(0, 0, 0); }
   controls.minPolarAngle = m === 'nado' ? Math.PI * 0.47 : 0; controls.maxPolarAngle = m === 'nado' ? Math.PI * 0.56 : Math.PI;
   controls.minAzimuthAngle = m === 'nado' ? -0.7 : -Infinity; controls.maxAzimuthAngle = m === 'nado' ? 0.7 : Infinity;
-  if (m === 'nado') { const ty = Math.max(-0.35, Math.min(0.45, (P[actual] ? P[actual].nivel : 0) * 0.5)); controls.autoRotate = false; camera.position.set(0.3, ty + 0.05, 3.4); controls.target.set(0.15, ty, 0); fase.style.opacity = 1; ayuda.textContent = 'Puedes girar la vista con el dedo'; }
+  if (m === 'nado') { const ty = Math.max(-0.35, Math.min(0.78, (P[actual] ? P[actual].nivel : 0) * 0.82)); controls.autoRotate = false; camera.position.set(0.3, ty + 0.05, 3.4); controls.target.set(0.15, ty, 0); fase.style.opacity = 1; ayuda.textContent = 'Puedes girar la vista con el dedo'; }
   else { controls.autoRotate = true; controls.autoRotateSpeed = 1.4; camera.position.set(0.32, 0.2, 2.25); controls.target.set(0, 0, 0); fase.style.opacity = 0; ayuda.textContent = 'Gíralo con el dedo · pellizca para acercar'; }
   ayuda.style.opacity = 1; controls.update();
 }
@@ -195,7 +196,7 @@ bN.addEventListener('click', () => ponerModo('nado'));
 controls.addEventListener('start', () => { controls.autoRotate = false; ayuda.style.opacity = 0; });
 
 /* ---------- Movimiento de cada tipo ---------- */
-const estado = { y: 0, vy: 0 };
+const estado = { y: 0, vy: 0 }; const S_ = { rx: 0, ry: 0, rz: 0, z: 0, y: 0 };
 const ease = x => Math.min(1, Math.max(0, x));
 function mover(id, t, dt) {
   const p = P[id], R = { vel: 0, rx: 0, ry: 0, rz: 0, z: 0, fase: 0 };
@@ -250,12 +251,14 @@ function animar(ahora) {
   let vel = 0;
   if (senuelo && actual) {
     if (modo === 'nado') {
-      const R = mover(actual, t, dt); vel = R.vel;
-      senuelo.position.set(0, estado.y, R.z); senuelo.rotation.set(R.rx, R.ry, R.rz);
+      const LENTO = 0.6, R = mover(actual, t * LENTO, dt * LENTO); vel = R.vel * LENTO;
+      const k = 1 - Math.exp(-dt * 9); for (const c of ['rx', 'ry', 'rz', 'z']) S_[c] += (R[c] - S_[c]) * k; S_.y += (estado.y - S_.y) * (1 - Math.exp(-dt * 6));
+      senuelo.position.set(0, S_.y, S_.z); senuelo.rotation.set(S_.rx, S_.ry, S_.rz);
       avance += vel * dt; texArena.offset.x = (avance * 0.43) % 1;
       const p = geoP.attributes.position; for (let i = 0; i < nP; i++) { let x = p.getX(i) - vel * dt; if (x < -4) x += 8; p.setX(i, x); } p.needsUpdate = true;
       const tie = AMARRE.clone(); senuelo.localToWorld(tie); geoLinea.setFromPoints([tie, new THREE.Vector3(3.2, 1.05, 0)]);
-      const [tt, dd] = P[actual].f[R.fase], txt = `${tt}<small>${dd}</small>`; if (txt !== textoFase) { fase.innerHTML = txt; textoFase = txt; }
+      const F = P[actual].f, txt = (F[0][0] === F[1][0] ? [F[0]] : F).map(([a, b], i) => `<div class="paso${i === R.fase || F[0][0] === F[1][0] ? ' activo' : ''}"><b>${a}</b><small>${b}</small></div>`).join('');
+      if (txt !== textoFase) { fase.innerHTML = txt; textoFase = txt; }
       if (vidaS > 0) { vidaS -= dt; for (let i = 0; i < nS; i++) { velS[i * 3 + 1] -= 3 * dt; for (let k = 0; k < 3; k++) posS[i * 3 + k] += velS[i * 3 + k] * dt; } geoS.attributes.position.needsUpdate = true; salpica.material.opacity = Math.max(0, vidaS / .7); } else salpica.material.opacity = 0;
       if (cola) { const w = Math.sin(2 * Math.PI * 5 * t) * Math.min(1, vel); for (const g of cola) { const b = g.userData.base, pos = g.attributes.position; for (let i = 0; i < pos.count; i++) { const x = b[i * 3]; pos.array[i * 3 + 2] = b[i * 3 + 2] + (x < -0.2 ? w * (-0.2 - x) * 0.35 : 0); } pos.needsUpdate = true; } }
     } else {
@@ -271,6 +274,7 @@ function animar(ahora) {
       pz.vz += (K * (objZ - pz.az) - Cd * pz.vz) * dt; pz.az += pz.vz * dt;
       pz.vx += (K * (objX - pz.ax) - Cd * pz.vx) * dt; pz.ax += pz.vx * dt;
       pz.piv.rotation.set(pz.ax, 0, pz.az);
+      const cam = pz.piv.worldToLocal(camera.position.clone()); pz.gira.rotation.y = Math.atan2(cam.x, cam.z) * (pz.atras ? 0 : 1);
     }
   }
   brilloLuz.position.set(Math.cos(ahora / 1600) * 1.6, 0.9, 1.4 + Math.sin(ahora / 1600) * 0.6);
