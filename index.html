@@ -556,6 +556,11 @@ html[data-tema="claro"] .leaflet-control-attribution{background:rgba(255,255,255
 .con-foto .pd .seg{background:rgba(10,15,20,.6)}.con-foto .pd .pd-chips .btn,.con-foto .pd .btn:not(.prim){background:rgba(10,15,20,.62);color:#F3EEE3;border-color:rgba(243,238,227,.28)}.con-foto .pd-otro span{color:#E3DDD0}.con-foto .pd-otro select{background:rgba(10,15,20,.7);color:#F3EEE3}
 .pt-esp{margin:8px 0 0;font-size:14px;line-height:1.35;color:var(--suave)}.pt-esp b{color:var(--texto)}
 .album-gal{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0}
+.alb.guia{border-style:solid;border-color:rgba(255,255,255,.12);color:var(--suave,#9DB2C0)}.alb.guia b{color:var(--texto)}.alb.guia .alb-ilus{filter:none;opacity:1}
+.alb.guia.tengo{border-color:rgba(79,182,240,.45)}.alb.guia.tengo small{color:var(--acento,#4FB6F0);font-weight:600}
+.alb-3d{border-radius:14px;overflow:hidden;background:#1B2A35}.alb-3d .alb-ilus{width:100%;filter:none;opacity:1;mix-blend-mode:normal}
+.alb-3d.vivo{background:#0C1822}.alb-3d iframe{display:block;width:100%;height:min(520px,72vh);border:0}
+.alb-3d-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 4px}
 .alb{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:8px 12px 10px;border-radius:12px;background:rgba(255,255,255,.04);border:1px dashed rgba(255,255,255,.18);color:rgba(150,170,185,.35);font:inherit;cursor:pointer;text-align:left}
 .alb svg{width:78%;align-self:center;height:auto}.alb span{display:flex;flex-direction:column;min-width:0}.alb b{font-size:13.5px;line-height:1.15;color:var(--suave);font-weight:600}.alb small{font-size:11.5px;line-height:1.2;color:var(--suave);opacity:.8}
 .alb.si{border-style:solid;border-color:rgba(79,182,240,.45);color:var(--acento,#4FB6F0);background:rgba(79,182,240,.08)}.alb.si b{color:var(--texto)}
@@ -2823,9 +2828,8 @@ function panelCaja() {
   const grupo = k => c.filter(x => x.k === k);
   const tile = x => { const n = pecesConItem(x); return `<button type="button" class="caja-tile" data-d="caja-ver" data-id="${x.id}" aria-label="Ver ${escH(textoItem(x))}"><span class="ft">${x.foto ? `<img src="${x.foto}" alt="" loading="lazy">` : ICO_SEN[tipoIcono(x)]}</span><b>${escH(textoItem(x))}</b><small>${n ? `${n} ${n === 1 ? 'pez' : 'peces'}` : 'Sin capturas aún'}</small></button>`; };
   const fila = x => { const n = pecesConItem(x); return `<li>${miniItem(x)}<span>${escH(textoItem(x))}<small>${TIPO_CAJA[x.k]}${n ? `, ${n} ${n === 1 ? 'pez' : 'peces'}` : ''}</small></span><button type="button" class="quitar" data-d="caja-editar" data-id="${x.id}" aria-label="Editar ${escH(x.cual)}">Editar</button><button type="button" class="quitar reco" data-d="caja-reco" data-id="${x.id}" aria-label="Recomendar ${escH(x.cual)}">Recomendar</button></li>`; };
-  return `<div class="panel" id="p-caja"><h3>Mi caja</h3>
-    <p class="nota" style="margin:0 0 10px">Guarda tus señuelos, carnadas y equipos. Al registrar una captura los eliges con un toque, y aquí ves cuántos peces sacaste con cada uno.</p>
-    ${panelAlbum()}
+  return `<div class="panel" id="p-caja"><h3>Mis señuelos</h3>
+    <p class="nota" style="margin:0 0 10px">Lo que tienes en tu caja de verdad, con tu foto: señuelos, carnadas y equipos. Al registrar una captura los eliges con un toque, y aquí ves cuántos peces sacaste con cada uno.</p>
     ${['senuelo', 'carnada', 'cana', 'carrete', 'linea', 'leader', 'equipo'].filter(k => grupo(k).length).map(k => `<p class="caja-gt">${TIPO_CAJA[k]}${grupo(k).length > 1 ? 's' : ''}</p><div class="caja-gal">${grupo(k).map(tile).join('')}</div>`).join('')}
     ${c.length ? '<p class="nota" style="margin:-4px 0 12px">Toca una imagen para verla en grande, editarla o recomendarla.</p>' : ''}
     <form id="f-caja" class="caja-form">
@@ -3094,7 +3098,13 @@ const NOV_JUEVES = { v: '21.7', desde: '2026-12-17T00:00:00-03:00', items: [
   ['La rueda primero', 'Ahora Pronóstico abre con la rueda hora a hora: mientras más intenso el azul, mejor la hora.'],
   ['Tu licencia en el teléfono', 'Ahora puedes guardar tu licencia de pesca en Pique y abrirla sin señal, también desde el botón SOS. Está en Diario, Respaldo y licencia.']
 ] };
-const NOVEDADES = [NOV_JUEVES, NOV_MARTES, NOV_PROX].find(n => Date.now() >= new Date(n.desde).getTime()) || NOV_ANTES;
+const NOV_MARTES22 = { v: '21.8', desde: '2026-12-22T00:00:00-03:00', items: [
+  ['Señuelos en 3D', 'Ahora en Caja puedes girar cada señuelo con el dedo y ver cómo trabaja bajo el agua: cómo nada, cuándo hacer la pausa y dónde atar la línea.'],
+  ['Tus señuelos aparte', 'Ahora la guía de señuelos más usados queda abierta para todos, y abajo, en Mis señuelos, guardas los tuyos con tu foto.'],
+  ['Comparte cómo viene', 'Ahora puedes mandar a tu grupo una imagen con cómo viene la pesca en tu playa los próximos días. Está en Pronóstico.'],
+  ['Cuenta cómo te fue', 'Ahora, después de revisar una playa, Pique te pregunta cómo te fue. Con tu respuesta el pronóstico mejora para todos.']
+] };
+const NOVEDADES = [NOV_MARTES22, NOV_JUEVES, NOV_MARTES, NOV_PROX].find(n => Date.now() >= new Date(n.desde).getTime()) || NOV_ANTES;
 function abrirNovedades() {
   store.set('novedades', NOVEDADES.v);
   abrirHoja(`<div class="sos-cab"><h2 id="hoja-tit" style="color:var(--texto)">Novedades de Pique</h2><button type="button" class="sos-cerrar" data-h="cerrar">Cerrar</button></div>
@@ -3906,6 +3916,7 @@ function abrirItemCaja(id) {
     ${it.foto ? `<img class="cv-foto" src="${it.foto}" alt="${escH(textoItem(it))}">` : `<div class="cv-ico">${ICO_SEN[tipoIcono(it)]}</div>`}
     <dl class="cv-dl"><dt>Tipo</dt><dd>${TIPO_CAJA[it.k]}</dd>${it.color ? `<dt>Color</dt><dd>${escH(it.color)}</dd>` : ''}${it.peso ? `<dt>Peso</dt><dd>${escH(String(it.peso))} g</dd>` : ''}
     <dt>Capturas</dt><dd>${u.peces ? `${u.peces} ${u.peces === 1 ? 'pez' : 'peces'}${u.especies.length ? `: ${u.especies.map(escH).join(', ')}` : ''}` : 'Todavía ninguna'}</dd></dl>
+    ${(() => { const ta = tipoAlbum(it); return ta ? `<button type="button" class="btn prim grande" data-alb-ver="${ta.id}" style="width:100%;margin:4px 0 10px">Ver cómo trabaja (${ta.n})</button>` : ''; })()}
     ${(() => { const ar = armadosDeItem(it); return ar.length ? `<div class="cv-armar"><b>¿Cómo lo armo?</b>${ar.map(a => `<button type="button" class="enlace-nudo" data-ir-guia="armados" data-ir-armado="${a.id}">${a.nombre}</button>`).join('')}</div>` : ''; })()}
     <div class="cal-btns"><button type="button" class="btn prim" data-h="cv-reco" data-id="${it.id}">Recomendar a un amigo</button><button type="button" class="btn" data-h="cv-editar" data-id="${it.id}">Editar</button></div>`);
 }
@@ -4389,7 +4400,7 @@ function renderDiario() {
   const nAm = new Set((D.amigos || []).map(r => r.de)).size;
   { const ga = $('#g-armados'); if (ga && ga.closest('#diario')) $('#g-mar').before(ga); }
   const enCaja = S.vista === 'caja';
-  const subs = enCaja ? [['caja', 'Señuelos y álbum'], ['nudos', 'Nudos'], ['armados', 'Armados']] : [['capturas', 'Capturas'], ['stats', 'Estadísticas'], ['amigos', `Amigos${nAm ? ` (${nAm})` : ''}`], ['mas', 'Respaldo y licencia']];
+  const subs = enCaja ? [['caja', 'Señuelos'], ['nudos', 'Nudos'], ['armados', 'Armados']] : [['capturas', 'Capturas'], ['stats', 'Estadísticas'], ['amigos', `Amigos${nAm ? ` (${nAm})` : ''}`], ['mas', 'Respaldo y licencia']];
   if (!subs.some(x => x[0] === sub)) { const otra = ['caja', 'nudos', 'armados'].includes(sub) ? '#caja' : '#diario'; if (D.sub && !S.tabNav && location.hash !== otra) { location.hash = otra; return; } D.sub = subs[0][0]; return renderDiario(); }
   const cab = enCaja ? `<div class="diario-cab"><div><h2>Caja de pesca</h2><p>Tus señuelos, los nudos y cómo armar la línea para cada pez.</p></div></div>
     <nav class="subtabs" aria-label="Secciones de la caja">${subs.map(([k, t]) => `<button type="button" data-sub="${k}" aria-pressed="${k === sub}">${t}</button>`).join('')}</nav>` : `<div class="diario-cab"><div><h2>Diario del pescador</h2><p>${todas.length ? `${nPeces} ${nPeces === 1 ? 'pez' : 'peces'}, ${nEsp} ${nEsp === 1 ? 'especie' : 'especies'}${nDev ? `, ${nDev} ${nDev === 1 ? 'devuelto' : 'devueltos'} al agua` : ''}` : 'Tus capturas, con foto, lugar y condiciones.'}</p></div>
@@ -4416,7 +4427,7 @@ function renderDiario() {
     ${lista.filter(r => !r.sin).length ? `<button type="button" class="btn" data-d="enviar-lista" style="width:100%">Enviar ${D.filtroEsp || D.filtroLugar ? 'estas capturas' : 'mi diario'} a un amigo</button>` : ''}`;
   }
   if (sub === 'stats') cuerpo = `${tuTemporada()}${tuAporte()}${estadisticas(todas) || `${jornadas().length ? `<div class="panel">${htmlJornadas()}</div>` : ''}<p class="nota">Registra tu primera captura para ver tus estadísticas.</p>`}`;
-  if (sub === 'caja') cuerpo = panelCaja();
+  if (sub === 'caja') cuerpo = panelGuiaSen() + panelCaja();
   if (sub === 'nudos') cuerpo = htmlNudos();
   if (sub === 'armados') cuerpo = '<div id="arm-slot"></div>';
   if (sub === 'amigos') cuerpo = panelAmigos() + panelRecos();
@@ -4840,6 +4851,11 @@ function especiesAlbum(a) {
   return Object.entries(SENUELOS).filter(([n, l]) => l.some(x => a.re.test(minus(x.s)) || (a.id === 'cuchara' && /cuchar/.test(minus(x.s))))).map(([n]) => n)
     .filter(n => { const e = ESPECIES.find(x => x.nombre === n); return e && (!e.zonas || e.zonas.includes(zona)); });
 }
+function panelGuiaSen() {
+  return `<div class="panel" id="p-guia-sen"><h3>Señuelos más usados</h3>
+    <p class="nota" style="margin:0 0 8px">Toca uno para verlo en 3D, ver cómo trabaja y qué pez lo ataca en tu zona.</p>
+    <div class="album-gal guia">${ALBUM.map(a => { const t = itemsAlbum(a).length; return `<button type="button" class="alb guia${t ? ' tengo' : ''}" data-album="${a.id}" aria-label="${a.n}, ${a.sub}${t ? `, tienes ${t}` : ''}">${silAlbum(a)}<span><b>${a.n}</b><small>${t ? `✓ Tienes ${t}` : a.sub}</small></span></button>`; }).join('')}</div></div>`;
+}
 function panelAlbum() {
   const ok = ALBUM.filter(a => itemsAlbum(a).length).length;
   const propios = miCaja().filter(it => it.k === 'senuelo' && !tipoAlbum(it));
@@ -4858,25 +4874,33 @@ function fotoAlbum(a) {
 const silAlbum = a => a.img ? `<img class="alb-ilus" src="${a.img}" alt="" loading="lazy">` : a.svg;
 const visualAlbum = a => { const f = fotoAlbum(a); return f ? `<img class="alb-foto" src="${f.foto}" alt="">` : silAlbum(a); };
 function tarjetaAlbum() {
-  const ok = ALBUM.filter(a => itemsAlbum(a).length), resto = ALBUM.filter(a => !itemsAlbum(a).length), muestra = [...ok, ...resto].slice(0, 6);
-  return `<button type="button" class="panel alb-tarjeta" data-ir-album><span class="alb-tt"><b>Tu álbum de señuelos</b><small>${ok.length} de ${ALBUM.length}</small></span>
-    <span class="alb-barra"><i style="width:${Math.round(100 * ok.length / ALBUM.length)}%"></i></span>
-    <span class="alb-mini">${muestra.map(a => `<span class="${itemsAlbum(a).length ? 'si' : ''}">${silAlbum(a)}</span>`).join('')}</span>
-    <span class="nota">${ok.length ? 'Toca para ver tu caja y completar el álbum.' : 'Agrega tus señuelos a la caja y ve completando el álbum.'}</span></button>`;
+  const muestra = ['minnow', 'popper', 'slow', 'vinilo', 'cuchara', 'potera'].map(id => ALBUM.find(a => a.id === id)).filter(Boolean);
+  return `<button type="button" class="panel alb-tarjeta" data-ir-album><span class="alb-tt"><b>Señuelos en 3D</b><small>${ALBUM.length}</small></span>
+    <span class="alb-mini guia">${muestra.map(a => `<span class="si">${silAlbum(a)}</span>`).join('')}</span>
+    <span class="nota">Gíralos, mira cómo trabaja cada uno y cuál sirve en tu zona. Está en Caja.</span></button>`;
 }
-function abrirAlbum(id) {
+function abrirAlbum(id, ver3d) {
   const a = ALBUM.find(x => x.id === id); if (!a) return;
   const its = itemsAlbum(a), esp = especiesAlbum(a), peces = its.reduce((n, it) => n + pecesConItem(it), 0);
   abrirHoja(`<div class="sos-cab"><h2 id="hoja-tit" style="color:var(--texto)">${a.n}</h2><button type="button" class="sos-cerrar" data-h="cerrar">Cerrar</button></div>
-    <div class="alb-grande${its.length ? ' si' : ''}">${visualAlbum(a)}</div>
-    <label class="btn alb-foto-btn"><input type="file" accept="image/*" class="sr" id="alb-file" data-alb="${a.id}">📷 ${fotoAlbum(a) ? 'Cambiar la foto' : its.length ? '¿Quieres agregar la foto de tu señuelo? Toca aquí' : 'Sácale una foto a tu señuelo y agrégalo'}</label>
-    ${a.tambien ? `<p class="nota" style="margin:-4px 0 8px">También le dicen ${a.tambien}.</p>` : ''}
+    <div class="alb-3d" id="alb-3d">${silAlbum(a)}</div>
+    <div class="alb-3d-btns" id="alb-3d-btns"><button type="button" class="btn" data-alb3d="girar" data-id="${a.id}">Girar en 3D</button><button type="button" class="btn prim" data-alb3d="nado" data-id="${a.id}">Ver cómo trabaja</button></div>
+    ${a.tambien ? `<p class="nota" style="margin:8px 0">También le dicen ${a.tambien}.</p>` : ''}
     <p>${a.que}</p><p><b>Cómo se usa.</b> ${a.rec}</p>
     ${a.nudo ? `<p><b>Cómo atarlo:</b> ${linkNudo(a.nudo)}${a.nudo === 'lazo' ? '. El lazo deja nadar libre al señuelo.' : ''}</p>` : ''}
     <p><b>En tu zona lo atacan:</b> ${esp.length ? esp.join(', ') : 'el grupo aún no lo confirma. Si te funcionó, cuéntanos.'}</p>
-    ${its.length ? `<p class="sen-tu">En tu caja: ${its.map(it => escH(textoItem(it))).join('; ')}. ${peces ? `${peces} ${peces === 1 ? 'pez' : 'peces'} en tu diario.` : 'Aún sin capturas con él.'}</p>`
-      : `<p class="nota">Aún no está en tu caja. Cuando lo tengas, agrégalo y se desbloquea.</p><button type="button" class="btn prim grande" data-album-tengo="${a.id}" style="width:100%">Ya lo tengo</button>`}`);
+    ${its.length ? `<p class="sen-tu">✓ En Mis señuelos: ${its.map(it => escH(textoItem(it))).join('; ')}. ${peces ? `${peces} ${peces === 1 ? 'pez' : 'peces'} en tu diario.` : 'Aún sin capturas con él.'}</p>`
+      : `<button type="button" class="btn grande" data-album-tengo="${a.id}" style="width:100%">Lo tengo: agregarlo a Mis señuelos</button>`}`);
+  if (ver3d) mostrar3d(a.id, ver3d);
 }
+// El 3D vive en su propia página (se descarga solo al pedirlo y queda guardado para usarlo sin señal)
+function mostrar3d(id, modo) {
+  const c = $('#alb-3d'), b = $('#alb-3d-btns'); if (!c) return;
+  c.innerHTML = `<iframe src="senuelo-3d.html?embed=1&s=${id}&modo=${modo}" title="Señuelo en 3D" loading="eager" allow="fullscreen"></iframe>`;
+  c.classList.add('vivo'); if (b) b.hidden = true;
+  contar('senuelo-3d', 'Abrió un señuelo en 3D', true);
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-alb3d]'); if (b) mostrar3d(b.dataset.id, b.dataset.alb3d); const v = e.target.closest('[data-alb-ver]'); if (v) { cerrarHoja(); setTimeout(() => abrirAlbum(v.dataset.albVer, 'nado'), 60); } });
 /* ---------- Qué tirar hoy: señuelos sugeridos ---------- */
 const SENUELOS = {
   'Bonito': [
