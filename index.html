@@ -5346,7 +5346,7 @@ function init() {
   }
   // Nudos
   document.addEventListener('click', e => {
-    const n = e.target.closest('[data-nudo]'); if (n) { abrirNudo(n.dataset.nudo); return; }
+    const n = e.target.closest('[data-nudo]'); if (n) { sonarCarrete(); abrirNudo(n.dataset.nudo); return; }
     const g = e.target.closest('[data-guia]'); if (g) { S.guia = g.dataset.guia; aplicarGuia(); }
     const cr = e.target.closest('[data-car]'); if (cr) { carIr(+cr.dataset.car); carIniciar(); }
   });
