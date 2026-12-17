@@ -4903,7 +4903,7 @@ function tarjetaAlbum() {
 let audioCarrete = null;
 function sonarCarrete() {
   try {
-    if (!audioCarrete) { audioCarrete = new Audio('sonidos/carrete.m4a'); audioCarrete.volume = 0.55; }
+    if (!audioCarrete) { audioCarrete = new Audio('sonidos/carrete.m4a?v=2'); audioCarrete.volume = 0.55; }
     audioCarrete.currentTime = 0; const p = audioCarrete.play(); if (p) p.catch(() => {});
   } catch (e) {}
 }
