@@ -10,7 +10,7 @@ CFG = {
   'paseante': dict(colgar=True, k=35, grosor=.68),
   'popper':   dict(amarre=[1100, 362], colgar=True, k=35, grosor=.72),
   'slow':     dict(amarre=[1150, 372], colgar=True, cabeza_cuelga=True, k=35, grosor=.42),
-  'jig':      dict(colgar=True, cabeza_cuelga=True, k=41, grosor=.5, xmin=.27, xmax=.965, sin_rojo=True),
+  'jig':      dict(colgar=True, cabeza_cuelga=True, k=35, grosor=.42),
   'cuchara':  dict(colgar=True, k=35, grosor=.2),
   'vinilo':   dict(amarre=[1140, 312], k=27, grosor=.7),
   'potera':   dict(k=31, grosor=.62),

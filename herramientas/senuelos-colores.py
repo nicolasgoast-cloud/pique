@@ -3,7 +3,7 @@
 # Conserva el detalle de la textura (escamas, lámina) y cambia el color base.
 import numpy as np, cv2, os
 D = 'img/3d/v2/'
-REAL = {'jig'}  # el jig usa sus colores reales: celeste (natural) y rosado
+REAL = set()  # todos con colores generados
 IDS = ['minnow', 'jerk', 'crank', 'vib', 'paseante', 'popper', 'jig', 'slow', 'vinilo']
 SUPERFICIE = {'popper', 'paseante'}
 METAL = {'vinilo': .79}  # cabeza de plomo: no se pinta
