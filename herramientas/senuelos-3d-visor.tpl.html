@@ -120,16 +120,18 @@ let vidaS = 0;
 function salpicar(p) { for (let i = 0; i < nS; i++) { posS.set([p.x + 0.05, p.y, p.z], i * 3); velS.set([0.3 + Math.random() * 0.9, 0.6 + Math.random() * 1.2, (Math.random() - .5) * 1.2], i * 3); } vidaS = 0.7; }
 
 /* ---------- Carga de un señuelo ---------- */
-let GEO, senuelo = null, piezas = [], cola = null, AMARRE = new THREE.Vector3(), actual = null;
+const VER = '__VER__'; let GEO, senuelo = null, turno = 0, piezas = [], cola = null, AMARRE = new THREE.Vector3(), actual = null;
 const loader = new THREE.TextureLoader();
-const tex = async f => { const t = await loader.loadAsync(f); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+const tex = async f => { const t = await loader.loadAsync(f + '?v=' + VER); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
 async function cargar(id) {
+  const mio = ++turno;
   document.getElementById('cargando').style.display = 'grid';
-  if (!GEO) GEO = await fetch('img/3d/senuelos.json').then(r => r.json());
+  if (!GEO) GEO = await fetch('img/3d/senuelos.json?v=' + VER, { cache: 'no-cache' }).then(r => r.json());
   const G = GEO[id], s = G.px, aM = (px, py) => [(px - G.cx) * s, -(py - G.cy) * s];
   const grupo = new THREE.Group(); const nuevasPiezas = []; let nuevaCola = null;
   if (G.cuerpo) {
-    const C = G.cuerpo, [buf, mapa, brillo] = await Promise.all([fetch(`img/3d/${id}.bin`).then(r => r.arrayBuffer()), tex(`img/3d/${id}-cuerpo.webp`), loader.loadAsync(`img/3d/${id}-brillo.webp`)]);
+    const C = G.cuerpo, [buf, mapa, brillo] = await Promise.all([fetch(`img/3d/${id}.bin?v=${VER}`, { cache: 'no-cache' }).then(r => r.arrayBuffer()), tex(`img/3d/${id}-cuerpo.webp`), loader.loadAsync(`img/3d/${id}-brillo.webp?v=${VER}`)]);
+    if (buf.byteLength !== C.nv * 6 + C.nt * 2) throw new Error('modelo incompleto');
     const V = new Uint16Array(buf, 0, C.nv * 3), T = new Uint16Array(buf, C.nv * 6, C.nt);
     const lado = signo => {
       const pos = new Float32Array(C.nv * 3), uv = new Float32Array(C.nv * 2);
@@ -147,7 +149,7 @@ async function cargar(id) {
       metalnessMap: brillo, metalness: 0.45, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.05,
       iridescence: 1, iridescenceMap: brillo, iridescenceIOR: 1.8, iridescenceThicknessRange: [180, 620],
       specularIntensity: 0.8, envMapIntensity: 0.6, side: THREE.DoubleSide });
-    const m1 = new THREE.Mesh(lado(1), mat), m2 = new THREE.Mesh(lado(-1), mat); grupo.add(m1, m2);
+    const m1 = new THREE.Mesh(lado(1), mat), m2 = new THREE.Mesh(lado(-1), mat); m1.frustumCulled = m2.frustumCulled = false; grupo.add(m1, m2);
     if (P[id].cola) nuevaCola = [m1.geometry, m2.geometry];
   }
   const lamina = async (f, L) => {
@@ -163,6 +165,7 @@ async function cargar(id) {
     nuevasPiezas.push({ piv, az: 0, vz: 0, ax: 0, vx: 0, atras });
   }
   const [ax, ay] = aM(...G.amarre); AMARRE.set(ax, ay, 0);
+  if (mio !== turno) return; // llegó otro pedido mientras cargaba
   if (senuelo) scene.remove(senuelo);
   senuelo = grupo; piezas = nuevasPiezas; cola = nuevaCola; scene.add(senuelo); actual = id;
   document.getElementById('cargando').style.display = 'none';
@@ -282,7 +285,7 @@ async function mostrar(id) {
   const b = elegir.querySelector(`[data-s="${id}"]`); if (b) b.scrollIntoView({ inline: 'center', block: 'nearest' });
   history.replaceState(null, '', `?s=${id}`); await cargar(id);
 }
-elegir.addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (b) mostrar(b.dataset.s); });
+elegir.addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (b) mostrar(b.dataset.s).catch(err => { document.getElementById('cargando').textContent = 'No se pudo cargar. Recarga la página.'; }); });
 const pedido = new URLSearchParams(location.search).get('s');
 mostrar(ALBUM[pedido] ? pedido : 'minnow');
 requestAnimationFrame(animar);
