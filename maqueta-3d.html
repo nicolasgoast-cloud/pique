@@ -44,7 +44,7 @@ h1{font-size:30px;font-weight:800;margin:4px 0 12px;font-stretch:88%}
 </style>
 </head>
 <body>
-<div class="banda"><span>Maqueta de los señuelos en 3D. La app real no cambia.</span><a href="/">Volver a Pique</a></div>
+<div class="banda"><span>Maqueta: colores más vivos y movimiento más fluido. La app real no cambia.</span><a href="/">Volver a Pique</a></div>
 <main>
   <div class="elegir" id="elegir" role="group" aria-label="Elegir señuelo"></div>
   <h1 id="titulo"></h1>
@@ -72,7 +72,7 @@ import { RoomEnvironment } from './lib/three/RoomEnvironment.js';
 const Q = new URLSearchParams(location.search), EMBED = Q.has('embed');
 if (EMBED) document.documentElement.classList.add('embed');
 
-const ALBUM = {"minnow": {"n": "Minnow (rapala)", "que": "Imita un pez chico. La paleta de la boca lo hace nadar a una profundidad fija.", "rec": "Recogida constante a media agua, con pausas cortas."}, "jerk": {"n": "Jerkbait", "que": "Minnow largo y delgado que se mueve a tirones, como un pez herido.", "rec": "Tirones cortos con la puntera y pausas. Muchas veces pica en la pausa."}, "crank": {"n": "Crankbait", "que": "Señuelo gordito con una paleta grande que lo hace bajar y vibrar fuerte.", "rec": "Recogida constante: mientras más rápido recoges, más hondo nada."}, "vib": {"n": "Vibración (VIB)", "que": "Señuelo sin paleta, de cuerpo plano, que vibra al recogerlo y se hunde rápido.", "rec": "Déjalo caer al fondo y recoge con tirones de puntera o en forma constante."}, "paseante": {"n": "Paseante", "que": "Señuelo de superficie sin paleta que camina de lado a lado.", "rec": "Golpes rítmicos de puntera para que zigzaguee (walking the dog)."}, "popper": {"n": "Popper", "que": "Señuelo de superficie con boca cóncava que salpica y hace ruido.", "rec": "Tirones secos para que salpique, con pausas. Ideal cuando los peces comen arriba."}, "jig": {"n": "Jig metálico", "que": "Pieza de metal pesada que se lanza muy lejos y baja rápido.", "rec": "Lanza y recoge rápido a tirones. Desde bote, suéltalo al fondo y súbelo a tirones (jigging)."}, "slow": {"n": "Slow jig", "que": "Jig plano y liviano que cae planeando, como un pez herido.", "rec": "Desde bote, sobre el fondo: levanta la caña suave y déjalo caer. La mayoría pica en la caída."}, "cuchara": {"n": "Cuchara", "que": "Lámina de metal que brilla y vibra al nadar. Hay ondulantes y giratorias (cucharillas).", "rec": "Recogida constante: más lenta para que ondule, más rápida si hay corriente."}, "vinilo": {"n": "Vinilo con cabeza plomada", "que": "Cuerpo blando de goma montado en un anzuelo con plomo en la cabeza.", "rec": "Déjalo tocar fondo y recoge lento con saltitos. Muchos peces pican en la caída."}, "bucktail": {"n": "Bucktail", "que": "Cabeza plomada con pelo o fibra que ondula en el agua.", "rec": "Saltos cerca del fondo con pausas, o recogida lenta y continua."}, "potera": {"n": "Potera", "que": "Señuelo con coronas de agujas sin rebarba, hecho para jibia y calamar.", "rec": "Desde bote o muelle, al atardecer o de noche: súbela lento y déjala caer."}, "pluma": {"n": "Pluma de trolling", "que": "Cabeza con faldón de plumas o fibras, para arrastrar detrás de un bote en marcha.", "rec": "Curricán: arrástrala a velocidad constante detrás del bote."}, "sabiki": {"n": "Tren de plumillas (sabiki)", "que": "Una línea con varios anzuelos chicos adornados con plumillas o brillos.", "rec": "Desde muelle o bote, sobre un cardumen: sube y baja la caña lento."}, "mosca": {"n": "Mosca de mar", "que": "Imitación liviana de pelo o fibra que se lanza con caña de fly.", "rec": "Lánzala con equipo de fly y recoge a tirones cortos tirando la línea con la mano."}};
+const ALBUM = {"slow": {"n": "Slow jig", "que": "Jig plano y liviano que cae planeando, como un pez herido.", "rec": "Desde bote, sobre el fondo: levanta la caña suave y déjalo caer. La mayoría pica en la caída."}, "jig": {"n": "Jig metálico", "que": "Pieza de metal pesada que se lanza muy lejos y baja rápido.", "rec": "Lanza y recoge rápido a tirones. Desde bote, suéltalo al fondo y súbelo a tirones (jigging)."}, "minnow": {"n": "Minnow (rapala)", "que": "Imita un pez chico. La paleta de la boca lo hace nadar a una profundidad fija.", "rec": "Recogida constante a media agua, con pausas cortas."}, "jerk": {"n": "Jerkbait", "que": "Minnow largo y delgado que se mueve a tirones, como un pez herido.", "rec": "Tirones cortos con la puntera y pausas. Muchas veces pica en la pausa."}, "paseante": {"n": "Paseante", "que": "Señuelo de superficie sin paleta que camina de lado a lado.", "rec": "Golpes rítmicos de puntera para que zigzaguee (walking the dog)."}, "popper": {"n": "Popper", "que": "Señuelo de superficie con boca cóncava que salpica y hace ruido.", "rec": "Tirones secos para que salpique, con pausas. Ideal cuando los peces comen arriba."}, "vinilo": {"n": "Vinilo con cabeza plomada", "que": "Cuerpo blando de goma montado en un anzuelo con plomo en la cabeza.", "rec": "Déjalo tocar fondo y recoge lento con saltitos. Muchos peces pican en la caída."}, "cuchara": {"n": "Cuchara", "que": "Lámina de metal que brilla y vibra al nadar. Hay ondulantes y giratorias (cucharillas).", "rec": "Recogida constante: más lenta para que ondule, más rápida si hay corriente."}, "bucktail": {"n": "Bucktail", "que": "Cabeza plomada con pelo o fibra que ondula en el agua.", "rec": "Saltos cerca del fondo con pausas, o recogida lenta y continua."}, "potera": {"n": "Potera", "que": "Señuelo con coronas de agujas sin rebarba, hecho para jibia y calamar.", "rec": "Desde bote o muelle, al atardecer o de noche: súbela lento y déjala caer."}, "pluma": {"n": "Pluma de trolling", "que": "Cabeza con faldón de plumas o fibras, para arrastrar detrás de un bote en marcha.", "rec": "Curricán: arrástrala a velocidad constante detrás del bote."}, "crank": {"n": "Crankbait", "que": "Señuelo gordito con una paleta grande que lo hace bajar y vibrar fuerte.", "rec": "Recogida constante: mientras más rápido recoges, más hondo nada."}, "vib": {"n": "Vibración (VIB)", "que": "Señuelo sin paleta, de cuerpo plano, que vibra al recogerlo y se hunde rápido.", "rec": "Déjalo caer al fondo y recoge con tirones de puntera o en forma constante."}, "sabiki": {"n": "Tren de plumillas (sabiki)", "que": "Una línea con varios anzuelos chicos adornados con plumillas o brillos.", "rec": "Desde muelle o bote, sobre un cardumen: sube y baja la caña lento."}, "mosca": {"n": "Mosca de mar", "que": "Imitación liviana de pelo o fibra que se lanza con caña de fly.", "rec": "Lánzala con equipo de fly y recoge a tirones cortos tirando la línea con la mano."}};
 // Cómo trabaja cada uno: nivel (1 superficie, 0 media agua, -1 fondo), tipo de movimiento y textos de cada fase (según la ficha de la app)
 const P = {
   minnow:   { nivel: -0.05, tipo: 'paleta', f: [['Recogida constante', 'La paleta lo hace bajar y vibrar de lado a lado.'], ['Pausa corta', 'Se detiene: los flotantes suben despacio.']] },
@@ -94,7 +94,7 @@ const P = {
 
 const visor = document.getElementById('visor');
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.toneMapping = THREE.NoToneMapping;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 visor.appendChild(renderer.domElement);
 const scene = new THREE.Scene();
@@ -130,7 +130,7 @@ let vidaS = 0;
 function salpicar(p) { for (let i = 0; i < nS; i++) { posS.set([p.x + 0.05, p.y, p.z], i * 3); velS.set([0.3 + Math.random() * 0.9, 0.6 + Math.random() * 1.2, (Math.random() - .5) * 1.2], i * 3); } vidaS = 0.7; }
 
 /* ---------- Carga de un señuelo ---------- */
-const VER = '12171234'; let GEO, senuelo = null, turno = 0, piezas = [], cola = null, AMARRE = new THREE.Vector3(), actual = null;
+const VER = '12171813e', TEX = 'img/3d/v2/'; let GEO, senuelo = null, turno = 0, piezas = [], cola = null, AMARRE = new THREE.Vector3(), actual = null;
 const loader = new THREE.TextureLoader();
 const tex = async f => { const t = await loader.loadAsync(f + '?v=' + VER); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
 async function cargar(id) {
@@ -140,7 +140,7 @@ async function cargar(id) {
   const G = GEO[id], s = G.px, aM = (px, py) => [(px - G.cx) * s, -(py - G.cy) * s];
   const grupo = new THREE.Group(); const nuevasPiezas = []; let nuevaCola = null;
   if (G.cuerpo) {
-    const C = G.cuerpo, [buf, mapa, brillo] = await Promise.all([fetch(`img/3d/${id}.bin?v=${VER}`, { cache: 'no-cache' }).then(r => r.arrayBuffer()), tex(`img/3d/${id}-cuerpo.webp`), loader.loadAsync(`img/3d/${id}-brillo.webp?v=${VER}`)]);
+    const C = G.cuerpo, [buf, mapa, brillo] = await Promise.all([fetch(`img/3d/${id}.bin?v=${VER}`, { cache: 'no-cache' }).then(r => r.arrayBuffer()), tex(`${TEX}${id}-cuerpo.webp`), loader.loadAsync(`img/3d/${id}-brillo.webp?v=${VER}`)]);
     if (buf.byteLength !== C.nv * 6 + C.nt * 2) throw new Error('modelo incompleto');
     const V = new Uint16Array(buf, 0, C.nv * 3), T = new Uint16Array(buf, C.nv * 6, C.nt);
     const lado = signo => {
@@ -155,7 +155,7 @@ async function cargar(id) {
       g.userData.base = pos.slice(); return g;
     };
     // Lámina holográfica bajo barniz: refleja como metal y cambia de color según el ángulo
-    const mat = new THREE.MeshPhysicalMaterial({ map: mapa, emissiveMap: mapa, emissive: 0xffffff, emissiveIntensity: 0.3,
+    const mat = new THREE.MeshPhysicalMaterial({ map: mapa, emissiveMap: mapa, emissive: 0xffffff, emissiveIntensity: 0.22,
       metalnessMap: brillo, metalness: 0.45, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.05,
       iridescence: 1, iridescenceMap: brillo, iridescenceIOR: 1.8, iridescenceThicknessRange: [180, 620],
       specularIntensity: 0.8, envMapIntensity: 0.6, side: THREE.DoubleSide });
@@ -166,7 +166,7 @@ async function cargar(id) {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(L.w * s, L.h * s), new THREE.MeshBasicMaterial({ map: await tex(f), transparent: true, alphaTest: 0.12, side: THREE.DoubleSide, depthWrite: false }));
     return m;
   };
-  if (G.lam) { const m = await lamina(`img/3d/${id}-lam.webp`, G.lam); const [x, y] = aM(G.lam.x0 + G.lam.w / 2, G.lam.y0 + G.lam.h / 2); m.position.set(x, y, 0); m.renderOrder = 1; grupo.add(m); }
+  if (G.lam) { const m = await lamina(`${TEX}${id}-lam.webp`, G.lam); const [x, y] = aM(G.lam.x0 + G.lam.w / 2, G.lam.y0 + G.lam.h / 2); m.position.set(x, y, 0); m.renderOrder = 1; grupo.add(m); }
   for (const p of G.piezas) {
     const m = await lamina(`img/3d/${p.f}.webp`, p), [px, py] = aM(...p.piv), [mx, my] = aM(p.x0 + p.w / 2, p.y0 + p.h / 2);
     const piv = new THREE.Group(), gira = new THREE.Group(); piv.position.set(px, py, 0); m.position.set(mx - px, my - py, 0); m.renderOrder = 2; gira.add(m); piv.add(gira); grupo.add(piv);
@@ -204,8 +204,8 @@ bN.addEventListener('click', () => ponerModo('nado'));
 controls.addEventListener('start', () => { controls.autoRotate = false; ayuda.style.opacity = 0; });
 
 /* ---------- Movimiento de cada tipo ---------- */
-const estado = { y: 0, vy: 0 }; const S_ = { rx: 0, ry: 0, rz: 0, z: 0, y: 0 };
-const ease = x => Math.min(1, Math.max(0, x));
+const estado = { y: 0, vy: 0 }; const S_ = { rx: 0, ry: 0, rz: 0, z: 0, y: 0, vel: 0 };
+const ease = x => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
 function mover(id, t, dt) {
   const p = P[id], R = { vel: 0, rx: 0, ry: 0, rz: 0, z: 0, fase: 0 };
   const suave = (obj, k) => { estado.y += (obj - estado.y) * Math.min(1, dt * k); };
@@ -253,14 +253,23 @@ function mover(id, t, dt) {
 
 /* ---------- Bucle ---------- */
 let avance = 0, ultimo = performance.now();
+// Si el teléfono no alcanza a dibujar fluido, baja un poco la resolución (se ve igual de nítido en pantalla)
+let pr = Math.min(devicePixelRatio, 2), nF = 0, sumF = 0;
+function medir(ms) {
+  if (document.hidden || ms > 250) return;
+  nF++; sumF += ms;
+  if (nF >= 60) { const prom = sumF / nF; nF = 0; sumF = 0; if (prom > 21 && pr > 1.25) { pr = Math.max(1.25, pr - 0.25); renderer.setPixelRatio(pr); ajustar(); } }
+}
 function animar(ahora) {
+  medir(ahora - ultimo);
   const dt = Math.min(0.05, (ahora - ultimo) / 1000); ultimo = ahora;
   const t = (ahora - t0) / 1000;
   let vel = 0;
   if (senuelo && actual) {
     if (modo === 'nado') {
-      const LENTO = 0.6, R = mover(actual, t * LENTO, dt * LENTO); vel = R.vel * LENTO;
-      const k = 1 - Math.exp(-dt * 9); for (const c of ['rx', 'ry', 'rz', 'z']) S_[c] += (R[c] - S_[c]) * k; S_.y += (estado.y - S_.y) * (1 - Math.exp(-dt * 6));
+      const LENTO = 0.6, R = mover(actual, t * LENTO, dt * LENTO);
+      S_.vel += (R.vel * LENTO - S_.vel) * (1 - Math.exp(-dt * 7)); vel = S_.vel;
+      const k = 1 - Math.exp(-dt * 8); for (const c of ['rx', 'ry', 'rz', 'z']) S_[c] += (R[c] - S_[c]) * k; S_.y += (estado.y - S_.y) * (1 - Math.exp(-dt * 6));
       senuelo.position.set(0, S_.y, S_.z); senuelo.rotation.set(S_.rx, S_.ry, S_.rz);
       avance += vel * dt; texArena.offset.x = (avance * 0.43) % 1;
       const p = geoP.attributes.position; for (let i = 0; i < nP; i++) { let x = p.getX(i) - vel * dt; if (x < -4) x += 8; p.setX(i, x); } p.needsUpdate = true;
