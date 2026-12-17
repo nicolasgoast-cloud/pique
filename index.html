@@ -513,6 +513,10 @@ html.alto-contraste .tabs::before{display:none}html.alto-contraste .tabs .cv{dis
 .fauna-ficha{border-top:1px solid var(--linea);padding:10px 0}.fauna-ficha summary{display:flex;gap:12px;align-items:center;cursor:pointer;list-style:none}.fauna-ficha summary::-webkit-details-marker{display:none}
 .fauna-ficha img{width:64px;height:64px;object-fit:cover;border-radius:12px;flex:0 0 64px}.fauna-ficha summary b{display:block;font-size:16px}.fauna-ficha summary small{color:var(--suave);font-size:13px}
 .fauna-ficha p{margin:10px 0 0;font-size:15px;line-height:1.5}.fauna-tu{padding:10px 12px;border-radius:12px;background:rgba(79,182,240,.13);border:1px solid rgba(79,182,240,.38)}
+.fauna-ficha[open] summary img{display:none}.fauna-grande{display:block;width:100%;margin:10px 0 0;padding:0;border:0;background:none;border-radius:14px;overflow:hidden;cursor:zoom-in}.fauna-ficha .fauna-grande img{display:block;width:100%;height:auto;aspect-ratio:5/6;object-fit:cover;border-radius:14px;flex:none}
+.foto-full{position:fixed;inset:0;z-index:3000;background:rgba(4,10,16,.96);display:flex;align-items:center;justify-content:center;padding:calc(var(--safe-t,0px) + 12px) 12px calc(var(--safe-b,0px) + 12px);cursor:zoom-out}.foto-full img{max-width:100%;max-height:100%;border-radius:12px}
+.foto-full button{position:absolute;top:calc(var(--safe-t,0px) + 12px);right:12px;border:1px solid var(--linea);background:rgba(18,34,46,.9);color:#fff;font:700 15px/1 inherit;font-family:inherit;padding:10px 14px;border-radius:12px}
+.guia-seg{position:sticky;top:var(--cab-h,0px);z-index:15;background:var(--panel);box-shadow:0 6px 14px rgba(0,0,0,.25)}
 .fauna-links{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.fauna-links .btn{text-align:center;text-decoration:none}
 .nuevo{font-size:11px;font-weight:800;background:var(--acento);color:#0B1620;padding:2px 7px;border-radius:999px;vertical-align:middle;margin-left:6px}
 .nudo-comp{display:grid;grid-template-columns:1.4fr 1fr;gap:8px;margin:16px 0 4px}
@@ -3849,13 +3853,20 @@ const FICHAS_FAUNA = [
     tu: 'No lo alimentes: se vuelve dependiente, se acerca a los anzuelos y sale herido. Mantén distancia, sobre todo de las crías.',
     f: 'Subsecretaría de Pesca y Acuicultura (Subpesca)' },
 ];
+document.addEventListener('click', e => {
+  const f = e.target.closest('[data-foto]'); if (f) { const d = document.createElement('div'); d.className = 'foto-full'; d.setAttribute('role', 'dialog'); d.innerHTML = `<img src="${f.dataset.foto}" alt=""><button type="button">Cerrar</button>`; d.addEventListener('click', () => d.remove()); document.body.appendChild(d); return; }
+});
+// La cinta Peces · Mar · Cuidar queda fija bajo la cabecera
+{ const ajustaCab = () => { const c = document.querySelector('.cab'); if (c) document.documentElement.style.setProperty('--cab-h', c.offsetHeight + 'px'); };
+  window.addEventListener('load', ajustaCab); window.addEventListener('resize', ajustaCab); setTimeout(ajustaCab, 300);
+  try { new ResizeObserver(ajustaCab).observe(document.querySelector('.cab')); } catch (e) {} }
 function panelFaunaCosta() {
   return `<div class="panel fauna-costa"><h3>Fauna de nuestra costa <span class="nuevo">Nuevo</span></h3>
     <p class="nota" style="margin:0 0 10px">Lo que vemos mientras pescamos. Fotos de la comunidad Pique.</p>
     ${FICHAS_FAUNA.map(x => `<details class="fauna-ficha"><summary><img src="${x.foto}" alt="" loading="lazy"><span><b>${x.n}</b><small><i>${x.ci}</i> · ${x.est}</small></span></summary>
+      <button type="button" class="fauna-grande" data-foto="${x.foto}" aria-label="Ver la foto de ${x.n} a pantalla completa"><img src="${x.foto}" alt="${x.n}" loading="lazy"></button>
       <p><b>Cómo reconocerlo.</b> ${x.rec}</p><p>${x.dato}</p><p class="fauna-tu"><b>Tú puedes:</b> ${x.tu}</p><p class="nota">Fuente: ${x.f}</p></details>`).join('')}
-    <p class="nota" style="margin-top:12px">¿Viste un ave o un animal marino? Regístralo y aporta a la ciencia:</p>
-    <div class="fauna-links"><a class="btn" href="https://ebird.org" target="_blank" rel="noopener">eBird</a><a class="btn" href="https://www.inaturalist.org" target="_blank" rel="noopener">iNaturalist</a></div></div>`;
+    </div>`;
 }
 function renderCuidar() {
   const el = $('#g-cuidar'); if (!el) return;
