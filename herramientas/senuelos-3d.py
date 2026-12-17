@@ -8,7 +8,7 @@ CFG = {
   'crank':    dict(amarre=[1062, 372], colgar=True, k=41, grosor=.78),
   'vib':      dict(amarre=[874, 196], colgar=True, k=35, grosor=.5),
   'paseante': dict(colgar=True, k=35, grosor=.68),
-  'popper':   dict(amarre=[1088, 386], colgar=True, k=35, grosor=.72),
+  'popper':   dict(amarre=[1100, 362], colgar=True, k=35, grosor=.72),
   'slow':     dict(amarre=[1150, 372], colgar=True, cabeza_cuelga=True, k=35, grosor=.42),
   'jig':      dict(colgar=True, k=21, grosor=.6),
   'cuchara':  dict(colgar=True, k=35, grosor=.2),

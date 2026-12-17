@@ -120,7 +120,7 @@ let vidaS = 0;
 function salpicar(p) { for (let i = 0; i < nS; i++) { posS.set([p.x + 0.05, p.y, p.z], i * 3); velS.set([0.3 + Math.random() * 0.9, 0.6 + Math.random() * 1.2, (Math.random() - .5) * 1.2], i * 3); } vidaS = 0.7; }
 
 /* ---------- Carga de un señuelo ---------- */
-const VER = '12170424'; let GEO, senuelo = null, turno = 0, piezas = [], cola = null, AMARRE = new THREE.Vector3(), actual = null;
+const VER = '12170431'; let GEO, senuelo = null, turno = 0, piezas = [], cola = null, AMARRE = new THREE.Vector3(), actual = null;
 const loader = new THREE.TextureLoader();
 const tex = async f => { const t = await loader.loadAsync(f + '?v=' + VER); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
 async function cargar(id) {
@@ -159,7 +159,8 @@ async function cargar(id) {
   if (G.lam) { const m = await lamina(`img/3d/${id}-lam.webp`, G.lam); const [x, y] = aM(G.lam.x0 + G.lam.w / 2, G.lam.y0 + G.lam.h / 2); m.position.set(x, y, 0); m.renderOrder = 1; grupo.add(m); }
   for (const p of G.piezas) {
     const m = await lamina(`img/3d/${p.f}.webp`, p), [px, py] = aM(...p.piv), [mx, my] = aM(p.x0 + p.w / 2, p.y0 + p.h / 2);
-    const piv = new THREE.Group(); piv.position.set(px, py, 0); m.position.set(mx - px, my - py, 0); m.renderOrder = 2; piv.add(m); grupo.add(piv);
+    const piv = new THREE.Group(); piv.position.set(px, py, 0); m.position.set(mx - px, my - py, 0); m.renderOrder = 2; piv.add(m);
+    const cruz = new THREE.Group(); const m2 = m.clone(); cruz.add(m2); cruz.rotation.y = Math.PI / 2; piv.add(cruz); grupo.add(piv);
     // ¿cuelga hacia abajo o va detrás (en la cola)?
     const atras = (mx - px) < -Math.abs(my - py);
     nuevasPiezas.push({ piv, az: 0, vz: 0, ax: 0, vx: 0, atras });
@@ -183,6 +184,8 @@ function ponerModo(m) {
   scene.fog = m === 'nado' ? new THREE.Fog(0x0E4A66, 3.2, 9) : null;
   visor.style.background = m === 'nado' ? 'linear-gradient(180deg,#2E8DB8 0%,#13506E 45%,#0B2F44 100%)' : '';
   if (senuelo) { senuelo.rotation.set(0, 0, 0); senuelo.position.set(0, 0, 0); }
+  controls.minPolarAngle = m === 'nado' ? Math.PI * 0.47 : 0; controls.maxPolarAngle = m === 'nado' ? Math.PI * 0.56 : Math.PI;
+  controls.minAzimuthAngle = m === 'nado' ? -0.7 : -Infinity; controls.maxAzimuthAngle = m === 'nado' ? 0.7 : Infinity;
   if (m === 'nado') { const ty = Math.max(-0.35, Math.min(0.45, (P[actual] ? P[actual].nivel : 0) * 0.5)); controls.autoRotate = false; camera.position.set(0.3, ty + 0.05, 3.4); controls.target.set(0.15, ty, 0); fase.style.opacity = 1; ayuda.textContent = 'Puedes girar la vista con el dedo'; }
   else { controls.autoRotate = true; controls.autoRotateSpeed = 1.4; camera.position.set(0.32, 0.2, 2.25); controls.target.set(0, 0, 0); fase.style.opacity = 0; ayuda.textContent = 'Gíralo con el dedo · pellizca para acercar'; }
   ayuda.style.opacity = 1; controls.update();
