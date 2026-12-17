@@ -508,6 +508,7 @@ html.alto-contraste .tabs::before{display:none}html.alto-contraste .tabs .cv{dis
 .nudo-pasos li{background:var(--panel);border:1px solid var(--linea);border-radius:14px;padding:8px}
 .nudo-pasos p{margin:8px 4px 2px;font-size:15px}
 .nudo-pasos p b{color:var(--acento)}
+.nudo-comp{display:grid;grid-template-columns:1.4fr 1fr;gap:8px;margin:16px 0 4px}
 .nudo-nav{display:flex;justify-content:space-between;gap:8px;margin-top:16px}
 .enlace-nudo{border:0;background:none;padding:0;color:var(--acento);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
 .pasar{border-color:rgba(242,179,61,.5)}
@@ -3023,6 +3024,16 @@ function htmlNudos() {
       <li>Si queda feo, con vueltas montadas o la línea rizada, córtalo y hazlo de nuevo.</li></ul></div>
     <p class="aviso-legal">Ilustraciones hechas para Pique, revisadas paso a paso. Practica en casa antes de salir a pescar.</p>`;
 }
+// Compartir un nudo: el enlace abre Pique directo en ese nudo (app.alpique.cl/?nudo=fg)
+function enlaceNudo(n) { const url = `https://app.alpique.cl/?nudo=${n.id}&utm_campaign=nudo`; return { url, texto: `Mira cómo se hace este nudo: ${n.nombre}, paso a paso, en Pique 🎣` }; }
+document.addEventListener('click', e => {
+  const w = e.target.closest('[data-nudo-wsp]'), o = e.target.closest('[data-nudo-comp]'); if (!w && !o) return;
+  const n = nudoPorId((w || o).dataset.nudoWsp || (w || o).dataset.nudoComp); if (!n) return;
+  const { url, texto } = enlaceNudo(n), msg = document.getElementById('nudo-msg');
+  contar('/compartir-nudo', 'Compartió un nudo', true);
+  if (w) { location.href = 'https://wa.me/?text=' + encodeURIComponent(texto + '\n' + url); return; }
+  compartirYa(url, texto, msg);
+});
 function abrirNudo(id) {
   const i = NUDOS.findIndex(n => n.id === id); if (i < 0) return;
   const n = NUDOS[i], ant = NUDOS[(i + NUDOS.length - 1) % NUDOS.length], sig = NUDOS[(i + 1) % NUDOS.length];
@@ -3033,6 +3044,7 @@ function abrirNudo(id) {
     <ol class="nudo-pasos">${n.pasos.map((p, k) => `<li><span class="nd">${ndVis(p, n.nombre + ', paso ' + (k + 1))}</span><p><b>${k + 1}.</b> ${p.t}</p></li>`).join('')}</ol>
     <h3>Ojo</h3><ul>${n.ojo.map(t => `<li>${t}</li>`).join('')}</ul>
     ${n.pasos.every(p => p.img) ? '' : `<p class="nota">En los dibujos: <span style="color:#F2B33D">amarillo</span> es la punta que mueves, <span style="color:#4FB6F0">celeste punteado</span> es hacia dónde va${n.pasos.some(p => p.s.includes('class="ld"')) ? ', <span style="color:#5AB0FF">azul</span> es la segunda línea' : ''}.</p>`}
+    <div class="nudo-comp"><button type="button" class="btn prim" data-nudo-wsp="${n.id}">Enviar por WhatsApp</button><button type="button" class="btn" data-nudo-comp="${n.id}">Otras apps</button></div><p class="nota" id="nudo-msg" aria-live="polite"></p>
     <div class="nudo-nav"><button type="button" class="btn" data-nudo="${ant.id}">‹ ${ant.nombre}</button><button type="button" class="btn" data-nudo="${sig.id}">${sig.nombre} ›</button></div>`);
 }
 /* ---------- v14: tema, conservación, amigos, armados ---------- */
@@ -5083,6 +5095,7 @@ function elegirLugar(id, irHoy) {
   cargar();
 }
 function ruta() {
+  { const qn = new URLSearchParams(location.search).get('nudo'); if (qn && !S.nudoEnlace && nudoPorId(qn)) { S.nudoEnlace = qn; S.enlace = true; D.sub = 'nudos'; history.replaceState(null, '', location.pathname + '#caja'); setTimeout(() => abrirNudo(qn), 700); } }
   if (/^#[csp]=/.test(location.hash)) { const h = location.hash; history.replaceState(null, '', location.pathname + location.search + '#diario'); S.enlace = true; ruta(); abrirDesdeEnlace(h); return; }
   if (location.hash === '#instalar') { S.instalar = true; history.replaceState(null, '', location.pathname + location.search + '#hoy'); ruta(); if ((store.get('pescador', '') || '').trim()) setTimeout(abrirInstalar, 300); else if (debeInstalarPrimero()) setTimeout(abrirInstalarPrimero, 300); else setTimeout(abrirBienvenida, 600); return; }
   if (location.hash === '#nudos' || location.hash === '#armados') { D.sub = location.hash.slice(1); history.replaceState(null, '', location.pathname + location.search + '#caja'); }
