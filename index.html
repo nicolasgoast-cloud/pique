@@ -4899,6 +4899,14 @@ function tarjetaAlbum() {
     <span class="alb-mini guia">${muestra.map(a => `<span class="si">${silAlbum(a)}</span>`).join('')}</span>
     <span class="nota">Gíralos, mira cómo trabaja cada uno y cuál sirve en tu zona. Está en Caja.</span></button>`;
 }
+// Sonido corto del carrete al abrir un señuelo (grabado por Nicolás)
+let audioCarrete = null;
+function sonarCarrete() {
+  try {
+    if (!audioCarrete) { audioCarrete = new Audio('sonidos/carrete.m4a'); audioCarrete.volume = 0.55; }
+    audioCarrete.currentTime = 0; const p = audioCarrete.play(); if (p) p.catch(() => {});
+  } catch (e) {}
+}
 function abrirAlbum(id, ver3d) {
   const a = ALBUM.find(x => x.id === id); if (!a) return;
   const its = itemsAlbum(a), esp = especiesAlbum(a), peces = its.reduce((n, it) => n + pecesConItem(it), 0);
@@ -5289,7 +5297,7 @@ function init() {
     const pl = e.target.closest('[data-plan="abrir"]'); if (pl) abrirPlan();
     const cp = e.target.closest('[data-comp-punto]'); if (cp) { compartirPunto(cp.dataset.compPunto); return; }
     if (e.target.closest('[data-novedades]')) { abrirNovedades(); return; }
-    const alb = e.target.closest('[data-album]'); if (alb) { abrirAlbum(alb.dataset.album); return; }
+    const alb = e.target.closest('[data-album]'); if (alb) { sonarCarrete(); abrirAlbum(alb.dataset.album); return; }
     if (e.target.closest('[data-kit-si]')) { store.set('principiante', true); renderDiario(); abrirKit(); return; }
     if (e.target.closest('[data-kit-no]')) { store.set('principiante', false); renderDiario(); return; }
     const km = e.target.closest('[data-kit-modo]'); if (km) { abrirKit(km.dataset.kitModo); return; }
