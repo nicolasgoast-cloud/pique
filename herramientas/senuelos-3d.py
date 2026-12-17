@@ -3,18 +3,18 @@
 import cv2, numpy as np, json, base64, sys, os
 OUT = '/home/claude/pique-repo/img/3d/'
 CFG = {
-  'minnow':   dict(colgar=True, k=35, grosor=.62),
-  'jerk':     dict(colgar=True, k=31, grosor=.6),
-  'crank':    dict(colgar=True, k=41, grosor=.78),
-  'vib':      dict(colgar=True, k=35, grosor=.5),
+  'minnow':   dict(amarre=[1205, 362], colgar=True, k=35, grosor=.62),
+  'jerk':     dict(amarre=[1205, 346], colgar=True, k=31, grosor=.6),
+  'crank':    dict(amarre=[1062, 372], colgar=True, k=41, grosor=.78),
+  'vib':      dict(amarre=[874, 196], colgar=True, k=35, grosor=.5),
   'paseante': dict(colgar=True, k=35, grosor=.68),
-  'popper':   dict(colgar=True, k=35, grosor=.72),
-  'slow':     dict(colgar=True, cabeza_cuelga=True, k=35, grosor=.42),
+  'popper':   dict(amarre=[1088, 386], colgar=True, k=35, grosor=.72),
+  'slow':     dict(amarre=[1150, 372], colgar=True, cabeza_cuelga=True, k=35, grosor=.42),
   'jig':      dict(colgar=True, k=21, grosor=.6),
   'cuchara':  dict(colgar=True, k=35, grosor=.2),
-  'vinilo':   dict(k=27, grosor=.7),
+  'vinilo':   dict(amarre=[1140, 312], k=27, grosor=.7),
   'potera':   dict(k=31, grosor=.62),
-  'bucktail': dict(k=31, grosor=.9, xmin=.68),
+  'bucktail': dict(amarre=[1055, 308], k=31, grosor=.9, xmin=.68),
   'mosca':    dict(k=21, grosor=.9, xmin=.76),
   'pluma':    dict(k=41, grosor=.9, xmin=.66),
   'sabiki':   dict(k=0),
@@ -105,7 +105,7 @@ def procesar(nombre, cfg, vis=False):
         with open(OUT + f'{nombre}.bin', 'wb') as f: f.write(Vq.tobytes()); f.write(T.astype(np.uint16).tobytes())
         geo['cuerpo'] = dict(x0=int(x0), y0=int(y0), w=int(w), h=int(h), grosor=float(dmax * cfg['grosor']), nv=len(Vu), nt=len(T))
     # punto de amarre: lo más a la derecha de lo visible
-    ys, xs = np.where(suave > .5); i = np.argmax(xs); geo['amarre'] = [int(xs[i]), int(ys[i])]
+    ys, xs = np.where(suave > .5); i = np.argmax(xs); geo['amarre'] = cfg.get('amarre') or [int(xs[i]), int(ys[i])]  # donde va la línea: argolla real de cada señuelo
     if vis:
         v = (im * .35).astype(np.uint8); v[a_lam > 80] = (0, 0, 255); v[cuerpo > 0] = (im[cuerpo > 0] * .5 + np.array([0, 90, 0])).astype(np.uint8)
         cv2.circle(v, tuple(geo['amarre']), 8, (0, 255, 255), 3)
@@ -118,7 +118,16 @@ if __name__ == '__main__':
         todos[nombre] = procesar(nombre, cfg, vis=True)
     from PIL import Image
     for nombre, g in todos.items():
-        if 'cuerpo' in g: Image.open(f'/tmp/{nombre}-cuerpo.png').convert('RGB').save(OUT + f'{nombre}-cuerpo.webp', quality=88, method=6)
+        if 'cuerpo' in g:
+            from PIL import ImageEnhance
+            im_ = Image.open(f'/tmp/{nombre}-cuerpo.png').convert('RGB')
+            vivo = ImageEnhance.Contrast(ImageEnhance.Color(im_).enhance(1.28)).enhance(1.06)
+            vivo.save(OUT + f'{nombre}-cuerpo.webp', quality=88, method=6)
+            # mapa de brillo: zonas de lámina plateada u holográfica (claras y poco saturadas) reflejan como metal
+            hsv = cv2.cvtColor(np.array(im_)[:, :, ::-1], cv2.COLOR_BGR2HSV).astype(np.float32)
+            m = np.clip((hsv[:, :, 2] - 120) / 100, 0, 1) * np.clip(1 - (hsv[:, :, 1] - 60) / 120, 0, 1)
+            m = cv2.GaussianBlur(m, (0, 0), 1.5)
+            Image.fromarray((m * 255).astype(np.uint8)).save(OUT + f'{nombre}-brillo.webp', quality=85)
         if 'lam' in g: Image.open(f'/tmp/{nombre}-lam.png').save(OUT + f'{nombre}-lam.webp', quality=88, method=6)
         for p_ in g['piezas']: Image.open(f'/tmp/{p_["f"]}.png').save(OUT + f'{p_["f"]}.webp', quality=88, method=6)
     json.dump(todos, open(OUT + 'senuelos.json', 'w'), separators=(',', ':'))

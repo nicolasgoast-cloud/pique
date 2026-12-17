@@ -95,6 +95,7 @@ controls.enableDamping = true; controls.enablePan = false; controls.minDistance 
 scene.add(new THREE.HemisphereLight(0xdfefff, 0x1a2a33, 0.45));
 const sol = new THREE.DirectionalLight(0xffffff, 0.9); sol.position.set(1.5, 2.5, 2); scene.add(sol);
 const contra = new THREE.DirectionalLight(0x9fdcff, 0.45); contra.position.set(-2, 0.5, -1.5); scene.add(contra);
+const brilloLuz = new THREE.PointLight(0xffffff, 1.3, 6); scene.add(brilloLuz);
 
 /* ---------- Agua (para "cómo trabaja") ---------- */
 const agua = new THREE.Group(); agua.visible = false; scene.add(agua);
@@ -128,7 +129,7 @@ async function cargar(id) {
   const G = GEO[id], s = G.px, aM = (px, py) => [(px - G.cx) * s, -(py - G.cy) * s];
   const grupo = new THREE.Group(); const nuevasPiezas = []; let nuevaCola = null;
   if (G.cuerpo) {
-    const C = G.cuerpo, [buf, mapa] = await Promise.all([fetch(`img/3d/${id}.bin`).then(r => r.arrayBuffer()), tex(`img/3d/${id}-cuerpo.webp`)]);
+    const C = G.cuerpo, [buf, mapa, brillo] = await Promise.all([fetch(`img/3d/${id}.bin`).then(r => r.arrayBuffer()), tex(`img/3d/${id}-cuerpo.webp`), loader.loadAsync(`img/3d/${id}-brillo.webp`)]);
     const V = new Uint16Array(buf, 0, C.nv * 3), T = new Uint16Array(buf, C.nv * 6, C.nt);
     const lado = signo => {
       const pos = new Float32Array(C.nv * 3), uv = new Float32Array(C.nv * 2);
@@ -141,7 +142,11 @@ async function cargar(id) {
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setIndex(new THREE.BufferAttribute(idx, 1)); g.computeVertexNormals();
       g.userData.base = pos.slice(); return g;
     };
-    const mat = new THREE.MeshPhysicalMaterial({ map: mapa, emissiveMap: mapa, emissive: 0xffffff, emissiveIntensity: 0.55, roughness: 0.42, clearcoat: 0.7, clearcoatRoughness: 0.1, envMapIntensity: 0.3, side: THREE.DoubleSide });
+    // Lámina holográfica bajo barniz: refleja como metal y cambia de color según el ángulo
+    const mat = new THREE.MeshPhysicalMaterial({ map: mapa, emissiveMap: mapa, emissive: 0xffffff, emissiveIntensity: 0.3,
+      metalnessMap: brillo, metalness: 0.45, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.05,
+      iridescence: 1, iridescenceMap: brillo, iridescenceIOR: 1.8, iridescenceThicknessRange: [180, 620],
+      specularIntensity: 0.8, envMapIntensity: 0.6, side: THREE.DoubleSide });
     const m1 = new THREE.Mesh(lado(1), mat), m2 = new THREE.Mesh(lado(-1), mat); grupo.add(m1, m2);
     if (P[id].cola) nuevaCola = [m1.geometry, m2.geometry];
   }
@@ -262,6 +267,7 @@ function animar(ahora) {
       pz.piv.rotation.set(pz.ax, 0, pz.az);
     }
   }
+  brilloLuz.position.set(Math.cos(ahora / 1600) * 1.6, 0.9, 1.4 + Math.sin(ahora / 1600) * 0.6);
   controls.update(); renderer.render(scene, camera); requestAnimationFrame(animar);
 }
 function ajustar() { const w = visor.clientWidth, h = visor.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
