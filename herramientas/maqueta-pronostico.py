@@ -1,7 +1,9 @@
 # Genera maqueta.html desde index.html, sin tocar la app real.
 # Barra: Mapa · Pronóstico · Diario · Caja · Guía. Voy a se fusiona en Pronóstico.
 import re
+import sys
 RUTA = '/home/claude/pique-repo/'
+MAQ = 'app' not in sys.argv
 s = open(RUTA + 'index.html').read()
 
 def rep(a, b, n=1):
@@ -9,11 +11,13 @@ def rep(a, b, n=1):
     assert a in s, 'NO ENCONTRADO: ' + a[:90]
     s = s.replace(a, b, n)
 
-# ---------- Base: sin analítica ni service worker ----------
-rep('<script data-goatcounter="https://alpique.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>', '')
-rep("navigator.serviceWorker.register('sw.js')", "Promise.reject(0)")
-rep('<meta name="viewport"', '<meta name="robots" content="noindex"><meta name="viewport"')
-rep('<main class="wrap">', '<div class="maq-banda"><span>Maqueta del nuevo Pique. La app real no cambia.</span><a href="/">Volver a Pique</a></div>\n<main class="wrap">')
+# ---------- Base (solo maqueta): sin analítica ni service worker ----------
+if MAQ:
+    rep('<script data-goatcounter="https://alpique.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>', '')
+    rep("navigator.serviceWorker.register('sw.js')", "Promise.reject(0)")
+    rep('<meta name="viewport"', '<meta name="robots" content="noindex"><meta name="viewport"')
+    rep('<main class="wrap">', '<div class="maq-banda"><span>Maqueta del nuevo Pique. La app real no cambia.</span><a href="/">Volver a Pique</a></div>\n<main class="wrap">')
+
 
 # ---------- Pronóstico: días arriba, tarjeta del día, rueda ----------
 rep("""${frase ? `<p class="frase-mom">${frase}</p>` : ''}<div class="hoy-res solo-btn">""",
@@ -65,7 +69,8 @@ rep("const v = subG ? 'especies' : ['hoy', 'voy', 'mapa', 'diario', 'especies'].
 rep("document.querySelectorAll('.vista').forEach(s => s.classList.toggle('activa', s.id === 'v-' + v));",
     "document.querySelectorAll('.vista').forEach(s => s.classList.toggle('activa', s.id === 'v-' + (v === 'caja' ? 'diario' : v))); $('#v-diario').classList.toggle('modo-caja', v === 'caja');")
 rep("if (v === 'diario') { renderDiario(); $('#licencia').innerHTML = panelLicencia(); }",
-    "if (v === 'diario' || v === 'caja') { renderDiario(); $('#licencia').innerHTML = panelLicencia(); }")
+    "if (v === 'diario' || v === 'caja') { renderDiario(); $('#licencia').innerHTML = panelLicencia(); }\n  S.tabNav = false;")
+rep("  $('#dias').addEventListener('click', e =>", "  document.querySelector('.tabs').addEventListener('click', e => { if (e.target.closest('a')) S.tabNav = true; });\n  $('#dias').addEventListener('click', e =>")
 rep("  if (v === 'voy') renderVoy();\n", "")
 
 # ---------- Diario y Caja comparten vista, con sus propias secciones ----------
@@ -73,7 +78,7 @@ rep("  const subs = [['capturas', 'Capturas'], ['caja', 'Caja y álbum'], ['nudo
     """  { const ga = $('#g-armados'); if (ga && ga.closest('#diario')) $('#g-mar').before(ga); }
   const enCaja = S.vista === 'caja';
   const subs = enCaja ? [['caja', 'Señuelos y álbum'], ['nudos', 'Nudos'], ['armados', 'Armados']] : [['capturas', 'Capturas'], ['stats', 'Estadísticas'], ['amigos', `Amigos${nAm ? ` (${nAm})` : ''}`], ['mas', 'Respaldo y licencia']];
-  if (!subs.some(x => x[0] === sub)) { D.sub = subs[0][0]; return renderDiario(); }""")
+  if (!subs.some(x => x[0] === sub)) { const otra = ['caja', 'nudos', 'armados'].includes(sub) ? '#caja' : '#diario'; if (D.sub && !S.tabNav && location.hash !== otra) { location.hash = otra; return; } D.sub = subs[0][0]; return renderDiario(); }""")
 rep("  const sub = D.sub || 'capturas';", "  const sub = D.sub || (S.vista === 'caja' ? 'caja' : 'capturas');")
 rep("""  const cab = `<div class="diario-cab"><div><h2>Diario del pescador</h2>""",
     """  const cab = enCaja ? `<div class="diario-cab"><div><h2>Caja de pesca</h2><p>Tus señuelos, los nudos y cómo armar la línea para cada pez.</p></div></div>
@@ -95,10 +100,11 @@ rep("  for (const { l, d } of res) {\n    const c = color(ESC_PTS, d.pts);",
     "  const topMapa = new Set([...res].filter(x => !x.d.peligro).sort((a, b) => b.d.pts - a.d.pts).slice(0, 3).map(x => x.l.id));\n  mapa.getContainer().classList.toggle('lejos', mapa.getZoom() < 11); if (!mapa._lejos) { mapa._lejos = 1; mapa.on('zoomend', () => mapa.getContainer().classList.toggle('lejos', mapa.getZoom() < 11)); }\n  for (const { l, d } of res) {\n    const c = color(ESC_PTS, d.pts);")
 rep('''html: `<div class="punto-n" style="background:${c}''', '''html: `<div class="punto-n${topMapa.has(l.id) || l.id === S.lugar || l.mio ? ' top' : ''}" style="background:${c}''')
 
+rep('activo de toda la app (Pronóstico y Voy a)', 'activo de toda la app (Mapa y Pronóstico)')
 # ---------- Estilos ----------
 rep('</head>', '''<style>
-.maq-banda{position:sticky;top:0;z-index:40;background:#F2B33D;color:#1B1405;font:600 13px/1.3 system-ui,sans-serif;padding:8px 14px;display:flex;justify-content:space-between;gap:10px;align-items:center}
-.maq-banda a{color:#1B1405;font-weight:800}
+/*maq*/.maq-banda{position:sticky;top:0;z-index:40;background:#F2B33D;color:#1B1405;font:600 13px/1.3 system-ui,sans-serif;padding:8px 14px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+/*maq*/.maq-banda a{color:#1B1405;font-weight:800}
 #hoy-acc>.hoy-res{margin-top:0}
 .dia-chip.n-top{background:color-mix(in srgb,var(--c) 30%,transparent);border-color:var(--c);box-shadow:0 0 10px color-mix(in srgb,var(--c) 45%,transparent)}
 .dia-chip.n-top .dp{height:6px}
@@ -133,5 +139,6 @@ rep('</style>\n</head>', """.mapa-res{margin:12px 0}
 </style>
 </head>""")
 
-open(RUTA + 'maqueta.html', 'w').write(s)
-print('maqueta ok')
+if not MAQ: s = '\n'.join(l for l in s.split('\n') if not l.startswith('/*maq*/'))
+open(RUTA + ('maqueta.html' if MAQ else 'index.html'), 'w').write(s)
+print('maqueta ok' if MAQ else 'app ok')
