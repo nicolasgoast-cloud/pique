@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0C1822">
+<title>Pique · Minnow en 3D (maqueta)</title>
+<style>
+:root{--fondo:#0C1822;--panel:#12222E;--texto:#E7EFF4;--suave:#9DB2C0;--acento:#4FB6F0;--linea:rgba(255,255,255,.12)}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fondo);color:var(--texto);font-family:Archivo,system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
+.banda{position:sticky;top:0;z-index:5;background:#F2B33D;color:#1B1405;font:600 13px/1.3 system-ui,sans-serif;padding:8px 14px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.banda a{color:#1B1405;font-weight:800}
+main{max-width:560px;margin:0 auto;padding:14px 16px 40px}
+h1{font-size:30px;font-weight:800;margin:6px 0 12px;font-stretch:88%}
+.visor{position:relative;height:min(62vh,430px);border-radius:18px;overflow:hidden;background:radial-gradient(120% 90% at 50% 40%,#1B3446 0%,#0C1822 70%);border:1px solid var(--linea);touch-action:none}
+.visor canvas{display:block;width:100%;height:100%}
+.ayuda{position:absolute;left:0;right:0;bottom:10px;text-align:center;font-size:13px;color:var(--suave);pointer-events:none;transition:opacity .4s}
+.fase{position:absolute;left:12px;right:12px;top:12px;font-size:15px;font-weight:700;line-height:1.3;text-shadow:0 1px 6px rgba(0,0,0,.6);pointer-events:none;opacity:0;transition:opacity .3s}
+.fase small{display:block;font-weight:500;font-size:13px;color:#CFE3EE;margin-top:2px}
+.regla{position:absolute;left:10px;top:0;bottom:0;display:none;flex-direction:column;justify-content:space-between;padding:86px 0 18px;font-size:11px;color:#BFD9E6;pointer-events:none}
+.regla span{background:rgba(12,24,34,.45);padding:2px 6px;border-radius:6px}
+.modo-nado .regla{display:flex}
+.botones{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 6px}
+.btn{appearance:none;border:1px solid var(--linea);background:var(--panel);color:var(--texto);font:700 16px/1.2 inherit;padding:14px 10px;border-radius:14px;cursor:pointer}
+.btn[aria-pressed="true"]{background:var(--acento);color:#0B1620;border-color:var(--acento)}
+.txt p{font-size:17px;line-height:1.45;margin:12px 0}
+.txt .nota{font-size:14px;color:var(--suave)}
+</style>
+</head>
+<body>
+<div class="banda"><span>Maqueta del señuelo en 3D. La app real no cambia.</span><a href="/">Volver a Pique</a></div>
+<main>
+  <h1>Minnow (rapala)</h1>
+  <div class="visor" id="visor">
+    <div class="fase" id="fase"></div>
+    <div class="regla"><span>Superficie</span><span>Media agua</span><span>Fondo</span></div>
+    <div class="ayuda" id="ayuda">Gíralo con el dedo · pellizca para acercar</div>
+  </div>
+  <div class="botones">
+    <button type="button" class="btn" id="b-girar" aria-pressed="true">Girar</button>
+    <button type="button" class="btn" id="b-nado" aria-pressed="false">Ver cómo trabaja</button>
+  </div>
+  <div class="txt">
+    <p>Imita un pez chico. La paleta de la boca lo hace nadar a una profundidad fija.</p>
+    <p><b>Cómo se usa.</b> Recogida constante a media agua, con pausas cortas.</p>
+    <p class="nota">En la animación: al recoger, la paleta lo hace bajar y vibrar de lado a lado. En la pausa se detiene; los modelos flotantes suben despacio y los suspendidos quedan quietos. Es una imagen de referencia: cada modelo nada un poco distinto.</p>
+  </div>
+</main>
+<script type="importmap">{"imports":{"three":"./lib/three/three.module.min.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from './lib/three/OrbitControls.js';
+import { RoomEnvironment } from './lib/three/RoomEnvironment.js';
+
+const visor = document.getElementById('visor');
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+visor.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+const camera = new THREE.PerspectiveCamera(35, 1, 0.01, 50);
+camera.position.set(0.45, 0.3, 2.5);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.enablePan = false;
+controls.minDistance = 0.9; controls.maxDistance = 4.5;
+controls.autoRotate = true; controls.autoRotateSpeed = 1.6;
+
+scene.add(new THREE.HemisphereLight(0xdfefff, 0x1a2a33, 0.9));
+const sol = new THREE.DirectionalLight(0xffffff, 2.2); sol.position.set(1.5, 2.5, 2); scene.add(sol);
+const contra = new THREE.DirectionalLight(0x7fd0ff, 1.0); contra.position.set(-2, 0.5, -1.5); scene.add(contra);
+
+/* ---------- El señuelo, construido con código ---------- */
+const LARGO = 1.0, ANCHO = 0.6;
+// Perfil de un minnow: pedúnculo delgado en la cola, cuerpo alargado y cabeza roma
+const CTRL = new THREE.SplineCurve([[0, .014], [.06, .03], [.16, .046], [.34, .084], [.52, .102], [.7, .101], [.83, .088], [.92, .068], [.975, .04], [1, .012]].map(([a, b]) => new THREE.Vector2(a, b)));
+const PTS = CTRL.getPoints(200);
+const radio = s => { s = Math.min(1, Math.max(0, s)); let i = 0; while (i < PTS.length - 2 && PTS[i + 1].x < s) i++; const a = PTS[i], b = PTS[i + 1], t = (s - a.x) / ((b.x - a.x) || 1); return a.y + (b.y - a.y) * t; };
+const perfil = [];
+for (let i = 0; i <= 60; i++) { const s = i / 60; perfil.push(new THREE.Vector2(radio(s), s * LARGO - LARGO / 2)); }
+const geoCuerpo = new THREE.LatheGeometry(perfil, 72);
+geoCuerpo.rotateZ(-Math.PI / 2);
+geoCuerpo.scale(1, 1.08, ANCHO);
+
+// Textura: lomo oscuro, costados plateados con escamas, panza blanca
+function texturaCuerpo() {
+  const W = 1024, H = 512, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+  const grad = g.createLinearGradient(0, 0, W, 0);
+  // u: 0 costado (+z), .25 panza, .5 costado (−z), .75 lomo
+  const lomo = '#1E3A44', plata = '#C9D4DA', panza = '#F2F4F2';
+  [[0, plata], [.1, '#DCE3E6'], [.25, panza], [.4, '#DCE3E6'], [.5, plata], [.57, '#8FA6B1'], [.63, '#3E5F6C'], [.68, lomo], [.75, '#0F2229'], [.82, lomo], [.87, '#3E5F6C'], [.93, '#8FA6B1'], [1, plata]].forEach(([o, col]) => grad.addColorStop(o, col));
+  g.fillStyle = grad; g.fillRect(0, 0, W, H);
+  // escamas
+  g.strokeStyle = 'rgba(40,60,70,.18)'; g.lineWidth = 1.4;
+  const paso = 16;
+  for (let y = -paso; y < H + paso; y += paso) for (let x = -paso; x < W + paso; x += paso) {
+    const dx = (Math.floor(y / paso) % 2) * paso / 2;
+    g.beginPath(); g.arc(x + dx, y, paso * 0.62, 0.15 * Math.PI, 0.85 * Math.PI); g.stroke();
+  }
+  // línea lateral
+  g.strokeStyle = 'rgba(30,58,68,.45)'; g.lineWidth = 3;
+  [.04, .46].forEach(u => { g.beginPath(); g.moveTo(u * W, H * .08); g.lineTo(u * W, H * .82); g.stroke(); });
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+const matCuerpo = new THREE.MeshPhysicalMaterial({ map: texturaCuerpo(), metalness: 0.55, roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.05, iridescence: 0.55, iridescenceIOR: 1.5 });
+const senuelo = new THREE.Group();
+senuelo.add(new THREE.Mesh(geoCuerpo, matCuerpo));
+
+// Ojos
+const ancho = x => radio((x + LARGO / 2) / LARGO) * ANCHO;
+const ojoX = 0.385, ojoY = 0.026;
+const matIris = new THREE.MeshPhysicalMaterial({ color: 0xE8E2C8, metalness: 0.8, roughness: 0.2, clearcoat: 1 });
+const matPupila = new THREE.MeshPhysicalMaterial({ color: 0x050708, roughness: 0.1, clearcoat: 1 });
+[1, -1].forEach(lado => {
+  const z = lado * (ancho(ojoX) * 0.92);
+  const iris = new THREE.Mesh(new THREE.SphereGeometry(0.028, 24, 16), matIris); iris.scale.set(1, 1, 0.45); iris.position.set(ojoX, ojoY, z); senuelo.add(iris);
+  const pup = new THREE.Mesh(new THREE.SphereGeometry(0.015, 20, 14), matPupila); pup.scale.set(1, 1, 0.5); pup.position.set(ojoX + 0.002, ojoY, z + lado * 0.01); senuelo.add(pup);
+});
+
+// Paleta (transparente) inclinada hacia abajo
+const forma = new THREE.Shape();
+forma.moveTo(0, -0.045); forma.lineTo(0.13, -0.05); forma.quadraticCurveTo(0.175, 0, 0.13, 0.05); forma.lineTo(0, 0.045); forma.lineTo(0, -0.045);
+const geoPaleta = new THREE.ExtrudeGeometry(forma, { depth: 0.008, bevelEnabled: true, bevelThickness: 0.002, bevelSize: 0.003, bevelSegments: 2 });
+geoPaleta.translate(0, 0, -0.004); geoPaleta.rotateX(Math.PI / 2);
+const matPaleta = new THREE.MeshPhysicalMaterial({ color: 0xE8F4FA, transparent: true, opacity: 0.3, roughness: 0.05, metalness: 0, clearcoat: 1 });
+const paleta = new THREE.Mesh(geoPaleta, matPaleta);
+paleta.position.set(0.47, -0.03, 0); paleta.rotation.z = -0.62; senuelo.add(paleta);
+
+// Metal: argollas, potas
+const matMetal = new THREE.MeshStandardMaterial({ color: 0x9AA3AA, metalness: 1, roughness: 0.28 });
+const argolla = (r = 0.016) => new THREE.Mesh(new THREE.TorusGeometry(r, 0.0032, 10, 28), matMetal);
+const amarre = argolla(0.013); amarre.position.set(0.612, -0.112, 0); amarre.rotation.y = Math.PI / 2; senuelo.add(amarre);
+
+function pota() {
+  const g = new THREE.Group();
+  const ojo = argolla(0.011); ojo.position.y = 0; g.add(ojo);
+  const vastago = new THREE.Mesh(new THREE.CylinderGeometry(0.0034, 0.0034, 0.085, 10), matMetal); vastago.position.y = -0.052; g.add(vastago);
+  for (let k = 0; k < 3; k++) {
+    const curva = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, -0.092, 0), new THREE.Vector3(0.012, -0.112, 0), new THREE.Vector3(0.034, -0.118, 0),
+      new THREE.Vector3(0.05, -0.104, 0), new THREE.Vector3(0.052, -0.08, 0), new THREE.Vector3(0.044, -0.064, 0)
+    ]);
+    const anzuelo = new THREE.Mesh(new THREE.TubeGeometry(curva, 40, 0.0032, 8, false), matMetal);
+    const punta = new THREE.Mesh(new THREE.ConeGeometry(0.0036, 0.016, 8), matMetal);
+    punta.position.set(0.04, -0.058, 0); punta.rotation.z = 0.55; anzuelo.add(punta);
+    anzuelo.rotation.y = k * Math.PI * 2 / 3; g.add(anzuelo);
+  }
+  return g;
+}
+const colgar = (x, y) => {
+  const ojal = argolla(0.008); ojal.position.set(x, y, 0); senuelo.add(ojal);
+  const anillo = argolla(0.014); anillo.position.set(x, y - 0.018, 0); anillo.rotation.y = Math.PI / 2; senuelo.add(anillo);
+  const p = pota(); p.position.set(x, y - 0.03, 0); senuelo.add(p); return p;
+};
+const potaPanza = colgar(0.02, -radio(0.52) * 0.98 - 0.004);
+const potaCola = colgar(-0.512, -0.004);
+senuelo.position.y = 0.04;
+scene.add(senuelo);
+
+/* ---------- Escena "cómo trabaja": agua, fondo, partículas ---------- */
+const agua = new THREE.Group(); agua.visible = false; scene.add(agua);
+function texturaFondo() {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 512; const g = c.getContext('2d');
+  g.fillStyle = '#B89A6A'; g.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 2600; i++) { g.fillStyle = `rgba(${90 + Math.random() * 80},${70 + Math.random() * 60},${40 + Math.random() * 40},${.25 + Math.random() * .4})`; g.fillRect(Math.random() * 512, Math.random() * 512, 2 + Math.random() * 3, 2 + Math.random() * 3); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(6, 3); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const texArena = texturaFondo();
+const arena = new THREE.Mesh(new THREE.PlaneGeometry(14, 6), new THREE.MeshStandardMaterial({ map: texArena, roughness: 1 }));
+arena.rotation.x = -Math.PI / 2; arena.position.y = -1.05; agua.add(arena);
+const superficie = new THREE.Mesh(new THREE.PlaneGeometry(14, 6), new THREE.MeshBasicMaterial({ color: 0x9BE3FF, transparent: true, opacity: 0.18, side: THREE.DoubleSide }));
+superficie.rotation.x = Math.PI / 2; superficie.position.y = 1.05; agua.add(superficie);
+const nP = 260, posP = new Float32Array(nP * 3);
+for (let i = 0; i < nP; i++) { posP[i * 3] = (Math.random() - .5) * 8; posP[i * 3 + 1] = -1 + Math.random() * 2; posP[i * 3 + 2] = (Math.random() - .5) * 3; }
+const geoP = new THREE.BufferGeometry(); geoP.setAttribute('position', new THREE.BufferAttribute(posP, 3));
+const particulas = new THREE.Points(geoP, new THREE.PointsMaterial({ color: 0xCFEFFF, size: 0.012, transparent: true, opacity: 0.6 }));
+agua.add(particulas);
+const geoLinea = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]);
+const linea = new THREE.Line(geoLinea, new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.55 }));
+agua.add(linea);
+
+/* ---------- Modos ---------- */
+let modo = 'girar', t0 = performance.now();
+const fase = document.getElementById('fase'), ayuda = document.getElementById('ayuda');
+const bG = document.getElementById('b-girar'), bN = document.getElementById('b-nado');
+function ponerModo(m) {
+  modo = m; t0 = performance.now();
+  bG.setAttribute('aria-pressed', m === 'girar'); bN.setAttribute('aria-pressed', m === 'nado');
+  visor.classList.toggle('modo-nado', m === 'nado');
+  agua.visible = m === 'nado';
+  scene.fog = m === 'nado' ? new THREE.Fog(0x0E4A66, 1.6, 6) : null;
+  visor.style.background = m === 'nado' ? 'linear-gradient(180deg,#2E8DB8 0%,#13506E 45%,#0B2F44 100%)' : '';
+  senuelo.rotation.set(0, 0, 0); senuelo.position.set(0, 0.04, 0);
+  if (m === 'nado') { controls.autoRotate = false; camera.position.set(0.3, 0.05, 3.4); controls.target.set(0.15, 0, 0); fase.style.opacity = 1; ayuda.textContent = 'Puedes girar la vista con el dedo'; }
+  else { controls.autoRotate = true; camera.position.set(0.45, 0.3, 2.5); controls.target.set(0, 0.02, 0); fase.style.opacity = 0; ayuda.textContent = 'Gíralo con el dedo · pellizca para acercar'; }
+  controls.update();
+}
+bG.addEventListener('click', () => ponerModo('girar'));
+bN.addEventListener('click', () => ponerModo('nado'));
+controls.addEventListener('start', () => { controls.autoRotate = false; ayuda.style.opacity = 0; });
+
+const CICLO = 4.6, RECOGE = 3.3; // segundos
+let profundidad = 0, avance = 0, ultimo = performance.now(), textoFase = '';
+function animar(ahora) {
+  const dt = Math.min(0.05, (ahora - ultimo) / 1000); ultimo = ahora;
+  if (modo === 'nado') {
+    const t = (ahora - t0) / 1000, c = t % CICLO, recoge = c < RECOGE;
+    const amp = recoge ? Math.min(1, c / 0.35) : Math.max(0, 1 - (c - RECOGE) / 0.25);
+    const vel = recoge ? 1.1 * amp : 0;
+    const w = 2 * Math.PI * 6.5 * t;
+    // al recoger baja hasta media agua; en la pausa sube despacio (modelo flotante)
+    profundidad += recoge ? (-0.05 - profundidad) * Math.min(1, dt * 2.2) : 0.14 * dt;
+    senuelo.position.y = profundidad;
+    senuelo.position.z = 0.012 * Math.sin(w) * amp;
+    senuelo.rotation.set(0.42 * Math.sin(w) * amp, 0.2 * Math.sin(w + 0.9) * amp, recoge ? -0.1 * amp : 0.12 * (1 - amp));
+    avance += vel * dt;
+    texArena.offset.x = (avance * 0.43) % 1;
+    const p = geoP.attributes.position;
+    for (let i = 0; i < nP; i++) { let x = p.getX(i) - vel * dt; if (x < -4) x += 8; p.setX(i, x); }
+    p.needsUpdate = true;
+    const tie = new THREE.Vector3(0.612, -0.112, 0); senuelo.localToWorld(tie);
+    geoLinea.setFromPoints([tie, new THREE.Vector3(3.2, 1.05, 0)]);
+    const nuevo = recoge ? 'Recogida constante<small>La paleta lo hace bajar a media agua y vibrar de lado a lado.</small>' : 'Pausa corta<small>Se detiene: los flotantes suben despacio, como un pez herido.</small>';
+    if (nuevo !== textoFase) { fase.innerHTML = nuevo; textoFase = nuevo; }
+  }
+  controls.update();
+  renderer.render(scene, camera);
+  requestAnimationFrame(animar);
+}
+function ajustar() { const w = visor.clientWidth, h = visor.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+new ResizeObserver(ajustar).observe(visor); ajustar();
+requestAnimationFrame(animar);
+window.__senuelo = { ponerModo };
+</script>
+</body>
+</html>
