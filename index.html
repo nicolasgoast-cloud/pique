@@ -2028,7 +2028,8 @@ let marcaTemp = null, puntoVista = null;
 async function marcarPunto(ll) {
   const lat = +ll.lat.toFixed(4), lng = +ll.lng.toFixed(4);
   const cerca = masCercano({ lat, lng });
-  const p = { id: `p${lat}_${lng}`, nombre: 'Punto marcado', lat, lng, zona: cerca.l.zona, temp: true };
+  const cn = cerca.l.corto || cerca.l.nombre;
+  const p = { id: `p${lat}_${lng}`, nombre: `Punto cerca de ${cn}`, corto: `${cn} (tu punto)`, lat, lng, zona: cerca.l.zona, temp: true };
   puntoVista = { p, cerca, cargando: true };
   if (marcaTemp) marcaTemp.remove();
   marcaTemp = L.marker([lat, lng], { icon: L.divIcon({ className: '', iconSize: [22, 22], iconAnchor: [11, 11], html: '<div class="marca-temp"></div>' }), interactive: false }).addTo(mapa);
@@ -2041,6 +2042,7 @@ async function marcarPunto(ll) {
     if (puntoVista.p !== p) return;
     const datos = combinar(clima, mar);
     puntoVista = { p, cerca, datos, mareas: mareas(datos) };
+    adoptarPunto(p, datos);
   } catch (e) {
     if (puntoVista.p !== p) return;
     puntoVista = { p, cerca, error: true };
@@ -2080,6 +2082,15 @@ function renderPunto() {
       <button type="submit" class="pt-ok">Guardar lugar útil</button>
     </form>` : `<div class="pt-acciones"><button type="button" class="pt-ver" data-pt="ver">Ver pronóstico</button><button type="button" class="pt-sec" data-pt="guardar">Guardar punto de pesca</button><button type="button" class="pt-sec" data-pt="util">Marcar lugar útil</button></div>${enlacesLlegar(p)}`}`;
   if (puntoVista.guardando) { const i = $('#pt-nombre'); if (i) i.focus(); }
+}
+// El punto tocado en el mapa pasa a ser el lugar activo de toda la app (Pronóstico y Voy a), sin mover el mapa.
+function adoptarPunto(p, datos) {
+  puntoTemp = { ...p }; store.set('puntoTemp', puntoTemp);
+  store.set('datos.' + p.id, datos);
+  S.lugar = p.id; store.set('lugar', p.id); astroCache.clear();
+  S.datos = datos; S.mareas = mareas(datos);
+  S.zonaAjustada = S.zonaMapa + '|' + p.id;
+  llenarSelector(); render();
 }
 function verPunto() {
   const { p, datos } = puntoVista;
@@ -4850,7 +4861,7 @@ function renderVoy() {
   const sel = $('#voy-sel'); if (!sel) return;
   const l = lugarActual(), zona = l.zona || masCercano(l).l.zona, hoy = new Date(), mes = hoy.getMonth() + 1;
   const mios = misPuntos();
-  sel.innerHTML = (mios.length ? `<optgroup label="Mis puntos">${mios.map(x => `<option value="${x.id}">${escH(x.nombre)}</option>`).join('')}</optgroup>` : '') +
+  sel.innerHTML = (puntoTemp ? `<optgroup label="Punto marcado"><option value="${puntoTemp.id}">${escH(puntoTemp.nombre)}</option></optgroup>` : '') + (mios.length ? `<optgroup label="Mis puntos">${mios.map(x => `<option value="${x.id}">${escH(x.nombre)}</option>`).join('')}</optgroup>` : '') +
     ZONAS.map(z => `<optgroup label="${z.nombre}">${LUGARES.filter(x => x.zona === z.id).map(x => `<option value="${x.id}">${x.nombre}</option>`).join('')}</optgroup>`).join('');
   sel.value = l.id;
   // 1. Cuándo ir
