@@ -508,6 +508,13 @@ html.alto-contraste .tabs::before{display:none}html.alto-contraste .tabs .cv{dis
 .nudo-pasos li{background:var(--panel);border:1px solid var(--linea);border-radius:14px;padding:8px}
 .nudo-pasos p{margin:8px 4px 2px;font-size:15px}
 .nudo-pasos p b{color:var(--acento)}
+.mar-clip{margin:12px 0 0;border-radius:18px;overflow:hidden;background:#0C1822;border:1px solid var(--linea)}.mar-clip video{display:block;width:100%;aspect-ratio:720/834;object-fit:cover;background:#0C1822}
+.mar-clip figcaption{padding:12px 14px;font-size:15px;line-height:1.45;color:#E3EFF7}.mar-clip figcaption span{display:block;margin-top:4px;font-size:13px;color:var(--suave)}
+.fauna-ficha{border-top:1px solid var(--linea);padding:10px 0}.fauna-ficha summary{display:flex;gap:12px;align-items:center;cursor:pointer;list-style:none}.fauna-ficha summary::-webkit-details-marker{display:none}
+.fauna-ficha img{width:64px;height:64px;object-fit:cover;border-radius:12px;flex:0 0 64px}.fauna-ficha summary b{display:block;font-size:16px}.fauna-ficha summary small{color:var(--suave);font-size:13px}
+.fauna-ficha p{margin:10px 0 0;font-size:15px;line-height:1.5}.fauna-tu{padding:10px 12px;border-radius:12px;background:rgba(79,182,240,.13);border:1px solid rgba(79,182,240,.38)}
+.fauna-links{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.fauna-links .btn{text-align:center;text-decoration:none}
+.nuevo{font-size:11px;font-weight:800;background:var(--acento);color:#0B1620;padding:2px 7px;border-radius:999px;vertical-align:middle;margin-left:6px}
 .nudo-comp{display:grid;grid-template-columns:1.4fr 1fr;gap:8px;margin:16px 0 4px}
 .nudo-nav{display:flex;justify-content:space-between;gap:8px;margin-top:16px}
 .enlace-nudo{border:0;background:none;padding:0;color:var(--acento);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
@@ -3772,6 +3779,8 @@ const QUE_LLEVAR = ['Licencia de pesca y cédula de identidad', 'Agua y algo par
 function renderMar() {
   const el = $('#g-mar'); if (!el) return;
   el.innerHTML = `<div class="mar-foto" style="background-image:url(img/fotos/roca.jpg)"><h2>El mar</h2><p>Leerlo, respetarlo y volver a casa.</p></div>
+    <figure class="mar-clip"><video src="img/mar/marejada-concon.mp4" poster="img/mar/marejada-concon.jpg" muted loop playsinline autoplay preload="none" aria-label="Marejada en la playa: olas que revientan con fuerza y agua turbia"></video>
+      <figcaption><b>Así se ve una marejada.</b> Olas que revientan con fuerza y agua turbia. Ese día, no se entra a la roca. <span>Concón, 17 de diciembre de 2026</span></figcaption></figure>
     <div class="panel"><h3>Leer el mar desde la orilla</h3><ul class="nudo-tips">
       <li><b>La espuma.</b> Donde rompe la ola se remueve la arena y quedan expuestos bichos que comen los peces, como la pulga de mar. Lanza al borde de la espuma o justo detrás.</li>
       <li><b>La canaleta.</b> Es una franja de agua más oscura y lisa entre las rompientes, donde la ola casi no revienta porque es más honda. Por ahí entran y salen los peces. Es también una corriente que arrastra mar adentro: nunca te metas a nadar en ella.</li>
@@ -3806,6 +3815,7 @@ function renderMar() {
 const FAUNA = [
   { nombre: 'Cormorán lile', foto: 'img/fotos/cormoran.jpg', alt: 'Cormorán lile en su nido de algas', tit: 'Guarda la línea que sobra. ', txt: 'Un trozo de línea enreda a un cormorán o a un pingüino. Lleva un frasco para restos de línea, anzuelos y plomos.' },
   { nombre: 'Lobo marino común', foto: 'img/fotos/lobo.jpg', alt: 'Lobo marino con su cría sobre una roca', tit: 'No los alimentes. ', txt: 'Los lobos marinos se acostumbran, se acercan a los anzuelos y salen heridos.' },
+  { nombre: 'Gaviotín monja', foto: 'img/fotos/gaviotin.jpg', alt: 'Gaviotín monja asomado en la grieta de un muro junto al mar', tit: 'Míralo de lejos. ', txt: 'Anida en grietas de rocas y muros: si está metido en una, puede tener nido.' },
   { nombre: 'Nuestra costa', foto: 'img/fotos/cueva.jpg', alt: 'Cueva de roca con agua turquesa', tit: 'Deja el lugar mejor de lo que estaba. ', txt: 'Llévate tu basura y algo de la que encuentres.' }
 ];
 let carT = null;
@@ -3821,12 +3831,39 @@ function carIniciar() {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   carT = setInterval(() => { const c = $('#carrusel'); if (!c || c.closest('[hidden]')) { clearInterval(carT); carT = null; return; } carIr(+(c.dataset.i || 0) + 1); }, 6000);
 }
+// Fauna de nuestra costa: fotos propias de Pique y datos con fuente. Sin ubicaciones exactas de nidos.
+const FICHAS_FAUNA = [
+  { n: 'Gaviotín monja', ci: 'Larosterna inca', foto: 'img/fotos/gaviotin.jpg', est: 'Casi amenazado',
+    rec: 'Gris oscuro, pico y patas rojas, y un bigote de plumas blancas a cada lado de la cabeza.',
+    dato: 'Vive solo en la costa de la corriente de Humboldt (Chile y Perú). Anida en grietas de rocas, muros y estructuras del borde costero.',
+    tu: 'Míralo de lejos y sin hacer ruido. Si está metido en una grieta, puede estar cuidando su nido: no te acerques.',
+    f: 'Red de Observadores de Aves de Chile (ROC) · BirdLife International' },
+  { n: 'Cormorán lile', ci: 'Phalacrocorax gaimardi', foto: 'img/fotos/cormoran.jpg', est: 'Casi amenazado',
+    rec: 'Cuerpo gris, mancha blanca en el cuello, pico amarillo y patas rojas.',
+    dato: 'Solo vive en las costas de Perú, Chile y Argentina. Anida en acantilados y roqueríos.',
+    tu: 'No te acerques a los nidos y guarda la línea que sobra: un trozo basta para enredar a un ave.',
+    f: 'Ministerio del Medio Ambiente (ficha de clasificación) · BirdLife International' },
+  { n: 'Lobo marino común', ci: 'Otaria flavescens', foto: 'img/fotos/lobo.jpg', est: 'Preocupación menor',
+    rec: 'El macho es grande, con melena; la hembra es más chica y clara.',
+    dato: 'Es el lobo marino más común de nuestras costas y caletas.',
+    tu: 'No lo alimentes: se vuelve dependiente, se acerca a los anzuelos y sale herido. Mantén distancia, sobre todo de las crías.',
+    f: 'Subsecretaría de Pesca y Acuicultura (Subpesca)' },
+];
+function panelFaunaCosta() {
+  return `<div class="panel fauna-costa"><h3>Fauna de nuestra costa <span class="nuevo">Nuevo</span></h3>
+    <p class="nota" style="margin:0 0 10px">Lo que vemos mientras pescamos. Fotos de la comunidad Pique.</p>
+    ${FICHAS_FAUNA.map(x => `<details class="fauna-ficha"><summary><img src="${x.foto}" alt="" loading="lazy"><span><b>${x.n}</b><small><i>${x.ci}</i> · ${x.est}</small></span></summary>
+      <p><b>Cómo reconocerlo.</b> ${x.rec}</p><p>${x.dato}</p><p class="fauna-tu"><b>Tú puedes:</b> ${x.tu}</p><p class="nota">Fuente: ${x.f}</p></details>`).join('')}
+    <p class="nota" style="margin-top:12px">¿Viste un ave o un animal marino? Regístralo y aporta a la ciencia:</p>
+    <div class="fauna-links"><a class="btn" href="https://ebird.org" target="_blank" rel="noopener">eBird</a><a class="btn" href="https://www.inaturalist.org" target="_blank" rel="noopener">iNaturalist</a></div></div>`;
+}
 function renderCuidar() {
   const el = $('#g-cuidar'); if (!el) return;
   el.innerHTML = `<div class="carrusel" id="carrusel" aria-roledescription="carrusel" aria-label="Fauna de nuestra costa">
       <div class="car-fotos">${FAUNA.map((f, i) => `<img src="${f.foto}" alt="${f.alt}" class="${i === 0 ? 'si' : ''}" ${i ? 'loading="lazy"' : ''}>`).join('')}<h2>Pesca y cuida</h2></div>
       <div class="car-txt"><p id="car-cap"><b>${FAUNA[0].nombre}.</b> ${FAUNA[0].tit}${FAUNA[0].txt}</p>
       <div class="car-dots" role="group" aria-label="Elegir foto">${FAUNA.map((f, i) => `<button type="button" data-car="${i}" aria-label="${f.nombre}" aria-pressed="${i === 0}"></button>`).join('')}</div></div></div>
+    ${panelFaunaCosta()}
     <p class="cuidar-intro">Podemos pescar y también proteger el mar. Estos son los tres compromisos de Pique.</p>
     <ol class="compromisos"><li><b>Devuelvo bien</b> lo que no voy a consumir, y siempre lo que está bajo talla o en veda.</li><li><b>Respeto tallas, vedas y límites</b> de la normativa.</li><li><b>No dejo nada en el lugar:</b> ni basura, ni línea, ni anzuelos.</li></ol>
     <div class="panel"><h3>Cómo devolver un pez</h3><ol class="nudo-tips">

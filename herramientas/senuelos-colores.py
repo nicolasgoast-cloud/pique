@@ -68,7 +68,17 @@ for i in IDS:
         ros = mezcla(plata, np.array((238, 66, 150), np.float32), borde) * det[..., None]
         if i not in REAL: var['rosado'] = ros
         var['colorido'] = manchas(ros)
+    # lámina holográfica del original: el brillo arcoíris se mantiene en todos los colores, como en los señuelos reales
+    hsvo = cv2.cvtColor(img, cv2.COLOR_BGR2HSV).astype(np.float32)
+    zona = np.clip((hsvo[:, :, 2] - 120) / 90, 0, 1) * np.clip((125 - hsvo[:, :, 1]) / 60, 0, 1) * (m > 0)
+    zona = cv2.GaussianBlur(zona, (0, 0), 2)[..., None]
+    base_o = cv2.GaussianBlur(orig, (0, 0), 10)
+    detalle = orig - base_o                                   # reflejos y escamas
+    gris_o = orig.mean(2, keepdims=True)
+    tono = (orig - gris_o) * 1.6                              # colores del arcoíris
     for c, out in var.items():
+        if c != 'natural':
+            out = out + (detalle * 0.9 + tono * 0.85) * zona
         out = np.clip(out, 0, 255)
         if c != 'natural': out = out * (1 - prot * .7) + orig * prot * .7
         if i in METAL: km = np.clip((xs - METAL[i]) / .03, 0, 1)[..., None]; out = out * (1 - km) + orig * km
