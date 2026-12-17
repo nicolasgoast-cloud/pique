@@ -23,7 +23,7 @@ h1{font-size:30px;font-weight:800;margin:4px 0 12px;font-stretch:88%}
 .visor canvas{display:block;width:100%;height:100%}
 .ayuda{position:absolute;left:0;right:0;bottom:10px;text-align:center;font-size:13px;color:var(--suave);pointer-events:none;transition:opacity .4s}
 .cargando{position:absolute;inset:0;display:grid;place-items:center;color:var(--suave);font-size:14px;pointer-events:none}
-#cana.cana{position:absolute;right:10px;bottom:30px;left:auto;top:auto;width:150px!important;height:115px!important;z-index:2;border-radius:14px;background:rgba(6,18,28,.5);border:1px solid rgba(255,255,255,.12);pointer-events:none;opacity:0;transition:opacity .3s}
+#cana.cana{position:absolute;right:10px;bottom:30px;left:auto;top:auto;width:170px!important;height:130px!important;z-index:2;border-radius:14px;background:rgba(6,18,28,.5);border:1px solid rgba(255,255,255,.12);pointer-events:none;opacity:0;transition:opacity .3s}
 .fase{position:absolute;left:12px;right:12px;top:12px;font-size:15px;font-weight:700;line-height:1.3;text-shadow:0 1px 6px rgba(0,0,0,.6);pointer-events:none;opacity:0;transition:opacity .3s}
 .fase small{display:block;font-weight:500;font-size:13px;color:#CFE3EE;margin-top:2px}
 .fase .paso{opacity:.42;transition:opacity .6s;margin-bottom:6px;padding-left:12px;border-left:3px solid transparent}
@@ -60,7 +60,7 @@ h1{font-size:30px;font-weight:800;margin:4px 0 12px;font-stretch:88%}
   <div class="visor" id="visor">
     <div class="cargando" id="cargando">Cargando…</div>
     <div class="fase" id="fase"></div>
-    <canvas class="cana" id="cana" width="300" height="230" aria-hidden="true"></canvas>
+    <canvas class="cana" id="cana" width="340" height="260" aria-hidden="true"></canvas>
     <div class="regla"><span>Superficie</span><span>Media agua</span><span>Fondo</span></div>
     <div class="ayuda" id="ayuda">Gíralo con el dedo · pellizca para acercar</div>
   </div>
@@ -288,25 +288,58 @@ function estadoCana(tipo, t) {
   }
   return { th: B, v: 0, l: '' };
 }
+function brazo(g, sx, sy, hx, hy, l1, l2, abajo) {
+  const dx = hx - sx, dy = hy - sy, d = Math.min(l1 + l2 - 0.01, Math.hypot(dx, dy)), a = Math.atan2(dy, dx);
+  const c = Math.acos(Math.max(-1, Math.min(1, (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d)))), ang = a + (abajo ? c : -c);
+  const ex = sx + l1 * Math.cos(ang), ey = sy + l1 * Math.sin(ang);
+  g.beginPath(); g.moveTo(sx, sy); g.lineTo(ex, ey); g.lineTo(hx, hy); g.stroke();
+}
 function dibujarCana(tipo, t, dt) {
   const e = estadoCana(tipo, t), k = 1 - Math.exp(-dt * 14);
   CN.th += (e.th - CN.th) * k; CN.vel += (e.v - CN.vel) * (1 - Math.exp(-dt * 8)); CN.giro += CN.vel * dt * 9;
-  const g = cx2, W2 = 300, H2 = 230; g.clearRect(0, 0, W2, H2);
-  const px = 62, py = 190, L = 170, tx = px + L * Math.cos(CN.th), ty = py - L * Math.sin(CN.th);
-  // línea al agua
-  g.strokeStyle = 'rgba(255,255,255,.45)'; g.lineWidth = 2; g.beginPath(); g.moveTo(tx, ty); g.quadraticCurveTo(tx + 20, ty + 60, W2 + 10, H2 - 20); g.stroke();
-  // caña: más gruesa en el mango
-  const ux = Math.cos(CN.th), uy = -Math.sin(CN.th), nx = -uy, ny = ux;
-  g.fillStyle = '#E8F1F6'; g.beginPath(); g.moveTo(px - 40 * ux + 5 * nx, py - 40 * uy + 5 * ny); g.lineTo(tx + 1 * nx, ty + 1 * ny); g.lineTo(tx - 1 * nx, ty - 1 * ny); g.lineTo(px - 40 * ux - 5 * nx, py - 40 * uy - 5 * ny); g.closePath(); g.fill();
-  // carrete bajo la caña, con la manivela girando
-  const rx = px + 8 * ux + 20 * nx * -1, ry = py + 8 * uy + 20;
-  g.strokeStyle = '#E8F1F6'; g.lineWidth = 4; g.beginPath(); g.moveTo(px + 8 * ux, py + 8 * uy); g.lineTo(rx, ry - 12); g.stroke();
-  g.fillStyle = '#4FB6F0'; g.beginPath(); g.arc(rx, ry, 13, 0, Math.PI * 2); g.fill();
-  const hx = rx + 18 * Math.cos(CN.giro), hy = ry + 18 * Math.sin(CN.giro);
-  g.strokeStyle = '#E8F1F6'; g.lineWidth = 4; g.beginPath(); g.moveTo(rx, ry); g.lineTo(hx, hy); g.stroke();
-  g.fillStyle = '#E8F1F6'; g.beginPath(); g.arc(hx, hy, 5, 0, Math.PI * 2); g.fill();
-  // texto
-  g.fillStyle = '#E8F1F6'; g.font = '700 26px Inter, system-ui, sans-serif'; g.fillText(e.l, 16, 36);
+  const carga = /Tirón|Levanta|Saltito|Sube/.test(e.l) ? 0.8 : 0.2; CN.carga = (CN.carga || 0) + (carga - (CN.carga || 0)) * (1 - Math.exp(-dt * 10));
+  const g = cx2, W2 = 340, H2 = 260; g.clearRect(0, 0, W2, H2);
+  const ux = Math.cos(CN.th), uy = -Math.sin(CN.th), nx = uy, ny = -ux; // n: perpendicular hacia arriba
+  const H1x = 128, H1y = 150, L = 200;
+  const bx = H1x - 58 * ux, by = H1y - 58 * uy;                      // talón de la caña
+  const bend = 16 + 40 * CN.carga;                                     // la punta se curva hacia el agua
+  const tx = H1x + L * ux - bend * nx * 0.4, ty = H1y + L * uy + bend; // punta
+  const mx = H1x + L * .55 * ux, my = H1y + L * .55 * uy;              // punto de control
+  // línea hacia el agua
+  g.strokeStyle = 'rgba(232,241,246,.55)'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(tx, ty); g.quadraticCurveTo(tx + 24, ty + 70, W2 + 10, H2 - 10); g.stroke();
+  // fantasma del pescador (detrás de la caña)
+  const SX = 86, SY = 112;
+  g.save(); g.globalAlpha = .5; g.strokeStyle = '#FFFFFF'; g.fillStyle = '#FFFFFF'; g.lineCap = 'round'; g.lineJoin = 'round';
+  g.beginPath(); g.arc(90, 86, 17, 0, Math.PI * 2); g.fill();                       // cabeza
+  g.lineWidth = 26; g.beginPath(); g.moveTo(SX - 2, SY + 4); g.lineTo(76, 186); g.stroke(); // torso
+  g.lineWidth = 15; g.beginPath(); g.moveTo(76, 186); g.lineTo(62, 254); g.moveTo(76, 186); g.lineTo(98, 252); g.stroke(); // piernas
+  g.restore();
+  // caña: mango de corcho, cuerpo grafito y anillas
+  g.lineCap = 'round';
+  const cx_ = H1x + 22 * ux, cy_ = H1y + 22 * uy;
+  g.strokeStyle = '#2B3138'; g.lineWidth = 5; g.beginPath(); g.moveTo(cx_, cy_); g.quadraticCurveTo(mx, my, tx, ty); g.stroke();
+  g.strokeStyle = 'rgba(255,255,255,.25)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(cx_ - .8 * nx * 2, cy_ - .8 * ny * 2); g.quadraticCurveTo(mx - 2 * nx, my - 2 * ny, tx, ty); g.stroke();
+  for (const q of [.18, .38, .58, .78]) { const a1 = 1 - q, px_ = a1 * a1 * cx_ + 2 * a1 * q * mx + q * q * tx, py_ = a1 * a1 * cy_ + 2 * a1 * q * my + q * q * ty; g.strokeStyle = '#9AA6B0'; g.lineWidth = 1.6; g.beginPath(); g.arc(px_ - 5 * nx * (1 - q * .5), py_ - 5 * ny * (1 - q * .5), 3.5 * (1 - q * .5), 0, Math.PI * 2); g.stroke(); }
+  g.strokeStyle = '#C9A06A'; g.lineWidth = 9; g.beginPath(); g.moveTo(bx, by); g.lineTo(H1x - 8 * ux, H1y - 8 * uy); g.stroke(); // corcho trasero
+  g.beginPath(); g.moveTo(H1x + 4 * ux, H1y + 4 * uy); g.lineTo(cx_, cy_); g.stroke();                                       // corcho delantero
+  g.strokeStyle = 'rgba(120,82,40,.55)'; g.lineWidth = 1; for (let i = 0; i < 6; i++) { const q = i / 6, xx = bx + (H1x - 8 * ux - bx) * q, yy = by + (H1y - 8 * uy - by) * q; g.beginPath(); g.moveTo(xx + 4 * nx, yy + 4 * ny); g.lineTo(xx - 4 * nx, yy - 4 * ny); g.stroke(); }
+  g.strokeStyle = '#1C2026'; g.lineWidth = 8; g.beginPath(); g.moveTo(H1x - 8 * ux, H1y - 8 * uy); g.lineTo(H1x + 4 * ux, H1y + 4 * uy); g.stroke(); // portacarrete
+  // carrete bajo la caña
+  const rx = H1x - 2 * ux - 22 * nx, ry = H1y - 2 * uy - 22 * ny;
+  g.strokeStyle = '#3A424B'; g.lineWidth = 4; g.beginPath(); g.moveTo(H1x - 2 * ux, H1y - 2 * uy); g.lineTo(rx, ry); g.stroke();
+  g.fillStyle = '#3A424B'; g.beginPath(); g.arc(rx, ry, 13, 0, Math.PI * 2); g.fill();
+  g.fillStyle = '#8FA3B0'; g.beginPath(); g.arc(rx + 10 * ux, ry + 10 * uy, 7, 0, Math.PI * 2); g.fill();
+  const kx = rx + 17 * Math.cos(CN.giro), ky = ry + 17 * Math.sin(CN.giro);
+  g.strokeStyle = '#C9D3DA'; g.lineWidth = 3; g.beginPath(); g.moveTo(rx, ry); g.lineTo(kx, ky); g.stroke();
+  g.fillStyle = '#C9A06A'; g.beginPath(); g.arc(kx, ky, 4.5, 0, Math.PI * 2); g.fill();
+  // brazos del fantasma: uno sostiene la caña, el otro gira la manivela
+  g.save(); g.globalAlpha = .55; g.strokeStyle = '#FFFFFF'; g.fillStyle = '#FFFFFF'; g.lineCap = 'round'; g.lineJoin = 'round'; g.lineWidth = 11;
+  brazo(g, SX + 4, SY + 6, H1x + 6 * ux, H1y + 6 * uy, 40, 42, true);
+  brazo(g, SX - 6, SY + 10, kx, ky, 42, 40, true);
+  g.beginPath(); g.arc(H1x + 6 * ux, H1y + 6 * uy, 7, 0, Math.PI * 2); g.arc(kx, ky, 7, 0, Math.PI * 2); g.fill();
+  g.restore();
+  // qué hacer ahora
+  g.fillStyle = '#E8F1F6'; g.font = '700 25px Inter, system-ui, sans-serif'; g.fillText(e.l, 14, 32);
 }
 
 /* ---------- Bucle ---------- */
