@@ -320,26 +320,26 @@ elegir.innerHTML = Object.entries(ALBUM).map(([id, a]) => `<button type="button"
 /* ---------- Color según el día (regla práctica de pescadores) ---------- */
 let matCuerpo = null, colorActual = 'natural';
 const COLORES = {
-  natural: { n: 'Sol y agua clara', sw: 'linear-gradient(#5E9FD8,#E8EEF2)', t: 'Colores naturales que imitan a la carnada: plata, azul o blanco. Con agua clara el pez mira bien antes de atacar.' },
-  nublado: { n: 'Nublado', sw: 'linear-gradient(#1C1C22,#E2B64A)', t: 'Tonos oscuros, dorado o gris. En días cubiertos se marcan mejor que los colores claros.' },
-  turbia: { n: 'Agua turbia', sw: 'linear-gradient(#B0DE24,#F6F8D6)', t: 'Colores vivos que contrastan, como el chartreuse (verde limón). Se ven desde más lejos en agua manchada.' },
-  noche: { n: 'Poca luz y noche', sw: 'linear-gradient(#10142E,#2C3056)', t: 'Negro o azul oscuro. Con poca luz el pez ve la silueta, no el color.' },
-  payaso: { n: 'Payasito', sw: 'linear-gradient(90deg,#F2F2F0 55%,#CE1C20 55%)', t: 'Cuerpo blanco y cabeza roja: un clásico entre pescadores. ¿Te funciona en tu zona? Cuéntanos.' },
+  natural: { n: 'Sol y agua clara', sw: 'linear-gradient(#4F8FD0 45%,#E6ECF0 45%)', t: 'Sardina: lomo azul, flanco plata y pintas. Imita a la carnada; con agua clara el pez mira bien antes de atacar.' },
+  negro: { n: 'Nublado y poca luz', sw: 'linear-gradient(#16161C 45%,#DADDE2 45%)', t: 'Lomo negro y plata. Con cielo cubierto o poca luz el pez ve sobre todo la silueta, y lo oscuro la marca mejor.' },
+  rosado: { n: 'Agua algo manchada', sw: 'linear-gradient(#EE4296 25%,#DEE2E8 25% 75%,#EE4296 75%)', t: 'Rosado con plata holográfica. Con el agua algo manchada, un toque de color y brillo ayuda a que se vea sin parecer raro.' },
+  colorido: { n: 'Agua turbia', sw: 'radial-gradient(circle at 30% 50%,#FAD628 22%,transparent 23%),radial-gradient(circle at 70% 50%,#46AFF5 22%,transparent 23%),#EE4296', t: 'Varios colores vivos sobre plata. Con el agua turbia, los colores fuertes y el contraste se ven desde más lejos.' },
+  rojo: { n: 'Agua turbia', sw: 'linear-gradient(#D61E2C 50%,#ECEEF2 50%)', t: 'Rojo y blanco. Con el agua turbia, el contraste fuerte se ve desde más lejos.' },
 };
-const CON_COLOR = { minnow: 1, jerk: 1, crank: 1, vib: 1, paseante: 1, popper: 1, jig: 0, slow: 0, vinilo: 0, potera: 0, cuchara: 0 }; // 1 = tiene payasito
+const CON_COLOR = { minnow: 'natural negro rosado colorido', jerk: 'natural negro rosado colorido', crank: 'natural negro rosado colorido', vib: 'natural negro rosado colorido', paseante: 'natural negro rosado colorido', popper: 'natural negro rosado colorido', jig: 'natural negro rosado colorido', slow: 'natural negro rosado colorido', vinilo: 'natural negro rojo' };
 const NOTA_COLOR = ' Es una regla práctica, no una ley: en agua muy turbia o profunda pesan más la silueta, el tamaño y el movimiento.';
 const colFila = document.getElementById('col-fila'), colTxt = document.getElementById('col-txt'), colBox = document.getElementById('colores');
 function pintarColores(id) {
   const tiene = id in CON_COLOR; colBox.hidden = !tiene; document.documentElement.classList.toggle('con-colores', tiene);
   if (!tiene) return;
-  const lista = Object.keys(COLORES).filter(c => c !== 'payaso' || CON_COLOR[id]);
+  const lista = CON_COLOR[id].split(' ');
   colFila.innerHTML = lista.map(c => `<button type="button" data-c="${c}" aria-pressed="${c === colorActual}"><i style="background:${COLORES[c].sw}"></i>${COLORES[c].n}</button>`).join('');
   colTxt.textContent = COLORES[colorActual].t + NOTA_COLOR;
 }
 async function ponerColor(c) {
   if (!matCuerpo || !(actual in CON_COLOR)) return;
   colorActual = c; pintarColores(actual);
-  const id = actual, t = await tex(`${TEX}${id}-cuerpo${c === 'natural' ? '' : '-' + c}.webp`);
+  const id = actual, t = await tex(`${TEX}${id}-cuerpo-${c}.webp`);
   if (id !== actual || colorActual !== c) return;
   matCuerpo.map = t; matCuerpo.emissiveMap = t; matCuerpo.needsUpdate = true;
 }

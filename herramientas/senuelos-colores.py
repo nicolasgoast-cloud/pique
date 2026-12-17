@@ -1,55 +1,70 @@
-# Variantes de color por condición para los señuelos 3D (Pique).
-# Toma la textura del cuerpo (img/3d/v2/{id}-cuerpo.webp), conserva el detalle (escamas, brillo)
-# y cambia el color base: lomo arriba, panza abajo, como se pintan los señuelos reales.
-import numpy as np, cv2, sys, os
+# Variantes de color de los señuelos 3D (Pique), basadas en las familias de color de la caja de Nicolás:
+# sardina (natural con pintas), lomo negro y plata, rosado holográfico, colorido (rosado con manchas), y rojo y blanco (vinilo).
+# Conserva el detalle de la textura (escamas, lámina) y cambia el color base.
+import numpy as np, cv2, os
 D = 'img/3d/v2/'
-PAL = {  # (lomo, panza) en RGB
-    'nublado': ((28, 28, 34), (226, 182, 74)),     # negro y dorado
-    'turbia':  ((176, 222, 36), (246, 248, 214)),  # chartreuse
-    'noche':   ((16, 20, 46), (40, 44, 86)),       # negro azulado: silueta
-    'payaso':  None,                               # cuerpo blanco, cabeza roja
-}
-IDS = ['minnow', 'jerk', 'crank', 'vib', 'paseante', 'popper', 'jig', 'slow', 'vinilo', 'potera', 'cuchara']
-CABEZA = {'minnow': .80, 'jerk': .82, 'crank': .70, 'vib': .72, 'paseante': .80, 'popper': .76}
-METAL = {'vinilo': .79}
+IDS = ['minnow', 'jerk', 'crank', 'vib', 'paseante', 'popper', 'jig', 'slow', 'vinilo']
+METAL = {'vinilo': .79}  # cabeza de plomo: no se pinta
+OJO_X = {'minnow': .86, 'jerk': .87, 'crank': .78, 'vib': .80, 'paseante': .86, 'popper': .82, 'jig': .88, 'slow': .86, 'vinilo': .79}
 def mascara(img):
-    hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
-    m = (hsv[:, :, 2] > 70).astype(np.uint8)
-    m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8))
-    return m
+    m = (cv2.cvtColor(img, cv2.COLOR_BGR2HSV)[:, :, 2] > 70).astype(np.uint8)
+    return cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8))
+def mezcla(c1, c2, k): return c1[None, None] * (1 - k[..., None]) + c2[None, None] * k[..., None]
+def suave(x): x = np.clip(x, 0, 1); return x * x * (3 - 2 * x)
 for i in IDS:
     f = D + f'{i}-cuerpo.webp'
     if not os.path.exists(f): continue
     img = cv2.imread(f); h, w = img.shape[:2]; m = mascara(img)
+    orig = img[:, :, ::-1].astype(np.float32)
     L = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY).astype(np.float32) / 255
-    # posición vertical dentro del cuerpo, columna por columna
     t = np.zeros((h, w), np.float32)
+    top = np.zeros(w); bot = np.zeros(w)
     for x in range(w):
         ys = np.where(m[:, x])[0]
         if len(ys) < 3: continue
-        a, b = ys[0], ys[-1]; t[:, x] = np.clip((np.arange(h) - a) / max(1, b - a), 0, 1)
+        a, b = ys[0], ys[-1]; top[x], bot[x] = a, b; t[:, x] = np.clip((np.arange(h) - a) / max(1, b - a), 0, 1)
     t = cv2.GaussianBlur(t, (0, 0), 6)
-    k = np.clip((t - .38) / .3, 0, 1); k = k * k * (3 - 2 * k)  # transición lomo-panza
+    xs = np.repeat((np.arange(w)[None, :] / w), h, 0)
     med = max(.05, float(L[m > 0].mean()))
-    det = np.clip(.62 + .55 * (L - med) / med, .35, 1.45)  # detalle relativo
-    for c, pal in PAL.items():
-        if pal is None:
-            if i not in CABEZA: continue
-            xs = np.arange(w)[None, :] / w; kh = np.clip((xs - CABEZA[i]) / .05, 0, 1); kh = np.repeat(kh, h, 0)
-            lomo = np.array((242, 242, 240), np.float32); roja = np.array((206, 28, 32), np.float32)
-            base = lomo[None, None] * (1 - kh[..., None]) + roja[None, None] * kh[..., None]
-        else:
-            lo, pa = np.array(pal[0], np.float32), np.array(pal[1], np.float32)
-            base = lo[None, None] * (1 - k[..., None]) + pa[None, None] * k[..., None]
-        out = np.clip(base * det[..., None], 0, 255)
-        # los ojos y las partes muy oscuras o muy claras conservan su tono original
-        prot = ((L < .12) | (L > .93)).astype(np.float32); prot = cv2.GaussianBlur(prot, (0, 0), 1.5)[..., None]
-        orig = img[:, :, ::-1].astype(np.float32)
-        out = out * (1 - prot * .7) + orig * prot * .7
-        if i in METAL:  # la cabeza de plomo queda de metal
-            xs = np.arange(w)[None, :] / w; km = np.repeat(np.clip((xs - METAL[i]) / .03, 0, 1), h, 0)[..., None]
-            out = out * (1 - km) + orig * km
-        mm = m[..., None].astype(np.float32)
-        out = out * mm + orig * (1 - mm)
+    det = np.clip(.62 + .55 * (L - med) / med, .35, 1.45)
+    prot = cv2.GaussianBlur(((L < .12) | (L > .93)).astype(np.float32), (0, 0), 1.5)[..., None]
+    def pintas(base, n=7, x0=.14, x1=.74, ty=.42, r=.045, col=(18, 18, 22)):
+        out = base.copy()
+        for k in range(n):
+            x = int((x0 + (x1 - x0) * k / (n - 1)) * w)
+            if not bot[x]: continue
+            y = int(top[x] + ty * (bot[x] - top[x])); rr = max(3, int(r * (bot[x] - top[x])))
+            mk = np.zeros((h, w), np.float32); cv2.circle(mk, (x, y), rr, 1, -1, cv2.LINE_AA); mk = cv2.GaussianBlur(mk, (0, 0), 1)[..., None]
+            out = out * (1 - mk) + np.array(col, np.float32) * mk
+        return out
+    def manchas(base):
+        out = base.copy()
+        cols = [(250, 214, 40), (70, 175, 245), (240, 90, 200), (250, 214, 40), (70, 175, 245)]
+        for k, c in enumerate(cols):
+            x = int((.16 + .14 * k) * w)
+            if not bot[x]: continue
+            y = int(top[x] + .45 * (bot[x] - top[x])); rr = max(6, int(.22 * (bot[x] - top[x])))
+            mk = np.zeros((h, w), np.float32); cv2.circle(mk, (x, y), rr, 1, -1, cv2.LINE_AA); mk = cv2.GaussianBlur(mk, (0, 0), rr * .18)[..., None] * .9
+            out = out * (1 - mk) + np.array(c, np.float32) * det[..., None] * mk
+        return out
+    plata = np.array((222, 226, 232), np.float32)
+    var = {}
+    # sardina: la textura original con pintas negras en el flanco
+    var['natural'] = pintas(orig)
+    # lomo negro y plata
+    var['negro'] = mezcla(np.array((22, 22, 28), np.float32), plata, suave((t - .30) / .28)) * det[..., None]
+    if i == 'vinilo':
+        var['rojo'] = mezcla(np.array((214, 30, 44), np.float32), np.array((236, 238, 242), np.float32), suave((t - .45) / .3)) * det[..., None]
+    else:
+        # rosado holográfico: bordes rosados, flanco plata
+        borde = np.maximum(suave((.34 - t) / .2), suave((t - .72) / .16))
+        ros = mezcla(plata, np.array((238, 66, 150), np.float32), borde) * det[..., None]
+        var['rosado'] = ros
+        var['colorido'] = manchas(ros)
+    for c, out in var.items():
+        out = np.clip(out, 0, 255)
+        if c != 'natural': out = out * (1 - prot * .7) + orig * prot * .7
+        if i in METAL: km = np.clip((xs - METAL[i]) / .03, 0, 1)[..., None]; out = out * (1 - km) + orig * km
+        mm = m[..., None].astype(np.float32); out = out * mm + orig * (1 - mm)
         cv2.imwrite(D + f'{i}-cuerpo-{c}.webp', cv2.cvtColor(out.astype(np.uint8), cv2.COLOR_RGB2BGR), [cv2.IMWRITE_WEBP_QUALITY, 90])
-    print(i)
+    print(i, list(var))
