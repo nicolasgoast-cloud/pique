@@ -37,18 +37,21 @@ h1{font-size:30px;font-weight:800;margin:4px 0 12px;font-stretch:88%}
 .txt p{font-size:17px;line-height:1.45;margin:12px 0}
 .txt .nota{font-size:14px;color:var(--suave)}
 .embed .banda,.embed .elegir,.embed h1,.embed .txt{display:none}
-.embed body,.embed{background:transparent}
-.embed main{padding:0;max-width:none}
+.embed body,.embed{background:#0C1822}
+html.embed body::before{content:"";position:fixed;inset:-12%;z-index:-1;pointer-events:none;background:url(img/intro-fondo.webp) center/cover no-repeat;opacity:.18;animation:olas 48s ease-in-out infinite alternate}
+@keyframes olas{from{transform:translate(-2%,-1%) rotate(-1deg)}to{transform:translate(2%,1.5%) rotate(1deg)}}
+@media (prefers-reduced-motion:reduce){html.embed body::before{animation:none}}
+.embed main{padding:0;max-width:none;position:relative}
 .embed .visor{height:calc(100vh - 74px);border-radius:14px}
 .embed .botones{margin:8px 0 0}
 .embed .btn{padding:12px 8px;font-size:15px}
 .colores{margin:12px 0 4px}.colores[hidden]{display:none}
-.col-tit{margin:0 0 8px;font-weight:700;font-size:15px;color:#E8F1F6}
+.col-tit{margin:0 0 8px;font-weight:700;font-size:17px;color:#FFFFFF}
 .col-fila{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.col-fila::-webkit-scrollbar{display:none}
 .col-fila button{flex:0 0 auto;display:flex;align-items:center;gap:8px;border:1px solid var(--linea);background:var(--panel);color:var(--texto);font:600 14px/1 inherit;font-family:inherit;padding:8px 12px 8px 8px;border-radius:20px;cursor:pointer}
 .col-fila button[aria-pressed="true"]{border-color:#4FB6F0;box-shadow:0 0 0 1px #4FB6F0 inset}
 .col-fila i{width:22px;height:22px;border-radius:50%;flex:0 0 22px;box-shadow:0 0 0 1px rgba(255,255,255,.25) inset}
-.col-txt{margin:10px 0 0;font-size:14px;line-height:1.45;color:#B9C9D6;min-height:3em}
+.col-txt{margin:10px 0 0;padding:12px 14px;border-radius:14px;background:rgba(79,182,240,.13);border:1px solid rgba(79,182,240,.38);font-size:16px;line-height:1.5;color:#E3EFF7;min-height:3em}
 .embed.con-colores .visor{height:calc(100vh - 210px)}
 </style>
 </head>
@@ -290,7 +293,7 @@ function estadoCana(tipo, t) {
 }
 // Piezas del pescador fantasma (ilustración hecha con Gemini para Pique; fondo negro recortado)
 const SPR = {}; let sprListo = 0;
-for (const n of ['cuerpo', 'brazo1', 'brazo2', 'cana', 'carrete', 'manivela']) { const im = new Image(); im.onload = () => sprListo++; im.src = `img/cana/${n}.webp?v=${VER}`; SPR[n] = im; }
+for (const n of ['cuerpo', 'brazo1', 'brazo2a', 'brazo2b', 'cana', 'carrete', 'manivela']) { const im = new Image(); im.onload = () => sprListo++; im.src = `img/cana/${n}.webp?v=${VER}`; SPR[n] = im; }
 // anclas en píxeles de cada pieza
 const A = { hombro1: [35, 35], puno: [215, 75], hombro2: [80, 35], pinza: [165, 165], cuerpoHombro1: [125, 167], cuerpoHombro2: [108, 172],
   canaAgarre: [175, 19], canaPunta: 724, carretePie: [75, 10], carreteEje: [50, 107], maniEje: [22, 20], maniPomo: [85, 90] };
@@ -300,7 +303,7 @@ function dibujarCana(tipo, t, dt) {
   const carga = /Tirón|Levanta|Saltito|Sube/.test(e.l) ? 1 : 0.15; CN.carga = (CN.carga || 0) + (carga - (CN.carga || 0)) * (1 - Math.exp(-dt * (carga > (CN.carga || 0) ? 14 : 5)));
   const g = cx2, W2 = 340, H2 = 300; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W2, H2);
   g.fillStyle = '#E8F1F6'; g.font = '700 25px Inter, system-ui, sans-serif'; g.fillText(e.l, 14, 32);
-  if (sprListo < 6) return;
+  if (sprListo < 7) return;
   const s = 0.34, BX = 4, BY = 76;
   const th = 0.35 + (CN.th - 0.35) * 0.6;                       // ángulo de la caña (más contenido para que quepa)
   const sh1 = [BX + A.cuerpoHombro1[0] * s, BY + A.cuerpoHombro1[1] * s], sh2 = [BX + A.cuerpoHombro2[0] * s, BY + A.cuerpoHombro2[1] * s];
@@ -326,12 +329,20 @@ function dibujarCana(tipo, t, dt) {
     const r = Math.atan2(ty, tx) - Math.atan2(vy, vx), sc = s * Math.max(0.8, Math.min(1.2, L1 / L0));
     g.setTransform(1, 0, 0, 1, 0, 0); g.translate(sh[0], sh[1]); g.rotate(r); g.scale(sc, sc); g.drawImage(im, -aS[0], -aS[1]); g.setTransform(1, 0, 0, 1, 0, 0);
   };
-  brazoA(SPR.brazo2, sh2, A.hombro2, A.pinza, pomo);
+  g.setTransform(1, 0, 0, 1, 0, 0); g.translate(eje.x, eje.y); g.rotate(ang); g.scale(s, s); g.drawImage(SPR.manivela, -A.maniEje[0], -A.maniEje[1]); g.setTransform(1, 0, 0, 1, 0, 0);
+  // brazo de atrás en dos piezas (brazo y antebrazo): el codo se dobla para que la mano siga la manivela
+  { const S = [80, 38], E = [37, 132], P = [170, 168], l1 = 103.4 * s, l2 = 137.8 * s;
+    const dx = pomo[0] - sh2[0], dy = pomo[1] - sh2[1], d = Math.max(Math.abs(l1 - l2) + 1, Math.min(l1 + l2 - 1, Math.hypot(dx, dy)));
+    const base = Math.atan2(dy, dx), c = Math.acos((l1 * l1 + d * d - l2 * l2) / (2 * l1 * d)), a1 = base + c;
+    const el = [sh2[0] + l1 * Math.cos(a1), sh2[1] + l1 * Math.sin(a1)], a2 = Math.atan2(pomo[1] - el[1], pomo[0] - el[0]);
+    const r1 = a1 - Math.atan2(E[1] - S[1], E[0] - S[0]), r2 = a2 - Math.atan2(P[1] - E[1], P[0] - E[0]);
+    g.setTransform(1, 0, 0, 1, 0, 0); g.translate(el[0], el[1]); g.rotate(r2); g.scale(s, s); g.drawImage(SPR.brazo2b, -E[0], -E[1]);
+    g.setTransform(1, 0, 0, 1, 0, 0); g.translate(sh2[0], sh2[1]); g.rotate(r1); g.scale(s, s); g.drawImage(SPR.brazo2a, -S[0], -S[1]);
+    g.setTransform(1, 0, 0, 1, 0, 0); }
   g.drawImage(SPR.cuerpo, BX, BY, SPR.cuerpo.width * s, SPR.cuerpo.height * s);
   g.setTransform(M.a, M.b, M.c, M.d, M.e, M.f); g.drawImage(SPR.carrete, -A.carretePie[0], 8 - A.carretePie[1]); g.setTransform(1, 0, 0, 1, 0, 0);
   for (let i = 0; i < N; i++) { const [qx, qy, qa, x] = pts[i], sw = (x1 - x0) / N; g.setTransform(1, 0, 0, 1, 0, 0); g.translate(qx, qy); g.rotate(-qa); g.scale(s, s); g.drawImage(cana, x, 0, sw + 1.5, cana.height, 0, -A.canaAgarre[1], sw + 1.5, cana.height); }
   g.setTransform(1, 0, 0, 1, 0, 0);
-  g.translate(eje.x, eje.y); g.rotate(ang); g.scale(s, s); g.drawImage(SPR.manivela, -A.maniEje[0], -A.maniEje[1]); g.setTransform(1, 0, 0, 1, 0, 0);
   brazoA(SPR.brazo1, sh1, A.hombro1, A.puno, H1);
   g.fillStyle = '#E8F1F6'; g.font = '700 25px Inter, system-ui, sans-serif'; g.fillText(e.l, 14, 32);
 }
