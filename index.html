@@ -826,6 +826,7 @@ html[data-tema="claro"] .ig-seguir{color:#fff}
 .mapa-res{margin:12px 0}
 .mapa-res #p-puntaje{margin-top:0}
 .pro-cab h2{font-size:24px;font-weight:800;font-stretch:88%;margin:4px 0 2px;color:var(--acento)}
+.compartir-pro{width:100%;margin:2px 0 12px}
 .pro-cab p{margin:0 0 10px;font-size:16px;font-weight:600}
 .dias-chico .dia-chip{transform:scale(.92);transform-origin:left center}
 </style>
@@ -875,6 +876,7 @@ lanzar(de.classList.contains('intro-corta'))})();</script>
   <section class="vista activa" id="v-hoy" aria-label="Pronóstico del día">
     <div class="pro-cab" id="pro-cab"></div>
     <div class="dias dias-chico" id="dias2" role="group" aria-label="Elegir día"></div>
+    <button type="button" class="btn compartir-pro" data-compartir-pro>Compartir cómo viene</button>
     <div class="grid-hoy">
       <div class="panel" id="p-reloj"></div>
       <div class="ancho" id="hoy-acc"></div>
@@ -3386,6 +3388,66 @@ async function compartirTemporada() {
   try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; document.body.appendChild(a); a.click(); a.remove();
 }
+/* Imagen "Así viene la pesca" para WhatsApp e historias: el lugar, el mejor día y los próximos 5 días. */
+async function compartirPronostico(boton) {
+  if (boton) { boton.disabled = true; boton.textContent = 'Preparando imagen…'; }
+  try {
+    const l = lugarActual(), W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const g = cv.getContext('2d'), FA = 'Archivo, system-ui, sans-serif';
+    const cargar = src => new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
+    const rr = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+    const txt = (t, x, y, font, color, al) => { g.font = font; g.fillStyle = color; g.textAlign = al || 'left'; g.fillText(t, x, y); };
+    g.fillStyle = '#0C1822'; g.fillRect(0, 0, W, H);
+    const curvas = await cargar('img/fondo-curvas.svg'); if (curvas) { g.globalAlpha = .22; g.drawImage(curvas, 0, 0, W, H); g.globalAlpha = 1; }
+    const logo = await cargar('icons/pique-192.png'); if (logo) { g.save(); rr(72, 68, 84, 84, 20); g.clip(); g.drawImage(logo, 72, 68, 84, 84); g.restore(); }
+    txt('Pique', 172, 128, `800 50px ${FA}`, '#FFFFFF');
+    const modo = mayus(MODOS[S.modo].nombre); g.font = `600 34px ${FA}`; const mw = g.measureText(modo).width;
+    g.strokeStyle = '#4FB6F0'; g.lineWidth = 3; rr(W - 72 - mw - 44, 84, mw + 44, 54, 27); g.stroke(); txt(modo, W - 72 - mw - 22, 123, `600 34px ${FA}`, '#4FB6F0');
+    txt('Así viene la pesca en', 72, 258, `600 48px ${FA}`, '#D6E4EC');
+    let nombre = l.corto || l.nombre, fs = 128; g.font = `800 ${fs}px ${FA}`; while (g.measureText(nombre).width > W - 144 && fs > 64) { fs -= 6; g.font = `800 ${fs}px ${FA}`; }
+    txt(nombre, 68, 390, `800 ${fs}px ${FA}`, '#4FB6F0');
+    const base = deClave(hoyClave), dias = [];
+    for (let i = 0; i < 5; i++) { const f = new Date(base.getFullYear(), base.getMonth(), base.getDate() + i); dias.push({ f, d: analizarDia(f) }); }
+    const elegibles = dias.filter(x => !x.d.peligro), mejor = elegibles.length ? elegibles.reduce((a, b) => (b.d.pts > a.d.pts ? b : a)) : null;
+    const y0 = 470;
+    if (mejor) {
+      const c = color(ESC_PTS, mejor.d.pts);
+      g.fillStyle = 'rgba(255,255,255,.07)'; rr(72, y0, W - 144, 300, 36); g.fill(); g.strokeStyle = c; g.lineWidth = 4; g.stroke();
+      txt('Mejor día', 116, y0 + 76, `600 38px ${FA}`, '#AAC4D2');
+      const k = claveDia(mejor.f); txt(k === hoyClave ? 'Hoy' : mayus(fmtLargo.format(mejor.f).replace(/ de [a-záéíóú]+$/i, '').replace(',', '')), 116, y0 + 180, `800 84px ${FA}`, '#FFFFFF');
+      txt(`${veredicto(mejor.d.pts)}${mejor.d.ventanas.length ? `  ·  mejor hora ${textoVentana(mejor.d.ventanas[0])}` : ''}`, 116, y0 + 250, `600 38px ${FA}`, c);
+      const cx = W - 182, cy = y0 + 150; g.save(); g.shadowColor = c; g.shadowBlur = 40; g.fillStyle = c; g.beginPath(); g.arc(cx, cy, 82, 0, Math.PI * 2); g.fill(); g.restore();
+      txt(String(mejor.d.pts), cx, cy + 28, `800 78px ${FA}`, '#0B1620', 'center');
+    } else {
+      g.fillStyle = 'rgba(229,72,77,.18)'; rr(72, y0, W - 144, 300, 36); g.fill(); g.strokeStyle = '#E5484D'; g.lineWidth = 4; g.stroke();
+      txt('No salgas estos días', 116, y0 + 140, `800 64px ${FA}`, '#FFFFFF'); txt('Olas o viento sobre lo seguro.', 116, y0 + 210, `600 38px ${FA}`, '#F5A3A5');
+    }
+    const y1 = 840, gap = 18, cw = (W - 144 - gap * 4) / 5;
+    dias.forEach((x, i) => {
+      const px = 72 + i * (cw + gap), c = x.d.peligro ? '#E5484D' : color(ESC_PTS, x.d.pts), es = mejor && x === mejor;
+      g.fillStyle = es ? c + '55' : 'rgba(255,255,255,.06)'; rr(px, y1, cw, 230, 26); g.fill(); g.strokeStyle = es ? c : 'rgba(255,255,255,.16)'; g.lineWidth = es ? 4 : 2; g.stroke();
+      const et = i === 0 ? 'Hoy' : mayus(fmtSem.format(x.f).replace('.', ''));
+      txt(et, px + cw / 2, y1 + 56, `600 32px ${FA}`, '#BED0DA', 'center');
+      txt(String(x.f.getDate()), px + cw / 2, y1 + 124, `800 58px ${FA}`, '#FFFFFF', 'center');
+      txt(x.d.peligro ? 'Peligro' : String(x.d.pts), px + cw / 2, y1 + 182, `700 ${x.d.peligro ? 28 : 34}px ${FA}`, c, 'center');
+      g.fillStyle = c; rr(px + 28, y1 + 200, cw - 56, 10, 5); g.fill();
+    });
+    const est = dias.some(x => x.d.estimado);
+    txt(est ? 'Estimado solo con luna y sol: abre Pique para ver olas y viento.' : 'Índice de pesca de 0 a 100, según luna, marea, viento y olas.', 72, y1 + 280, `400 29px ${FA}`, '#96B0BE');
+    g.strokeStyle = 'rgba(255,255,255,.16)'; g.lineWidth = 2; g.beginPath(); g.moveTo(72, 1146); g.lineTo(W - 72, 1146); g.stroke();
+    txt('¿Y en tu playa? Míralo gratis en', 72, 1206, `600 36px ${FA}`, '#D6E4EC');
+    txt('app.alpique.cl/wsp', 72, 1270, `800 52px ${FA}`, '#4FB6F0');
+    const fx = W - 322, fy = 1236; g.fillStyle = '#FFFFFF'; g.fillRect(fx, fy, 42, 28); g.fillStyle = '#D52B1E'; g.fillRect(fx, fy + 14, 42, 14); g.fillStyle = '#0039A6'; g.fillRect(fx, fy, 15, 14);
+    g.fillStyle = '#FFFFFF'; g.beginPath(); g.arc(fx + 7.5, fy + 7, 3, 0, Math.PI * 2); g.fill();
+    txt('Hecha en Chile', fx + 56, fy + 25, `600 30px ${FA}`, '#BED0DA');
+    const blob = await new Promise(ok => cv.toBlob(ok, 'image/jpeg', .9)), file = new File([blob], `pique-${sinTilde(l.corto || l.nombre).toLowerCase().replace(/[^a-z0-9]+/g, '-')}.jpg`, { type: 'image/jpeg' });
+    contar('compartir-pronostico', 'Compartió cómo viene la pesca', true);
+    const texto = `Así viene la pesca en ${l.corto || l.nombre}. Míralo gratis en Pique: https://app.alpique.cl/wsp`;
+    try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text: texto }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; document.body.appendChild(a); a.click(); a.remove();
+  } finally { if (boton) { boton.disabled = false; boton.textContent = 'Compartir cómo viene'; } }
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-compartir-pro]'); if (b) compartirPronostico(b); });
 function tuAporte() {
   const caps = D.lista.filter(r => !r.sin), peces = caps.reduce((s, r) => s + (r.cantidad || 1), 0);
   const dev = caps.filter(r => r.devuelto).reduce((s, r) => s + (r.cantidad || 1), 0);
