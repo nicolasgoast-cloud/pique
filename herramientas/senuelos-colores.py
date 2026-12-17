@@ -3,6 +3,7 @@
 # Conserva el detalle de la textura (escamas, lámina) y cambia el color base.
 import numpy as np, cv2, os
 D = 'img/3d/v2/'
+REAL = {'jig'}  # el jig usa sus colores reales: celeste (natural) y rosado
 IDS = ['minnow', 'jerk', 'crank', 'vib', 'paseante', 'popper', 'jig', 'slow', 'vinilo']
 SUPERFICIE = {'popper', 'paseante'}
 METAL = {'vinilo': .79}  # cabeza de plomo: no se pinta
@@ -51,7 +52,7 @@ for i in IDS:
     plata = np.array((222, 226, 232), np.float32)
     var = {}
     # sardina: la textura original con pintas negras en el flanco
-    var['natural'] = pintas(orig)
+    var['natural'] = orig.copy() if i in REAL else pintas(orig)
     # lomo negro y plata
     var['negro'] = mezcla(np.array((22, 22, 28), np.float32), plata, suave((t - .30) / .28)) * det[..., None]
     if i in SUPERFICIE:
@@ -65,7 +66,7 @@ for i in IDS:
         # rosado holográfico: bordes rosados, flanco plata
         borde = np.maximum(suave((.34 - t) / .2), suave((t - .72) / .16))
         ros = mezcla(plata, np.array((238, 66, 150), np.float32), borde) * det[..., None]
-        var['rosado'] = ros
+        if i not in REAL: var['rosado'] = ros
         var['colorido'] = manchas(ros)
     for c, out in var.items():
         out = np.clip(out, 0, 255)

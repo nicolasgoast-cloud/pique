@@ -143,7 +143,7 @@ let vidaS = 0;
 function salpicar(p) { for (let i = 0; i < nS; i++) { posS.set([p.x + 0.05, p.y, p.z], i * 3); velS.set([0.3 + Math.random() * 0.9, 0.6 + Math.random() * 1.2, (Math.random() - .5) * 1.2], i * 3); } vidaS = 0.7; }
 
 /* ---------- Carga de un señuelo ---------- */
-const VER = '12171922n', TEX = 'img/3d/v2/'; let GEO, senuelo = null, turno = 0, piezas = [], cola = null, AMARRE = new THREE.Vector3(), actual = null;
+const VER = '12171932j', TEX = 'img/3d/v2/'; let GEO, senuelo = null, turno = 0, piezas = [], cola = null, AMARRE = new THREE.Vector3(), actual = null;
 const loader = new THREE.TextureLoader();
 const tex = async f => { const t = await loader.loadAsync(f + '?v=' + VER); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
 async function cargar(id) {
@@ -330,7 +330,7 @@ const COLORES = {
   negrosup: { n: 'Agua turbia y noche', sw: '#16161C', t: 'Negro entero. En superficie el pez ve la silueta contra el cielo, y lo oscuro es lo que más contrasta. Aquí importan más la forma, el tamaño y el ruido que el color.' },
   rojo: { n: 'Agua turbia', sw: 'linear-gradient(#D61E2C 50%,#ECEEF2 50%)', t: 'Rojo y blanco. Con el agua turbia, el contraste fuerte se ve desde más lejos.' },
 };
-const CON_COLOR = { minnow: 'natural negro rosado colorido', jerk: 'natural negro rosado colorido', crank: 'natural negro rosado colorido', vib: 'natural negro rosado colorido', paseante: 'natural hueso negrosup', popper: 'natural hueso negrosup', jig: 'natural negro rosado colorido', slow: 'natural negro rosado colorido', vinilo: 'natural negro rojo' };
+const CON_COLOR = { minnow: 'natural negro rosado colorido', jerk: 'natural negro rosado colorido', crank: 'natural negro rosado colorido', vib: 'natural negro rosado colorido', paseante: 'natural hueso negrosup', popper: 'natural hueso negrosup', jig: 'natural rosado negro colorido', slow: 'natural negro rosado colorido', vinilo: 'natural negro rojo' };
 const NOTA_COLOR = ' Es una regla práctica, no una ley: en agua muy turbia o profunda pesan más la silueta, el tamaño y el movimiento.';
 const colFila = document.getElementById('col-fila'), colTxt = document.getElementById('col-txt'), colBox = document.getElementById('colores');
 function pintarColores(id) {

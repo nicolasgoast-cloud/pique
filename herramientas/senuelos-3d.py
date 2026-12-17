@@ -10,7 +10,7 @@ CFG = {
   'paseante': dict(colgar=True, k=35, grosor=.68),
   'popper':   dict(amarre=[1100, 362], colgar=True, k=35, grosor=.72),
   'slow':     dict(amarre=[1150, 372], colgar=True, cabeza_cuelga=True, k=35, grosor=.42),
-  'jig':      dict(colgar=True, k=21, grosor=.6),
+  'jig':      dict(colgar=True, cabeza_cuelga=True, k=41, grosor=.5, xmin=.27, xmax=.965, sin_rojo=True),
   'cuchara':  dict(colgar=True, k=35, grosor=.2),
   'vinilo':   dict(amarre=[1140, 312], k=27, grosor=.7),
   'potera':   dict(k=31, grosor=.62),
@@ -37,8 +37,14 @@ def procesar(nombre, cfg, vis=False):
     cuerpo = np.zeros((H, W), np.uint8)
     if cfg['k']:
         lleno = duro.copy(); mm = np.zeros((H + 2, W + 2), np.uint8); cv2.floodFill(lleno, mm, (0, 0), 255); lleno = duro | cv2.bitwise_not(lleno)
+        if cfg.get('sin_rojo'):  # amarras de hilo rojo pegadas al cuerpo
+            hsv_ = cv2.cvtColor(im, cv2.COLOR_BGR2HSV); rojo = (((hsv_[:, :, 0] < 12) | (hsv_[:, :, 0] > 165)) & (hsv_[:, :, 1] > 90) & (hsv_[:, :, 2] > 50)).astype(np.uint8)
+            nr, lr, sr, _ = cv2.connectedComponentsWithStats(cv2.dilate(rojo, np.ones((5, 5), np.uint8)))
+            rojo = np.isin(lr, [j for j in range(1, nr) if sr[j, 4] > 4000]).astype(np.uint8)
+            lleno = lleno & ~(cv2.dilate(rojo, np.ones((9, 9), np.uint8)) * 255)
         c = cv2.morphologyEx(lleno, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (cfg['k'], cfg['k'])))
         if 'xmin' in cfg: c[:, :int(fx + fw * cfg['xmin'])] = 0
+        if 'xmax' in cfg: c[:, int(fx + fw * cfg['xmax']):] = 0
         n, lbl, st, _ = cv2.connectedComponentsWithStats(c)
         if n > 1: cuerpo = ((lbl == 1 + np.argmax(st[1:, 4])) * 255).astype(np.uint8)
         cuerpo = cv2.morphologyEx(cuerpo, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7)))
