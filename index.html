@@ -1966,7 +1966,8 @@ async function renderMapa() {
   const zona = S.zonaMapa;
   $('#zonas').innerHTML = ZONAS.map(z => `<button type="button" data-zona="${z.id}" aria-pressed="${z.id === zona}">${z.nombre}</button>`).join('');
   const res = [...LUGARES, ...misPuntos()].filter(l => l.zona === zona).map(l => ({ l, d: puntajeLugar(l) }));
-  $('#spots').innerHTML = [...res].sort((p, q) => (p.d.estimado - q.d.estimado) || (q.d.pts - p.d.pts)).map(({ l, d }) => {
+  const yo = lugarActual();
+  $('#spots').innerHTML = [...res].sort((p, q) => (p.d.estimado - q.d.estimado) || (q.d.pts - p.d.pts) || (distKm(yo, p.l) - distKm(yo, q.l))).map(({ l, d }) => {
     const c = color(ESC_PTS, d.pts);
     if (l.mio) return `<li class="mio"><button type="button" data-lugar="${l.id}"><span class="bola" style="background:${c};color:${oscuro(c) ? '#fff' : '#0B1620'}">${d.pts}</span><span><b>★ ${l.nombre}</b><small>${d.estimado ? 'Abre el pronóstico para cargar sus datos' : (d.peligro ? 'No salir' : veredicto(d.pts))}</small></span><span class="v">${d.olaMax != null ? dec1(d.olaMax) + ' m' : ''}${d.vientoMax != null ? '<br>' + Math.round(d.vientoMax) + ' km/h' : ''}</span></button><button type="button" class="quitar" data-quitar="${l.id}" aria-label="Quitar ${l.nombre} de mis puntos">Quitar</button></li>`;
     return `<li><button type="button" data-lugar="${l.id}"><span class="bola" style="background:${c};color:${oscuro(c) ? '#fff' : '#0B1620'}">${d.pts}</span><span><b>${l.nombre}</b><small>${d.peligro ? 'No salir' : veredicto(d.pts)}${d.estimado ? ', solo luna' : ''}${(() => { const cm = comuDe(l.id); if (!cm) return ''; const est = cm.calmo + cm.movido + cm.peligroso; return (cm.n_piques ? ` · picó ${cm.n_piques === 1 ? '1 vez' : cm.n_piques + ' veces'}` : '') + (est ? ` · mar ${estadoMayoria(cm)}` : ''); })()}</small></span><span class="v">${d.olaMax != null ? dec1(d.olaMax) + ' m' : ''}${d.vientoMax != null ? '<br>' + Math.round(d.vientoMax) + ' km/h' : ''}</span></button></li>`;
@@ -4861,7 +4862,7 @@ function renderVoy() {
   const sel = $('#voy-sel'); if (!sel) return;
   const l = lugarActual(), zona = l.zona || masCercano(l).l.zona, hoy = new Date(), mes = hoy.getMonth() + 1;
   const mios = misPuntos();
-  sel.innerHTML = (puntoTemp ? `<optgroup label="Punto marcado"><option value="${puntoTemp.id}">${escH(puntoTemp.nombre)}</option></optgroup>` : '') + (mios.length ? `<optgroup label="Mis puntos">${mios.map(x => `<option value="${x.id}">${escH(x.nombre)}</option>`).join('')}</optgroup>` : '') +
+  sel.innerHTML = (puntoTemp ? `<optgroup label="Punto marcado"><option value="${puntoTemp.id}">${escH(puntoTemp.corto || puntoTemp.nombre)}</option></optgroup>` : '') + (mios.length ? `<optgroup label="Mis puntos">${mios.map(x => `<option value="${x.id}">${escH(x.nombre)}</option>`).join('')}</optgroup>` : '') +
     ZONAS.map(z => `<optgroup label="${z.nombre}">${LUGARES.filter(x => x.zona === z.id).map(x => `<option value="${x.id}">${x.nombre}</option>`).join('')}</optgroup>`).join('');
   sel.value = l.id;
   // 1. Cuándo ir
@@ -4927,7 +4928,7 @@ function render() {
 function llenarSelector() {
   const sel = $('#lugar'), mios = misPuntos();
   let html = '';
-  if (puntoTemp) html += `<optgroup label="Punto marcado"><option value="${puntoTemp.id}">${puntoTemp.nombre}</option></optgroup>`;
+  if (puntoTemp) html += `<optgroup label="Punto marcado"><option value="${puntoTemp.id}">${escH(puntoTemp.corto || puntoTemp.nombre)}</option></optgroup>`;
   if (mios.length) html += `<optgroup label="Mis puntos">${mios.map(l => `<option value="${l.id}">${l.nombre}</option>`).join('')}</optgroup>`;
   html += ZONAS.map(z => `<optgroup label="${z.nombre}">${LUGARES.filter(l => l.zona === z.id).map(l => `<option value="${l.id}">${l.nombre}</option>`).join('')}</optgroup>`).join('');
   sel.innerHTML = html;

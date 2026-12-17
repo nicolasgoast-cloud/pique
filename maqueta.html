@@ -810,10 +810,21 @@ html[data-tema="claro"] .ig-seguir{color:#fff}
 <script>window.goatcounter = { no_onload: true };</script>
 
 <style>
-.tabs{grid-template-columns:repeat(4,1fr)!important}
-#hoy-acc>.hoy-res{margin-top:0}
 .maq-banda{position:sticky;top:0;z-index:40;background:#F2B33D;color:#1B1405;font:600 13px/1.3 system-ui,sans-serif;padding:8px 14px;display:flex;justify-content:space-between;gap:10px;align-items:center}
 .maq-banda a{color:#1B1405;font-weight:800}
+#hoy-acc>.hoy-res{margin-top:0}
+.dia-chip.n-top{background:color-mix(in srgb,var(--c) 30%,transparent);border-color:var(--c);box-shadow:0 0 10px color-mix(in srgb,var(--c) 45%,transparent)}
+.dia-chip.n-top .dp{height:6px}
+.dia-chip.n-med{border-color:color-mix(in srgb,var(--c) 60%,transparent)}
+.dia-chip.n-baj{opacity:.55}
+.dia-chip.n-pel{opacity:.7}
+.mejor-dia{display:flex;gap:10px;align-items:center;width:100%;background:none;border:0;color:var(--texto);font:inherit;font-size:14.5px;text-align:left;padding:0 2px 12px;cursor:pointer}
+.mejor-dia .bola{flex:0 0 30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px}
+.voy-en-hoy{display:grid;gap:12px;margin-top:12px}
+.voy-en-hoy>.panel{margin:0}
+#v-diario.modo-caja #licencia,#v-diario.modo-caja .tema-fila{display:none}
+.lejos .punto-n:not(.top){width:12px;height:12px;font-size:0;border-width:1.5px;opacity:.85;transform:translate(5px,5px)}
+.lejos .punto-n:not(.top) .punto-com{display:none}
 </style>
 </head>
 <body>
@@ -853,7 +864,7 @@ lanzar(de.classList.contains('intro-corta'))})();</script>
   <div class="tira" id="tira"></div>
 </header>
 
-<div class="maq-banda"><span>Maqueta del nuevo Pronóstico. La app real no cambia.</span><a href="/">Volver a Pique</a></div>
+<div class="maq-banda"><span>Maqueta del nuevo Pique. La app real no cambia.</span><a href="/">Volver a Pique</a></div>
 <main class="wrap">
   <p class="estado" id="estado" role="status"></p>
   <div id="aviso-lic"></div>
@@ -862,9 +873,10 @@ lanzar(de.classList.contains('intro-corta'))})();</script>
   <section class="vista activa" id="v-hoy" aria-label="Pronóstico del día">
     <div id="hoy-res"></div>
     <div class="dias" id="dias" role="group" aria-label="Elegir día"></div>
+    <div id="mejor-dia"></div>
     <div class="grid-hoy">
-      <div class="panel" id="p-reloj"></div>
       <div class="panel" id="p-puntaje"></div>
+      <div class="panel" id="p-reloj"></div>
       <div class="ancho" id="hoy-acc"></div>
       <div class="ancho" id="hoy-consejo"></div>
       <div class="panel marea ancho" id="p-marea"></div>
@@ -874,6 +886,8 @@ lanzar(de.classList.contains('intro-corta'))})();</script>
       <div class="panel ancho" id="p-especies"></div>
       <div class="panel ancho" id="p-norma"></div>
     </div>
+    <select id="voy-sel" hidden aria-hidden="true"></select>
+    <div id="voy" class="voy-en-hoy"></div>
     <details class="panel plg" id="cal-det"><summary><h3>Ver el mes completo<small>índice de cada día</small></h3></summary>
       <div class="mes-cab">
         <button class="flecha" id="mes-ant" type="button" aria-label="Mes anterior"><svg viewBox="0 0 16 16"><path d="M10 2L4 8l6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
@@ -888,14 +902,6 @@ lanzar(de.classList.contains('intro-corta'))})();</script>
     <a class="ig-pie" href="https://www.instagram.com/al_pique_/" target="_blank" rel="noopener" aria-label="Seguir a Pique en Instagram"><span class="ig-logo ig-logo-s"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></span><span class="ig-txt"><b>@al_pique_</b><small>Consejos, normativa y nudos</small></span><span class="ig-seguir">Seguir</span></a>
   </section>
 
-  <section class="vista" id="v-voy" aria-label="Voy a…">
-    <div class="panel voy-cab">
-      <h3>¿A dónde vas a pescar?</h3>
-      <select id="voy-sel" aria-label="Destino"></select>
-      <p class="nota" style="margin:8px 0 0">Elige el destino y te contamos qué se pesca allá, cuándo ir y qué cuidar.</p>
-    </div>
-    <div id="voy"></div>
-  </section>
 
   <section class="vista" id="v-mapa" aria-label="Mapa de puntos de pesca">
     <div class="zonas" id="zonas" role="group" aria-label="Zona de la costa"></div>
@@ -916,7 +922,7 @@ lanzar(de.classList.contains('intro-corta'))})();</script>
   </section>
 
   <section class="vista" id="v-especies" aria-label="Guía: especies y nudos">
-    <div class="seg guia-seg" role="group" aria-label="Guía" id="guia-seg"><button type="button" data-guia="especies" aria-pressed="true">Peces</button><button type="button" data-guia="armados" aria-pressed="false">Armados</button><button type="button" data-guia="mar" aria-pressed="false">Mar</button><button type="button" data-guia="cuidar" aria-pressed="false">Cuidar</button></div>
+    <div class="seg guia-seg" role="group" aria-label="Guía" id="guia-seg"><button type="button" data-guia="especies" aria-pressed="true">Peces</button><button type="button" data-guia="mar" aria-pressed="false">Mar</button><button type="button" data-guia="cuidar" aria-pressed="false">Cuidar</button></div>
     <div id="g-especies">
     <p class="esp-intro" id="esp-intro"></p>
     <div class="fichas" id="fichas"></div>
@@ -944,6 +950,7 @@ lanzar(de.classList.contains('intro-corta'))})();</script>
   <a href="#mapa" id="t-mapa"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><defs><clipPath id="c-mapa"><path d="M4 7.5l6.5-2.5 7 2.5 6.5-2.5v15.5l-6.5 2.5-7-2.5-6.5 2.5z"/></clipPath></defs><path class="cv" clip-path="url(#c-mapa)" d="M0 8c4-2.2 8 1.8 12-.2s8-2.2 16 .2"/><path class="cv" clip-path="url(#c-mapa)" d="M0 11.5c4-2.2 8 1.8 12-.2s8-2.2 16 .2"/><path class="cv" clip-path="url(#c-mapa)" d="M0 15c4-2.2 8 1.8 12-.2s8-2.2 16 .2"/><path class="cv" clip-path="url(#c-mapa)" d="M0 18.5c4-2.2 8 1.8 12-.2s8-2.2 16 .2"/><path class="cv" clip-path="url(#c-mapa)" d="M0 22c4-2.2 8 1.8 12-.2s8-2.2 16 .2"/><path class="ol" d="M4 7.5l6.5-2.5 7 2.5 6.5-2.5v15.5l-6.5 2.5-7-2.5-6.5 2.5z"/><path class="ol" d="M10.5 5v15.5M17.5 7.5v15.5" stroke-width="1.2"/><circle class="sol" cx="14" cy="12" r="1.9"/></svg>Mapa</a>
   <a href="#hoy" id="t-hoy"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><defs><clipPath id="c-hoy"><circle cx="14" cy="14" r="10"/></clipPath></defs><path class="cv" clip-path="url(#c-hoy)" d="M0 8c4-2.2 8 1.8 12-.2s8-2.2 16 .2"/><path class="cv" clip-path="url(#c-hoy)" d="M0 11.5c4-2.2 8 1.8 12-.2s8-2.2 16 .2"/><path class="cv" clip-path="url(#c-hoy)" d="M0 15c4-2.2 8 1.8 12-.2s8-2.2 16 .2"/><path class="cv" clip-path="url(#c-hoy)" d="M0 18.5c4-2.2 8 1.8 12-.2s8-2.2 16 .2"/><path class="cv" clip-path="url(#c-hoy)" d="M0 22c4-2.2 8 1.8 12-.2s8-2.2 16 .2"/><circle class="ol anillo" cx="14" cy="14" r="10.5"/><path class="aguja" d="M18.6 9.4l-2.7 6.5-6.5 2.7 2.7-6.5z"/><circle class="sol" cx="14" cy="14" r="1.2"/></svg>Pronóstico</a>
   <a href="#diario" id="t-diario"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><defs><clipPath id="c-diario"><path d="M7 4.5h13.2a1.8 1.8 0 0 1 1.8 1.8V22H9a2 2 0 0 1-2-2z"/></clipPath></defs><path class="cv" clip-path="url(#c-diario)" d="M0 8c4-2.2 8 1.8 12-.2s8-2.2 16 .2"/><path class="cv" clip-path="url(#c-diario)" d="M0 11.5c4-2.2 8 1.8 12-.2s8-2.2 16 .2"/><path class="cv" clip-path="url(#c-diario)" d="M0 15c4-2.2 8 1.8 12-.2s8-2.2 16 .2"/><path class="cv" clip-path="url(#c-diario)" d="M0 18.5c4-2.2 8 1.8 12-.2s8-2.2 16 .2"/><path class="cv" clip-path="url(#c-diario)" d="M0 22c4-2.2 8 1.8 12-.2s8-2.2 16 .2"/><path class="ol" d="M7 4.5h13.2a1.8 1.8 0 0 1 1.8 1.8V22H9a2 2 0 0 1-2-2z"/><path class="ol" d="M7 20a2 2 0 0 1 2-2h13" stroke-width="1.3"/><path class="ol" d="M12.5 22v3.5l1.6-1.1 1.6 1.1V22" stroke-width="1.3"/><circle class="sol" cx="17.5" cy="9" r="1.8"/></svg>Diario</a>
+  <a href="#caja" id="t-caja"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><defs><clipPath id="c-caja"><path d="M4.5 11h19v10.5a1.5 1.5 0 0 1-1.5 1.5H6a1.5 1.5 0 0 1-1.5-1.5z"/></clipPath></defs><path class="cv" clip-path="url(#c-caja)" d="M0 14c4-2.2 8 1.8 12-.2s8-2.2 16 .2"/><path class="cv" clip-path="url(#c-caja)" d="M0 17.5c4-2.2 8 1.8 12-.2s8-2.2 16 .2"/><path class="cv" clip-path="url(#c-caja)" d="M0 21c4-2.2 8 1.8 12-.2s8-2.2 16 .2"/><path class="cv" clip-path="url(#c-caja)" d="M0 24.5c4-2.2 8 1.8 12-.2s8-2.2 16 .2"/><path class="ol" d="M4.5 11h19v10.5a1.5 1.5 0 0 1-1.5 1.5H6a1.5 1.5 0 0 1-1.5-1.5z"/><path class="ol" d="M4.5 11l2.2-3.5h14.6L23.5 11"/><path class="ol" d="M11 7.5V5.5h6v2" stroke-width="1.4"/><path class="ol" d="M4.5 15h19" stroke-width="1.2"/><circle class="sol" cx="14" cy="15" r="1.6"/></svg>Caja</a>
   <a href="#especies" id="t-especies"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><defs><clipPath id="c-guia"><path d="M3 14c3.6-5.6 10.2-7 15.2-3.1L24 7v14l-5.8-3.9C13.2 21 6.6 19.6 3 14z"/></clipPath></defs><path class="cv" clip-path="url(#c-guia)" d="M0 8c4-2.2 8 1.8 12-.2s8-2.2 16 .2"/><path class="cv" clip-path="url(#c-guia)" d="M0 11.5c4-2.2 8 1.8 12-.2s8-2.2 16 .2"/><path class="cv" clip-path="url(#c-guia)" d="M0 15c4-2.2 8 1.8 12-.2s8-2.2 16 .2"/><path class="cv" clip-path="url(#c-guia)" d="M0 18.5c4-2.2 8 1.8 12-.2s8-2.2 16 .2"/><path class="cv" clip-path="url(#c-guia)" d="M0 22c4-2.2 8 1.8 12-.2s8-2.2 16 .2"/><path class="ol" d="M3 14c3.6-5.6 10.2-7 15.2-3.1L24 7v14l-5.8-3.9C13.2 21 6.6 19.6 3 14z"/><circle class="sol" cx="8.4" cy="13.2" r="1.5"/></svg>Guía</a>
 </nav>
 
@@ -1493,7 +1500,7 @@ function renderDias() {
   for (let i = 0; i < 16; i++) {
     const f = new Date(base.getFullYear(), base.getMonth(), base.getDate() + i), k = claveDia(f), d = analizarDia(f);
     const etiqueta = i === 0 ? 'Hoy' : i === 1 ? 'Mañ.' : fmtSem.format(f).replace('.', '');
-    html += `<button type="button" class="dia-chip${d.estimado ? ' est' : ''}" data-k="${k}" aria-pressed="${k === S.sel}" aria-label="${fmtLargo.format(f)}, ${veredicto(d.pts)}">
+    html += `<button type="button" class="dia-chip${d.estimado ? ' est' : ''} n-${d.peligro ? 'pel' : d.pts >= 75 ? 'top' : d.pts >= 50 ? 'med' : 'baj'}" style="--c:${color(ESC_PTS, d.pts)}" data-k="${k}" aria-pressed="${k === S.sel}" aria-label="${fmtLargo.format(f)}, ${veredicto(d.pts)}">
       <span class="ds">${etiqueta}</span><span class="dn">${f.getDate()}</span><span class="dp" style="background:${color(ESC_PTS, d.pts)}"></span>${d.peligro ? '<span class="rg"></span>' : ''}${d.lluvia && !d.lluvia.posible ? `<span class="ll" title="Lluvia">${ICONO_LLUVIA}</span>` : ''}</button>`;
   }
   $('#dias').innerHTML = html;
@@ -1973,7 +1980,8 @@ async function renderMapa() {
   const zona = S.zonaMapa;
   $('#zonas').innerHTML = ZONAS.map(z => `<button type="button" data-zona="${z.id}" aria-pressed="${z.id === zona}">${z.nombre}</button>`).join('');
   const res = [...LUGARES, ...misPuntos()].filter(l => l.zona === zona).map(l => ({ l, d: puntajeLugar(l) }));
-  $('#spots').innerHTML = [...res].sort((p, q) => (p.d.estimado - q.d.estimado) || (q.d.pts - p.d.pts)).map(({ l, d }) => {
+  const yo = lugarActual();
+  $('#spots').innerHTML = [...res].sort((p, q) => (p.d.estimado - q.d.estimado) || (q.d.pts - p.d.pts) || (distKm(yo, p.l) - distKm(yo, q.l))).map(({ l, d }) => {
     const c = color(ESC_PTS, d.pts);
     if (l.mio) return `<li class="mio"><button type="button" data-lugar="${l.id}"><span class="bola" style="background:${c};color:${oscuro(c) ? '#fff' : '#0B1620'}">${d.pts}</span><span><b>★ ${l.nombre}</b><small>${d.estimado ? 'Abre el pronóstico para cargar sus datos' : (d.peligro ? 'No salir' : veredicto(d.pts))}</small></span><span class="v">${d.olaMax != null ? dec1(d.olaMax) + ' m' : ''}${d.vientoMax != null ? '<br>' + Math.round(d.vientoMax) + ' km/h' : ''}</span></button><button type="button" class="quitar" data-quitar="${l.id}" aria-label="Quitar ${l.nombre} de mis puntos">Quitar</button></li>`;
     return `<li><button type="button" data-lugar="${l.id}"><span class="bola" style="background:${c};color:${oscuro(c) ? '#fff' : '#0B1620'}">${d.pts}</span><span><b>${l.nombre}</b><small>${d.peligro ? 'No salir' : veredicto(d.pts)}${d.estimado ? ', solo luna' : ''}${(() => { const cm = comuDe(l.id); if (!cm) return ''; const est = cm.calmo + cm.movido + cm.peligroso; return (cm.n_piques ? ` · picó ${cm.n_piques === 1 ? '1 vez' : cm.n_piques + ' veces'}` : '') + (est ? ` · mar ${estadoMayoria(cm)}` : ''); })()}</small></span><span class="v">${d.olaMax != null ? dec1(d.olaMax) + ' m' : ''}${d.vientoMax != null ? '<br>' + Math.round(d.vientoMax) + ' km/h' : ''}</span></button></li>`;
@@ -2002,9 +2010,11 @@ async function renderMapa() {
   setTimeout(() => { mapa.invalidateSize(); dibujarEtiquetas(); }, 60);
   if (capa) capa.remove();
   capa = L.layerGroup().addTo(mapa);
+  const topMapa = new Set([...res].filter(x => !x.d.peligro).sort((a, b) => b.d.pts - a.d.pts).slice(0, 3).map(x => x.l.id));
+  mapa.getContainer().classList.toggle('lejos', mapa.getZoom() < 11); if (!mapa._lejos) { mapa._lejos = 1; mapa.on('zoomend', () => mapa.getContainer().classList.toggle('lejos', mapa.getZoom() < 11)); }
   for (const { l, d } of res) {
     const c = color(ESC_PTS, d.pts);
-    const mk = L.marker([l.lat, l.lng], { icon: L.divIcon({ className: '', iconSize: [22, 22], iconAnchor: [11, 11], html: `<div class="punto-n" style="background:${c};color:${oscuro(c) ? '#fff' : '#0B1620'}" title="${l.nombre}">${d.pts}${comuReciente(l.id) ? '<span class="punto-com" aria-label="Pescadores contaron hace poco"></span>' : ''}</div>` }), keyboard: false }).addTo(capa);
+    const mk = L.marker([l.lat, l.lng], { icon: L.divIcon({ className: '', iconSize: [22, 22], iconAnchor: [11, 11], html: `<div class="punto-n${topMapa.has(l.id) || l.id === S.lugar || l.mio ? ' top' : ''}" style="background:${c};color:${oscuro(c) ? '#fff' : '#0B1620'}" title="${l.nombre}">${d.pts}${comuReciente(l.id) ? '<span class="punto-com" aria-label="Pescadores contaron hace poco"></span>' : ''}</div>` }), keyboard: false }).addTo(capa);
     mk.on('click', () => { S.etExtra = l.id; dibujarEtiquetas(); });
   }
   S.resMapa = res;
@@ -2165,7 +2175,7 @@ function dibujarEtiquetas() {
   const items = S.resMapa.map(({ l, d }) => ({ l, d, p: mapa.latLngToContainerPoint([l.lat, l.lng]) }))
     .filter(o => o.p.y > -40 && o.p.y < Hc + 40 && o.p.x > -40 && o.p.x < W + 40)
     .sort((a, b) => a.p.y - b.p.y);
-  const mejores = new Set([...S.resMapa].filter(x => !x.d.estimado && !x.d.peligro && !x.l.mio).sort((a, b) => b.d.pts - a.d.pts).slice(0, 4).map(x => x.l.id));
+  const mejores = new Set([...S.resMapa].filter(x => !x.d.estimado && !x.d.peligro && !x.l.mio).sort((a, b) => b.d.pts - a.d.pts).slice(0, 2).map(x => x.l.id));
   for (let i = items.length - 1; i >= 0; i--) { const o = items[i]; if (!(o.l.id === S.lugar || o.l.mio || mejores.has(o.l.id) || o.l.id === S.etExtra)) items.splice(i, 1); }
   const ocultas = store.get('etOcultas', false), pos = store.get('etPos', {}), hayPos = Object.keys(pos).length > 0;
   const ctrl = `<div class="et-ctrl"><button type="button" data-et="ocultar">${ocultas ? 'Mostrar etiquetas' : 'Ocultar etiquetas'}</button>${!ocultas && hayPos ? '<button type="button" data-et="ordenar">Ordenar</button>' : ''}</div>`;
@@ -2322,7 +2332,7 @@ function horaInicial(d) {
 // Rueda de horas: un solo color (el celeste de Pique) que se enciende en las buenas horas; rojo achurado solo para peligro
 const COL_HORA = [[75, '#4FB6F0', 'Buena', 1], [50, '#4FB6F0', 'Media', .5], [0, '#4FB6F0', 'Baja', .16]];
 const colorHora = v => COL_HORA.find(c => v >= c[0])[1];
-const opHora = v => 1;
+const opHora = v => v < 35 ? .45 : v < 50 ? .7 : 1;
 const RAMPA_H = [[0, [24, 46, 62]], [35, [27, 74, 112]], [55, [34, 120, 200]], [70, [56, 160, 238]], [82, [92, 196, 255]], [95, [190, 236, 255]]];
 const colorRampa = v => { v = Math.max(0, Math.min(100, v)); let i = 0; while (i < RAMPA_H.length - 2 && v > RAMPA_H[i + 1][0]) i++; const [a, ca] = RAMPA_H[i], [b, cb] = RAMPA_H[i + 1], t = Math.max(0, Math.min(1, (v - a) / (b - a))); return 'rgb(' + ca.map((x, k) => Math.round(x + (cb[k] - x) * t)).join(',') + ')'; };
 const colorActHora = v => v >= 75 ? '#4FB6F0' : v >= 50 ? '#9CCFEA' : '#8DA3B3';
@@ -2344,7 +2354,7 @@ function renderReloj(d) {
     const sm = d.a.solAlt[Math.min(d.a.solAlt.length - 1, Math.round((x.h + .5) * 6))];
     const v = Math.round(x.puntaje * 100);
     segs += horaPeligro(x) ? `<path class="seg-h pel" data-h="${x.h}" d="${arcoSeg(x.h, 112, 138)}" fill="url(#rayas-pel)"/>`
-      : `<path class="seg-h" data-h="${x.h}" d="${arcoSeg(x.h, 112, 138)}" fill="${colorRampa(v)}"${v >= 75 ? ' filter="url(#brillo-h)"' : ''}/>`;
+      : `<path class="seg-h" data-h="${x.h}" d="${arcoSeg(x.h, 112, 138)}" fill="${colorRampa(v)}" fill-opacity="${opHora(v)}"${v >= 75 ? ' filter="url(#brillo-h)"' : ''}/>`;
     if (sm < -6) segs += `<path d="${arcoSeg(x.h, 104, 108)}" fill="#5D7686" opacity=".7"/>`;
   });
   [[0, '0'], [6, '6'], [12, '12'], [18, '18']].forEach(([h, t]) => {
@@ -4312,10 +4322,14 @@ function renderDiario() {
   const nPeces = caps.reduce((s, r) => s + (r.cantidad || 1), 0), nEsp = new Set(caps.map(r => r.especie)).size, nDev = caps.filter(r => r.devuelto).reduce((s, r) => s + (r.cantidad || 1), 0);
   const especies = [...new Set(caps.map(r => r.especie))].sort(), lugares = [...new Set(todas.map(r => r.lugar.nombre))].sort();
   const lista = todas.filter(r => (!D.filtroEsp || r.especie === D.filtroEsp) && (!D.filtroLugar || r.lugar.nombre === D.filtroLugar));
-  const sub = D.sub || 'capturas';
+  const sub = D.sub || (S.vista === 'caja' ? 'caja' : 'capturas');
   const nAm = new Set((D.amigos || []).map(r => r.de)).size;
-  const subs = [['capturas', 'Capturas'], ['caja', 'Caja y álbum'], ['nudos', 'Nudos'], ['stats', 'Estadísticas'], ['amigos', `Amigos${nAm ? ` (${nAm})` : ''}`], ['mas', 'Respaldo y licencia']];
-  const cab = `<div class="diario-cab"><div><h2>Diario del pescador</h2><p>${todas.length ? `${nPeces} ${nPeces === 1 ? 'pez' : 'peces'}, ${nEsp} ${nEsp === 1 ? 'especie' : 'especies'}${nDev ? `, ${nDev} ${nDev === 1 ? 'devuelto' : 'devueltos'} al agua` : ''}` : 'Tus capturas, con foto, lugar y condiciones.'}</p></div>
+  { const ga = $('#g-armados'); if (ga && ga.closest('#diario')) $('#g-mar').before(ga); }
+  const enCaja = S.vista === 'caja';
+  const subs = enCaja ? [['caja', 'Señuelos y álbum'], ['nudos', 'Nudos'], ['armados', 'Armados']] : [['capturas', 'Capturas'], ['stats', 'Estadísticas'], ['amigos', `Amigos${nAm ? ` (${nAm})` : ''}`], ['mas', 'Respaldo y licencia']];
+  if (!subs.some(x => x[0] === sub)) { D.sub = subs[0][0]; return renderDiario(); }
+  const cab = enCaja ? `<div class="diario-cab"><div><h2>Caja de pesca</h2><p>Tus señuelos, los nudos y cómo armar la línea para cada pez.</p></div></div>
+    <nav class="subtabs" aria-label="Secciones de la caja">${subs.map(([k, t]) => `<button type="button" data-sub="${k}" aria-pressed="${k === sub}">${t}</button>`).join('')}</nav>` : `<div class="diario-cab"><div><h2>Diario del pescador</h2><p>${todas.length ? `${nPeces} ${nPeces === 1 ? 'pez' : 'peces'}, ${nEsp} ${nEsp === 1 ? 'especie' : 'especies'}${nDev ? `, ${nDev} ${nDev === 1 ? 'devuelto' : 'devueltos'} al agua` : ''}` : 'Tus capturas, con foto, lugar y condiciones.'}</p></div>
       <button type="button" class="btn prim" data-d="nueva">+ Registrar captura</button></div>
     <nav class="subtabs" aria-label="Secciones del diario">${subs.map(([k, t]) => `<button type="button" data-sub="${k}" aria-pressed="${k === sub}">${t}</button>`).join('')}</nav>
     ${D.error ? `<p class="peligro">${ICONO_ALERTA}<span>${D.error}</span></p>` : ''}`;
@@ -4341,6 +4355,7 @@ function renderDiario() {
   if (sub === 'stats') cuerpo = `${tuTemporada()}${tuAporte()}${estadisticas(todas) || `${jornadas().length ? `<div class="panel">${htmlJornadas()}</div>` : ''}<p class="nota">Registra tu primera captura para ver tus estadísticas.</p>`}`;
   if (sub === 'caja') cuerpo = panelCaja();
   if (sub === 'nudos') cuerpo = htmlNudos();
+  if (sub === 'armados') cuerpo = '<div id="arm-slot"></div>';
   if (sub === 'amigos') cuerpo = panelAmigos() + panelRecos();
   if (sub === 'mas') cuerpo = `<div id="lic-slot"></div><div class="panel respaldo"><h3>Respaldo</h3><p class="nota" style="margin:0 0 10px">Tu diario, tu caja, tus limpiezas, puntos, lugares útiles y senderos se guardan solo en este teléfono. Si borras la app o los datos del navegador, se pierden. Haz un respaldo de vez en cuando y guárdalo en Archivos, Drive o tu correo.</p>
       <div class="cal-btns" style="margin:0"><button type="button" class="btn" data-d="exportar">Guardar mis datos</button><label class="btn"><input type="file" accept="application/json,.json" class="sr" id="d-importar">Traer mis datos</label></div><p class="nota" id="d-msg"></p></div>
@@ -4355,6 +4370,7 @@ function renderDiario() {
         <li><b>Pique no reemplaza</b> la normativa oficial de Sernapesca ni los avisos de la Armada. Ante una emergencia, llama al 137.</li>
       </ul></div>`;
   el.innerHTML = cab + cuerpo;
+  if (sub === 'armados') { const ga = $('#g-armados'), sl = $('#arm-slot'); if (ga && sl) { sl.replaceWith(ga); ga.hidden = false; renderArmados(); if (S.armadoFoco) { const a = $('#arm-' + S.armadoFoco); S.armadoFoco = null; if (a) setTimeout(() => { a.scrollIntoView({ behavior: 'smooth', block: 'start' }); a.classList.add('foco'); setTimeout(() => a.classList.remove('foco'), 2200); }, 80); } } }
   const li = $('#licencia'); if (li) { li.hidden = sub !== 'mas'; const slot = $('#lic-slot'); if (slot) slot.appendChild(li); } // la licencia va primero en "Respaldo y licencia"
 }
 function abrirDetalle(id) {
@@ -4870,7 +4886,7 @@ function renderVoy() {
   const sel = $('#voy-sel'); if (!sel) return;
   const l = lugarActual(), zona = l.zona || masCercano(l).l.zona, hoy = new Date(), mes = hoy.getMonth() + 1;
   const mios = misPuntos();
-  sel.innerHTML = (puntoTemp ? `<optgroup label="Punto marcado"><option value="${puntoTemp.id}">${escH(puntoTemp.nombre)}</option></optgroup>` : '') + (mios.length ? `<optgroup label="Mis puntos">${mios.map(x => `<option value="${x.id}">${escH(x.nombre)}</option>`).join('')}</optgroup>` : '') +
+  sel.innerHTML = (puntoTemp ? `<optgroup label="Punto marcado"><option value="${puntoTemp.id}">${escH(puntoTemp.corto || puntoTemp.nombre)}</option></optgroup>` : '') + (mios.length ? `<optgroup label="Mis puntos">${mios.map(x => `<option value="${x.id}">${escH(x.nombre)}</option>`).join('')}</optgroup>` : '') +
     ZONAS.map(z => `<optgroup label="${z.nombre}">${LUGARES.filter(x => x.zona === z.id).map(x => `<option value="${x.id}">${x.nombre}</option>`).join('')}</optgroup>`).join('');
   sel.value = l.id;
   // 1. Cuándo ir
@@ -4879,6 +4895,8 @@ function renderVoy() {
   const conDatos = dias.filter(x => !x.d.estimado);
   const mejores = conDatos.filter(x => !x.d.peligro).sort((a, b) => b.d.pts - a.d.pts).slice(0, 3).sort((a, b) => a.f - b.f);
   const malos = conDatos.filter(x => x.d.peligro);
+  { const md = $('#mejor-dia'); if (md) { const top = [...mejores].sort((a, b) => b.d.pts - a.d.pts)[0];
+    md.innerHTML = top ? `<button type="button" class="mejor-dia" data-voy-dia="${top.k}"><span class="bola" style="background:${color(ESC_PTS, top.d.pts)};color:${oscuro(color(ESC_PTS, top.d.pts)) ? '#fff' : '#0B1620'}">${top.d.pts}</span><span>Mejor día de la semana: <b>${top.k === hoyClave ? 'hoy' : fmtLargo.format(top.f)}</b>${top.d.ventanas.length ? `, ${top.d.ventanas.map(textoVentana).join(' y ')}` : ''}</span></button>` : ''; } }
   const etDia = f => { const k = claveDia(f); return k === hoyClave ? 'Hoy' : mayus(fmtLargo.format(f)); };
   const cuando = !conDatos.length ? '<p class="nota">Cargando el pronóstico de este lugar…</p>' :
     `<ul class="voy-dias">${mejores.map(x => `<li><button type="button" data-voy-dia="${x.k}"><span class="bola" style="background:${color(ESC_PTS, x.d.pts)};color:${oscuro(color(ESC_PTS, x.d.pts)) ? '#fff' : '#0B1620'}">${x.d.pts}</span><span><b>${etDia(x.f)}</b><small>${veredicto(x.d.pts)}${x.d.ventanas.length ? ', mejor ' + x.d.ventanas.map(textoVentana).join(' y ') : ''}</small></span></button></li>`).join('')}</ul>
@@ -4931,12 +4949,12 @@ function render() {
   renderHoyRes(d); renderNormaHoy(d); renderDias(); renderPuntaje(d); renderReloj(d); renderSenuelos(d); renderMarea(d); renderTabla(d); renderKpis(d); renderEspDia(d);
   renderMes(); renderEspecies();
   if (S.vista === 'mapa') renderMapa();
-  if (S.vista === 'voy') renderVoy();
+  renderVoy();
 }
 function llenarSelector() {
   const sel = $('#lugar'), mios = misPuntos();
   let html = '';
-  if (puntoTemp) html += `<optgroup label="Punto marcado"><option value="${puntoTemp.id}">${puntoTemp.nombre}</option></optgroup>`;
+  if (puntoTemp) html += `<optgroup label="Punto marcado"><option value="${puntoTemp.id}">${escH(puntoTemp.corto || puntoTemp.nombre)}</option></optgroup>`;
   if (mios.length) html += `<optgroup label="Mis puntos">${mios.map(l => `<option value="${l.id}">${l.nombre}</option>`).join('')}</optgroup>`;
   html += ZONAS.map(z => `<optgroup label="${z.nombre}">${LUGARES.filter(l => l.zona === z.id).map(l => `<option value="${l.id}">${l.nombre}</option>`).join('')}</optgroup>`).join('');
   sel.innerHTML = html;
@@ -4952,20 +4970,20 @@ function elegirLugar(id, irHoy) {
 function ruta() {
   if (/^#[csp]=/.test(location.hash)) { const h = location.hash; history.replaceState(null, '', location.pathname + location.search + '#diario'); S.enlace = true; ruta(); abrirDesdeEnlace(h); return; }
   if (location.hash === '#instalar') { S.instalar = true; history.replaceState(null, '', location.pathname + location.search + '#hoy'); ruta(); if ((store.get('pescador', '') || '').trim()) setTimeout(abrirInstalar, 300); else if (debeInstalarPrimero()) setTimeout(abrirInstalarPrimero, 300); else setTimeout(abrirBienvenida, 600); return; }
-  if (location.hash === '#nudos') { D.sub = 'nudos'; history.replaceState(null, '', location.pathname + location.search + '#diario'); }
-  const subG = ['#armados', '#mar', '#cuidar'].find(h => location.hash === h);
+  if (location.hash === '#nudos' || location.hash === '#armados') { D.sub = location.hash.slice(1); history.replaceState(null, '', location.pathname + location.search + '#caja'); }
+  if (location.hash === '#voy') history.replaceState(null, '', location.pathname + location.search + '#hoy');
+  const subG = ['#mar', '#cuidar'].find(h => location.hash === h);
   if (subG) S.guia = subG.slice(1);
   if (location.hash === '#calendario') { history.replaceState(null, '', location.pathname + location.search + '#hoy'); const cd = $('#cal-det'); if (cd) cd.open = true; }
-  const v = subG ? 'especies' : ['hoy', 'mapa', 'diario', 'especies'].find(n => location.hash === '#' + (n === 'hoy' && location.hash === '#voy' ? 'voy' : n)) || (location.hash === '#voy' ? 'hoy' : null) || 'mapa';
+  const v = subG ? 'especies' : ['hoy', 'mapa', 'diario', 'caja', 'especies'].find(n => location.hash === '#' + n) || 'mapa';
   S.vista = v;
-  document.querySelectorAll('.vista').forEach(s => s.classList.toggle('activa', s.id === 'v-' + v));
+  document.querySelectorAll('.vista').forEach(s => s.classList.toggle('activa', s.id === 'v-' + (v === 'caja' ? 'diario' : v))); $('#v-diario').classList.toggle('modo-caja', v === 'caja');
   document.querySelectorAll('.tabs a').forEach(a => a.removeAttribute('aria-current'));
   $('#t-' + v).setAttribute('aria-current', 'page');
   window.scrollTo(0, 0);
   if (v === 'mapa') { renderMapa(); cargarMulti(S.zonaMapa).then(() => { if (S.vista === 'mapa') renderMapa(); }); }
-  if (v === 'diario') { renderDiario(); $('#licencia').innerHTML = panelLicencia(); }
+  if (v === 'diario' || v === 'caja') { renderDiario(); $('#licencia').innerHTML = panelLicencia(); }
   if (v === 'especies') { renderEspecies(); aplicarGuia(); }
-  if (v === 'voy') renderVoy();
 }
 function aplicarGuia() {
   if (S.guia === 'nudos') S.guia = 'especies';
@@ -5181,7 +5199,7 @@ function init() {
     const lr = e.target.closest('[data-licrec]'); if (lr) { store.set('licRecVisto', Date.now()); const x = $('#lic-rec'); if (x) x.remove(); }
     const fr = e.target.closest('[data-fragata]'); if (fr) { store.set('fragataVisto', Math.floor(Date.now() / (7 * dayMs))); const x = $('#fragata-av'); if (x) x.remove(); }
     const ia = e.target.closest('[data-ir-armado]'); if (ia) { S.armadoFoco = ia.dataset.irArmado; contar('caja-a-armado', 'Fue de Mi caja a un armado', true); }
-    const ig = e.target.closest('[data-ir-guia]'); if (ig) { S.guia = ig.dataset.irGuia; if (!$('#hoja').hidden) cerrarHoja(); if (location.hash === '#especies') aplicarGuia(); else location.hash = '#especies'; } const g = e.target.closest('[data-d="limpieza"]'); if (g && !e.target.closest('#v-diario')) abrirLimpieza(); const rc = e.target.closest('[data-hoy="registrar"]'); if (rc) { location.hash = '#diario'; setTimeout(abrirFormulario, 50); } });
+    const ig = e.target.closest('[data-ir-guia]'); if (ig && ig.dataset.irGuia === 'armados') { if (!$('#hoja').hidden) cerrarHoja(); D.sub = 'armados'; if (ig.dataset.irArmado) S.armadoFoco = ig.dataset.irArmado; if (location.hash === '#caja') renderDiario(); else location.hash = '#caja'; return; } if (ig) { S.guia = ig.dataset.irGuia; if (!$('#hoja').hidden) cerrarHoja(); if (location.hash === '#especies') aplicarGuia(); else location.hash = '#especies'; } const g = e.target.closest('[data-d="limpieza"]'); if (g && !e.target.closest('#v-diario')) abrirLimpieza(); const rc = e.target.closest('[data-hoy="registrar"]'); if (rc) { location.hash = '#diario'; setTimeout(abrirFormulario, 50); } });
   renderFirmaCab(); renderTemaFila(); revisarPreguntaDestino(); revisarNovedades();
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persisted().then(p => { if (!p) navigator.storage.persist(); }); } catch (e) {}
   { const P0 = plataforma(); contar(P0.standalone ? '/app-instalada' : '/navegador', P0.standalone ? 'Abrió Pique instalada' : 'Abrió Pique en el navegador');
