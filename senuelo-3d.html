@@ -41,6 +41,14 @@ h1{font-size:30px;font-weight:800;margin:4px 0 12px;font-stretch:88%}
 .embed .visor{height:calc(100vh - 74px);border-radius:14px}
 .embed .botones{margin:8px 0 0}
 .embed .btn{padding:12px 8px;font-size:15px}
+.colores{margin:12px 0 4px}.colores[hidden]{display:none}
+.col-tit{margin:0 0 8px;font-weight:700;font-size:15px;color:var(--texto)}
+.col-fila{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.col-fila::-webkit-scrollbar{display:none}
+.col-fila button{flex:0 0 auto;display:flex;align-items:center;gap:8px;border:1px solid var(--linea);background:var(--panel);color:var(--texto);font:600 14px/1 inherit;font-family:inherit;padding:8px 12px 8px 8px;border-radius:20px;cursor:pointer}
+.col-fila button[aria-pressed="true"]{border-color:#4FB6F0;box-shadow:0 0 0 1px #4FB6F0 inset}
+.col-fila i{width:22px;height:22px;border-radius:50%;flex:0 0 22px;box-shadow:0 0 0 1px rgba(255,255,255,.25) inset}
+.col-txt{margin:10px 0 0;font-size:14px;line-height:1.45;color:var(--suave);min-height:3em}
+.embed.con-colores .visor{height:calc(100vh - 210px)}
 </style>
 </head>
 <body>
@@ -57,6 +65,11 @@ h1{font-size:30px;font-weight:800;margin:4px 0 12px;font-stretch:88%}
   <div class="botones">
     <button type="button" class="btn" id="b-girar" aria-pressed="true">Girar</button>
     <button type="button" class="btn" id="b-nado" aria-pressed="false">Ver cómo trabaja</button>
+  </div>
+  <div class="colores" id="colores" hidden>
+    <p class="col-tit">Color según el día</p>
+    <div class="col-fila" id="col-fila" role="group" aria-label="Color según el día"></div>
+    <p class="col-txt" id="col-txt" aria-live="polite"></p>
   </div>
   <div class="txt">
     <p id="que"></p>
@@ -115,7 +128,7 @@ const texArena = new THREE.CanvasTexture(cArena); texArena.wrapS = texArena.wrap
 const arena = new THREE.Mesh(new THREE.PlaneGeometry(14, 6), new THREE.MeshStandardMaterial({ map: texArena, roughness: 1, color: 0x6F7F80 }));
 arena.rotation.x = -Math.PI / 2; arena.position.y = -1.05; agua.add(arena);
 const superficie = new THREE.Mesh(new THREE.PlaneGeometry(14, 6), new THREE.MeshBasicMaterial({ color: 0x9BE3FF, transparent: true, opacity: 0.18, side: THREE.DoubleSide }));
-superficie.rotation.x = Math.PI / 2; superficie.position.y = 1.05; agua.add(superficie);
+superficie.material.depthWrite = false; superficie.renderOrder = 3; superficie.rotation.x = Math.PI / 2; superficie.position.y = 1.05; agua.add(superficie);
 const nP = 260, geoP = new THREE.BufferGeometry(), posP = new Float32Array(nP * 3);
 for (let i = 0; i < nP; i++) { posP[i * 3] = (Math.random() - .5) * 8; posP[i * 3 + 1] = -1 + Math.random() * 2; posP[i * 3 + 2] = (Math.random() - .5) * 3; }
 geoP.setAttribute('position', new THREE.BufferAttribute(posP, 3));
@@ -130,7 +143,7 @@ let vidaS = 0;
 function salpicar(p) { for (let i = 0; i < nS; i++) { posS.set([p.x + 0.05, p.y, p.z], i * 3); velS.set([0.3 + Math.random() * 0.9, 0.6 + Math.random() * 1.2, (Math.random() - .5) * 1.2], i * 3); } vidaS = 0.7; }
 
 /* ---------- Carga de un señuelo ---------- */
-const VER = '12171813g', TEX = 'img/3d/v2/'; let GEO, senuelo = null, turno = 0, piezas = [], cola = null, AMARRE = new THREE.Vector3(), actual = null;
+const VER = '12171922n', TEX = 'img/3d/v2/'; let GEO, senuelo = null, turno = 0, piezas = [], cola = null, AMARRE = new THREE.Vector3(), actual = null;
 const loader = new THREE.TextureLoader();
 const tex = async f => { const t = await loader.loadAsync(f + '?v=' + VER); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
 async function cargar(id) {
@@ -138,7 +151,7 @@ async function cargar(id) {
   document.getElementById('cargando').style.display = 'grid';
   if (!GEO) GEO = await fetch('img/3d/senuelos.json?v=' + VER, { cache: 'no-cache' }).then(r => r.json());
   const G = GEO[id], s = G.px, aM = (px, py) => [(px - G.cx) * s, -(py - G.cy) * s];
-  const grupo = new THREE.Group(); const nuevasPiezas = []; let nuevaCola = null;
+  const grupo = new THREE.Group(); const nuevasPiezas = []; let nuevaCola = null, nuevoMat = null;
   if (G.cuerpo) {
     const C = G.cuerpo, [buf, mapa, brillo] = await Promise.all([fetch(`img/3d/${id}.bin?v=${VER}`, { cache: 'no-cache' }).then(r => r.arrayBuffer()), tex(`${TEX}${id}-cuerpo.webp`), loader.loadAsync(`img/3d/${id}-brillo.webp?v=${VER}`)]);
     if (buf.byteLength !== C.nv * 6 + C.nt * 2) throw new Error('modelo incompleto');
@@ -159,6 +172,7 @@ async function cargar(id) {
       metalnessMap: brillo, metalness: 0.45, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.05,
       iridescence: 1, iridescenceMap: brillo, iridescenceIOR: 1.8, iridescenceThicknessRange: [180, 620],
       specularIntensity: 0.8, envMapIntensity: 0.6, side: THREE.DoubleSide });
+    nuevoMat = mat;
     const m1 = new THREE.Mesh(lado(1), mat), m2 = new THREE.Mesh(lado(-1), mat); m1.frustumCulled = m2.frustumCulled = false; grupo.add(m1, m2);
     if (P[id].cola) nuevaCola = [m1.geometry, m2.geometry];
   }
@@ -177,7 +191,7 @@ async function cargar(id) {
   const [ax, ay] = aM(...G.amarre); AMARRE.set(ax, ay, 0);
   if (mio !== turno) return; // llegó otro pedido mientras cargaba
   if (senuelo) scene.remove(senuelo);
-  senuelo = grupo; piezas = nuevasPiezas; cola = nuevaCola; scene.add(senuelo); actual = id;
+  senuelo = grupo; piezas = nuevasPiezas; cola = nuevaCola; scene.add(senuelo); actual = id; matCuerpo = nuevoMat; colorActual = 'natural';
   document.getElementById('cargando').style.display = 'none';
   ponerModo(modo);
 }
@@ -291,6 +305,8 @@ function animar(ahora) {
       pz.vz += (K * (objZ - pz.az) - Cd * pz.vz) * dt; pz.az += pz.vz * dt;
       pz.vx += (K * (objX - pz.ax) - Cd * pz.vx) * dt; pz.ax += pz.vx * dt;
       pz.piv.rotation.set(pz.ax, 0, pz.az);
+      const mz = pz.gira.children[0], arriba = agua_ && camera.position.y > superficie.position.y - 0.02;
+      if (mz) { const wy = pz.piv.getWorldPosition(new THREE.Vector3()).y, op = arriba && wy < superficie.position.y ? 0.6 : 1; if (mz.material.opacity !== op) { mz.material.opacity = op; mz.material.alphaTest = op < 1 ? 0.05 : 0.12; mz.material.needsUpdate = true; } }
       const cam = pz.piv.worldToLocal(camera.position.clone()); pz.gira.rotation.y = Math.atan2(cam.x, cam.z) * (pz.atras ? 0 : 1);
     }
   }
@@ -303,11 +319,40 @@ new ResizeObserver(ajustar).observe(visor); ajustar();
 /* ---------- Selector ---------- */
 const elegir = document.getElementById('elegir');
 elegir.innerHTML = Object.entries(ALBUM).map(([id, a]) => `<button type="button" data-s="${id}" aria-pressed="false">${a.n}</button>`).join('');
+/* ---------- Color según el día (regla práctica de pescadores) ---------- */
+let matCuerpo = null, colorActual = 'natural';
+const COLORES = {
+  natural: { n: 'Sol y agua clara', sw: 'linear-gradient(#4F8FD0 45%,#E6ECF0 45%)', t: 'Sardina: lomo azul, flanco plata y pintas. Imita a la carnada; con agua clara el pez mira bien antes de atacar.' },
+  negro: { n: 'Nublado y poca luz', sw: 'linear-gradient(#16161C 45%,#DADDE2 45%)', t: 'Lomo negro y plata. Con cielo cubierto o poca luz el pez ve sobre todo la silueta, y lo oscuro la marca mejor.' },
+  rosado: { n: 'Agua algo manchada', sw: 'linear-gradient(#EE4296 25%,#DEE2E8 25% 75%,#EE4296 75%)', t: 'Rosado con plata holográfica. Con el agua algo manchada, un toque de color y brillo ayuda a que se vea sin parecer raro.' },
+  colorido: { n: 'Agua turbia', sw: 'radial-gradient(circle at 30% 50%,#FAD628 22%,transparent 23%),radial-gradient(circle at 70% 50%,#46AFF5 22%,transparent 23%),#EE4296', t: 'Varios colores vivos sobre plata. Con el agua turbia, los colores fuertes y el contraste se ven desde más lejos.' },
+  hueso: { n: 'Amanecer, atardecer y nublado', sw: 'linear-gradient(#ECE4CE,#F4F0E4)', t: 'Color hueso (blanco cremoso). En superficie el pez mira desde abajo: con poca luz, una silueta clara se distingue bien contra el cielo.' },
+  negrosup: { n: 'Agua turbia y noche', sw: '#16161C', t: 'Negro entero. En superficie el pez ve la silueta contra el cielo, y lo oscuro es lo que más contrasta. Aquí importan más la forma, el tamaño y el ruido que el color.' },
+  rojo: { n: 'Agua turbia', sw: 'linear-gradient(#D61E2C 50%,#ECEEF2 50%)', t: 'Rojo y blanco. Con el agua turbia, el contraste fuerte se ve desde más lejos.' },
+};
+const CON_COLOR = { minnow: 'natural negro rosado colorido', jerk: 'natural negro rosado colorido', crank: 'natural negro rosado colorido', vib: 'natural negro rosado colorido', paseante: 'natural hueso negrosup', popper: 'natural hueso negrosup', jig: 'natural negro rosado colorido', slow: 'natural negro rosado colorido', vinilo: 'natural negro rojo' };
+const NOTA_COLOR = ' Es una regla práctica, no una ley: en agua muy turbia o profunda pesan más la silueta, el tamaño y el movimiento.';
+const colFila = document.getElementById('col-fila'), colTxt = document.getElementById('col-txt'), colBox = document.getElementById('colores');
+function pintarColores(id) {
+  const tiene = id in CON_COLOR; colBox.hidden = !tiene; document.documentElement.classList.toggle('con-colores', tiene);
+  if (!tiene) return;
+  const lista = CON_COLOR[id].split(' ');
+  colFila.innerHTML = lista.map(c => `<button type="button" data-c="${c}" aria-pressed="${c === colorActual}"><i style="background:${COLORES[c].sw}"></i>${COLORES[c].n}</button>`).join('');
+  colTxt.textContent = COLORES[colorActual].t + NOTA_COLOR;
+}
+async function ponerColor(c) {
+  if (!matCuerpo || !(actual in CON_COLOR)) return;
+  colorActual = c; pintarColores(actual);
+  const id = actual, t = await tex(`${TEX}${id}-cuerpo-${c}.webp`);
+  if (id !== actual || colorActual !== c) return;
+  matCuerpo.map = t; matCuerpo.emissiveMap = t; matCuerpo.needsUpdate = true;
+}
+colFila.addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (b) ponerColor(b.dataset.c); });
 async function mostrar(id) {
   const a = ALBUM[id]; document.getElementById('titulo').textContent = a.n; document.getElementById('que').textContent = a.que; document.getElementById('rec').textContent = a.rec;
   elegir.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === id));
   const b = elegir.querySelector(`[data-s="${id}"]`); if (b) b.scrollIntoView({ inline: 'center', block: 'nearest' });
-  if (!EMBED) history.replaceState(null, '', `?s=${id}`); await cargar(id);
+  if (!EMBED) history.replaceState(null, '', `?s=${id}`); await cargar(id); pintarColores(id);
 }
 elegir.addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (b) mostrar(b.dataset.s).catch(err => { document.getElementById('cargando').textContent = 'No se pudo cargar. Recarga la página.'; }); });
 const pedido = new URLSearchParams(location.search).get('s');

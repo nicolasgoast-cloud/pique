@@ -4,6 +4,7 @@
 import numpy as np, cv2, os
 D = 'img/3d/v2/'
 IDS = ['minnow', 'jerk', 'crank', 'vib', 'paseante', 'popper', 'jig', 'slow', 'vinilo']
+SUPERFICIE = {'popper', 'paseante'}
 METAL = {'vinilo': .79}  # cabeza de plomo: no se pinta
 OJO_X = {'minnow': .86, 'jerk': .87, 'crank': .78, 'vib': .80, 'paseante': .86, 'popper': .82, 'jig': .88, 'slow': .86, 'vinilo': .79}
 def mascara(img):
@@ -53,7 +54,12 @@ for i in IDS:
     var['natural'] = pintas(orig)
     # lomo negro y plata
     var['negro'] = mezcla(np.array((22, 22, 28), np.float32), plata, suave((t - .30) / .28)) * det[..., None]
-    if i == 'vinilo':
+    if i in SUPERFICIE:
+        # superficie: el pez ve la silueta desde abajo (hueso para poca luz, negro entero para agua turbia y noche)
+        var['hueso'] = mezcla(np.array((236, 228, 206), np.float32), np.array((244, 240, 228), np.float32), suave((t - .3) / .4)) * det[..., None]
+        var['negrosup'] = mezcla(np.array((20, 20, 26), np.float32), np.array((34, 34, 42), np.float32), suave((t - .3) / .4)) * det[..., None]
+        var.pop('negro')
+    elif i == 'vinilo':
         var['rojo'] = mezcla(np.array((214, 30, 44), np.float32), np.array((236, 238, 242), np.float32), suave((t - .45) / .3)) * det[..., None]
     else:
         # rosado holográfico: bordes rosados, flanco plata

@@ -128,7 +128,7 @@ const texArena = new THREE.CanvasTexture(cArena); texArena.wrapS = texArena.wrap
 const arena = new THREE.Mesh(new THREE.PlaneGeometry(14, 6), new THREE.MeshStandardMaterial({ map: texArena, roughness: 1, color: 0x6F7F80 }));
 arena.rotation.x = -Math.PI / 2; arena.position.y = -1.05; agua.add(arena);
 const superficie = new THREE.Mesh(new THREE.PlaneGeometry(14, 6), new THREE.MeshBasicMaterial({ color: 0x9BE3FF, transparent: true, opacity: 0.18, side: THREE.DoubleSide }));
-superficie.rotation.x = Math.PI / 2; superficie.position.y = 1.05; agua.add(superficie);
+superficie.material.depthWrite = false; superficie.renderOrder = 3; superficie.rotation.x = Math.PI / 2; superficie.position.y = 1.05; agua.add(superficie);
 const nP = 260, geoP = new THREE.BufferGeometry(), posP = new Float32Array(nP * 3);
 for (let i = 0; i < nP; i++) { posP[i * 3] = (Math.random() - .5) * 8; posP[i * 3 + 1] = -1 + Math.random() * 2; posP[i * 3 + 2] = (Math.random() - .5) * 3; }
 geoP.setAttribute('position', new THREE.BufferAttribute(posP, 3));
@@ -305,6 +305,8 @@ function animar(ahora) {
       pz.vz += (K * (objZ - pz.az) - Cd * pz.vz) * dt; pz.az += pz.vz * dt;
       pz.vx += (K * (objX - pz.ax) - Cd * pz.vx) * dt; pz.ax += pz.vx * dt;
       pz.piv.rotation.set(pz.ax, 0, pz.az);
+      const mz = pz.gira.children[0], arriba = agua_ && camera.position.y > superficie.position.y - 0.02;
+      if (mz) { const wy = pz.piv.getWorldPosition(new THREE.Vector3()).y, op = arriba && wy < superficie.position.y ? 0.6 : 1; if (mz.material.opacity !== op) { mz.material.opacity = op; mz.material.alphaTest = op < 1 ? 0.05 : 0.12; mz.material.needsUpdate = true; } }
       const cam = pz.piv.worldToLocal(camera.position.clone()); pz.gira.rotation.y = Math.atan2(cam.x, cam.z) * (pz.atras ? 0 : 1);
     }
   }
@@ -324,9 +326,11 @@ const COLORES = {
   negro: { n: 'Nublado y poca luz', sw: 'linear-gradient(#16161C 45%,#DADDE2 45%)', t: 'Lomo negro y plata. Con cielo cubierto o poca luz el pez ve sobre todo la silueta, y lo oscuro la marca mejor.' },
   rosado: { n: 'Agua algo manchada', sw: 'linear-gradient(#EE4296 25%,#DEE2E8 25% 75%,#EE4296 75%)', t: 'Rosado con plata holográfica. Con el agua algo manchada, un toque de color y brillo ayuda a que se vea sin parecer raro.' },
   colorido: { n: 'Agua turbia', sw: 'radial-gradient(circle at 30% 50%,#FAD628 22%,transparent 23%),radial-gradient(circle at 70% 50%,#46AFF5 22%,transparent 23%),#EE4296', t: 'Varios colores vivos sobre plata. Con el agua turbia, los colores fuertes y el contraste se ven desde más lejos.' },
+  hueso: { n: 'Amanecer, atardecer y nublado', sw: 'linear-gradient(#ECE4CE,#F4F0E4)', t: 'Color hueso (blanco cremoso). En superficie el pez mira desde abajo: con poca luz, una silueta clara se distingue bien contra el cielo.' },
+  negrosup: { n: 'Agua turbia y noche', sw: '#16161C', t: 'Negro entero. En superficie el pez ve la silueta contra el cielo, y lo oscuro es lo que más contrasta. Aquí importan más la forma, el tamaño y el ruido que el color.' },
   rojo: { n: 'Agua turbia', sw: 'linear-gradient(#D61E2C 50%,#ECEEF2 50%)', t: 'Rojo y blanco. Con el agua turbia, el contraste fuerte se ve desde más lejos.' },
 };
-const CON_COLOR = { minnow: 'natural negro rosado colorido', jerk: 'natural negro rosado colorido', crank: 'natural negro rosado colorido', vib: 'natural negro rosado colorido', paseante: 'natural negro rosado colorido', popper: 'natural negro rosado colorido', jig: 'natural negro rosado colorido', slow: 'natural negro rosado colorido', vinilo: 'natural negro rojo' };
+const CON_COLOR = { minnow: 'natural negro rosado colorido', jerk: 'natural negro rosado colorido', crank: 'natural negro rosado colorido', vib: 'natural negro rosado colorido', paseante: 'natural hueso negrosup', popper: 'natural hueso negrosup', jig: 'natural negro rosado colorido', slow: 'natural negro rosado colorido', vinilo: 'natural negro rojo' };
 const NOTA_COLOR = ' Es una regla práctica, no una ley: en agua muy turbia o profunda pesan más la silueta, el tamaño y el movimiento.';
 const colFila = document.getElementById('col-fila'), colTxt = document.getElementById('col-txt'), colBox = document.getElementById('colores');
 function pintarColores(id) {
