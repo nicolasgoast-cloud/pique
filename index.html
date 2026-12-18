@@ -478,7 +478,6 @@ html.alto-contraste .tabs::before{display:none}html.alto-contraste .tabs .cv{dis
 .inst-fila{display:flex;justify-content:center;margin-top:6px}
 
 /* Guía de nudos */
-.guia-seg{margin:12px 0;grid-template-columns:repeat(4,1fr)!important}.guia-seg button{font-size:13px;padding-left:2px;padding-right:2px}
 .nd svg{display:block;width:100%;height:auto;background:#EDEEE7;border-radius:10px}
 .nd .me{fill:none;stroke:url(#nmet);stroke-width:4;stroke-linecap:round;filter:url(#nsh)}
 .nd .cuerpo{fill:#C9D3DA;stroke:#5A6A76;stroke-width:2;filter:url(#nsh)}
@@ -516,7 +515,6 @@ html.alto-contraste .tabs::before{display:none}html.alto-contraste .tabs .cv{dis
 .fauna-ficha[open] summary img{display:none}.fauna-grande{display:block;width:100%;margin:10px 0 0;padding:0;border:0;background:none;border-radius:14px;overflow:hidden;cursor:zoom-in}.fauna-ficha .fauna-grande img{display:block;width:100%;height:auto;aspect-ratio:5/6;object-fit:cover;border-radius:14px;flex:none}
 .foto-full{position:fixed;inset:0;z-index:3000;background:rgba(4,10,16,.96);display:flex;align-items:center;justify-content:center;padding:calc(var(--safe-t,0px) + 12px) 12px calc(var(--safe-b,0px) + 12px);cursor:zoom-out}.foto-full img{max-width:100%;max-height:100%;border-radius:12px}
 .foto-full button{position:absolute;top:calc(var(--safe-t,0px) + 12px);right:12px;border:1px solid var(--linea);background:rgba(18,34,46,.9);color:#fff;font:700 15px/1 inherit;font-family:inherit;padding:10px 14px;border-radius:12px}
-.guia-seg{position:sticky;top:var(--cab-h,0px);z-index:15;background:var(--panel);box-shadow:0 6px 14px rgba(0,0,0,.25)}
 .fauna-links{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.fauna-links .btn{text-align:center;text-decoration:none}
 .nuevo{font-size:11px;font-weight:800;background:var(--acento);color:#0B1620;padding:2px 7px;border-radius:999px;vertical-align:middle;margin-left:6px}
 .nudo-comp{display:grid;grid-template-columns:1.4fr 1fr;gap:8px;margin:16px 0 4px}
@@ -651,7 +649,7 @@ details.plg[open]>summary{margin-bottom:12px}
 .enlace-nudo.tenue{color:var(--tenue)}
 .guia-dev{background:rgba(79,182,240,.1);border-radius:10px;padding:9px 11px;font-size:14px}
 /* Diario por secciones */
-.subtabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 0 12px;padding-bottom:2px}
+.subtabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -14px 12px;padding:8px 14px;position:sticky;top:var(--cab-h,0px);z-index:15;background:var(--fondo);box-shadow:0 8px 14px -8px rgba(0,0,0,.45)}
 .subtabs::-webkit-scrollbar{display:none}
 .subtabs button{flex:0 0 auto;border:1px solid var(--linea);background:var(--panel);color:var(--suave);border-radius:999px;padding:9px 14px;font-weight:600;font-size:14px;cursor:pointer;min-height:40px}
 .subtabs button[aria-pressed="true"]{background:var(--acento);border-color:var(--acento);color:#0B1620}
@@ -944,7 +942,8 @@ lanzar(de.classList.contains('intro-corta'))})();</script>
   </section>
 
   <section class="vista" id="v-especies" aria-label="Guía: especies y nudos">
-    <div class="seg guia-seg" role="group" aria-label="Guía" id="guia-seg"><button type="button" data-guia="especies" aria-pressed="true">Peces</button><button type="button" data-guia="mar" aria-pressed="false">Mar</button><button type="button" data-guia="cuidar" aria-pressed="false">Cuidar</button></div>
+    <div class="diario-cab"><div><h2>Guía de pesca</h2><p>Los peces de tu zona, cómo leer el mar y cómo cuidarlo.</p></div></div>
+    <nav class="subtabs guia-seg" aria-label="Secciones de la guía" id="guia-seg"><button type="button" data-guia="especies" aria-pressed="true">Peces</button><button type="button" data-guia="mar" aria-pressed="false">Mar</button><button type="button" data-guia="cuidar" aria-pressed="false">Cuidar</button></nav>
     <div id="g-especies">
     <p class="esp-intro" id="esp-intro"></p>
     <div class="fichas" id="fichas"></div>
@@ -5136,7 +5135,7 @@ function renderVoy() {
 
 /* ---------- General ---------- */
 function render() {
-  const est = $('#estado'); est.textContent = S.estado; est.classList.toggle('aviso', !!S.aviso);
+  const est = $('#estado'); est.textContent = S.estado; est.classList.toggle('aviso', !!S.aviso); ocultarEstadoPron();
   document.querySelectorAll('#modos button').forEach(b => b.setAttribute('aria-pressed', b.dataset.modo === S.modo));
   renderTira(); renderAvisoLicencia();
   const d = analizarDia(deClave(S.sel));
@@ -5161,6 +5160,7 @@ function elegirLugar(id, irHoy) {
   if (irHoy) location.hash = '#hoy';
   cargar();
 }
+function ocultarEstadoPron() { const e = $('#estado'); if (e) e.hidden = !['hoy', 'mapa'].includes(S.vista) && /^(Actualiz|Cargando pron|Sin conexión)/.test(S.estado || ''); }
 function ruta() {
   { const qn = new URLSearchParams(location.search).get('nudo'); if (qn && !S.nudoEnlace && nudoPorId(qn)) { S.nudoEnlace = qn; S.enlace = true; D.sub = 'nudos'; history.replaceState(null, '', location.pathname + '#caja'); setTimeout(() => abrirNudo(qn), 700); } }
   if (/^#[csp]=/.test(location.hash)) { const h = location.hash; history.replaceState(null, '', location.pathname + location.search + '#diario'); S.enlace = true; ruta(); abrirDesdeEnlace(h); return; }
@@ -5171,7 +5171,7 @@ function ruta() {
   if (subG) S.guia = subG.slice(1);
   if (location.hash === '#calendario') { history.replaceState(null, '', location.pathname + location.search + '#hoy'); const cd = $('#cal-det'); if (cd) cd.open = true; }
   const v = subG ? 'especies' : ['hoy', 'mapa', 'diario', 'caja', 'especies'].find(n => location.hash === '#' + n) || 'mapa';
-  S.vista = v;
+  S.vista = v; ocultarEstadoPron();
   document.querySelectorAll('.vista').forEach(s => s.classList.toggle('activa', s.id === 'v-' + (v === 'caja' ? 'diario' : v))); $('#v-diario').classList.toggle('modo-caja', v === 'caja');
   document.querySelectorAll('.tabs a').forEach(a => a.removeAttribute('aria-current'));
   $('#t-' + v).setAttribute('aria-current', 'page');
