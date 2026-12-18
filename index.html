@@ -692,19 +692,25 @@ html[data-tema="claro"] .subtabs button[aria-pressed="true"]{color:#fff}
 .arm-paso{display:grid;grid-template-columns:72px 1fr;min-height:56px}
 .arm-riel{position:relative}
 .arm-riel::before{content:"";position:absolute;left:50%;top:0;bottom:0;transform:translateX(-50%);width:var(--w,3px);background:var(--c,transparent);border-radius:2px}
-.arm-paso.ini .arm-riel::before{top:28px}.arm-paso.fin .arm-riel::before{bottom:auto;height:28px}.arm-paso.fin.lure .arm-riel::before{height:24px}
+.arm-paso.ini .arm-riel::before{top:26px}.arm-paso.fin .arm-riel::before{bottom:auto;height:26px}
 .arm-riel.multi{--c:repeating-linear-gradient(var(--arm-multi) 0 5px,color-mix(in srgb,var(--arm-multi) 70%,#000) 5px 7px);--w:4px}
 .arm-riel.mono{--c:var(--arm-mono);--w:2.5px}.arm-riel.leader{--c:var(--arm-leader);--w:2.5px}
-.arm-pieza{position:absolute;left:50%;top:28px;transform:translate(-50%,-50%);display:grid;place-items:center}
+.arm-pieza{position:absolute;left:50%;top:26px;transform:translate(-50%,-50%);display:grid;place-items:center}
 .arm-pieza svg{display:block;overflow:visible}
 .arm-pieza img{width:96px;max-width:none;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}
-.arm-lure{width:150px;max-width:70%;display:block;margin:0 0 4px;border-radius:8px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}.arm-paso.lure .arm-pieza{top:24px}
-.arm-txt{padding:8px 0 8px 6px;align-self:start;min-height:56px;display:flex;flex-direction:column;justify-content:center}
+.arm-lure{width:150px;max-width:70%;display:block;margin:8px 0 2px;border-radius:8px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}
+.arm-txt{padding:15px 0 12px 6px;align-self:start;min-height:56px}
 .arm-txt summary{list-style:none;cursor:pointer}.arm-txt summary::-webkit-details-marker{display:none}
 .arm-txt b{font-size:15px;display:block}.arm-txt small{display:block;color:var(--suave);font-size:13.5px;line-height:1.4;margin-top:1px}
 .arm-porque{font-size:12.5px;color:var(--acento);font-weight:700;margin-top:3px;display:inline-block}details[open] .arm-porque{display:none}
 .arm-exp{margin:6px 0 2px;background:var(--panel-2);border-radius:10px;padding:8px 10px;font-size:14px;line-height:1.45}
 .es-nudo .arm-txt b{font-size:14px;font-weight:600;color:var(--suave)}.es-nudo .enlace-nudo{font-size:14px}
+.arm-riel.split::before{bottom:auto;height:26px}.arm-riel.split::after{content:"";position:absolute;left:50%;top:26px;bottom:0;transform:translateX(-50%);width:var(--w2,3px);background:var(--c2);border-radius:2px}
+.arm-riel.abajo-leader{--c2:var(--arm-leader);--w2:2.5px}.arm-riel.abajo-mono{--c2:var(--arm-mono);--w2:2.5px}.arm-riel.abajo-multi{--c2:var(--arm-multi);--w2:4px}
+.arm-pieza.con-nudo{flex-direction:column;gap:0;top:22px}.arm-nudito{display:block;margin-bottom:-6px;position:relative;z-index:1}.arm-nudito svg{width:16px;height:22px}
+.arm-union{color:var(--suave)!important}.arm-union .enlace-nudo{font-size:13.5px}
+.arm-lure{-webkit-mask-image:radial-gradient(ellipse 72% 70% at 50% 50%,#000 60%,transparent 100%);mask-image:radial-gradient(ellipse 72% 70% at 50% 50%,#000 60%,transparent 100%)}
+.arm-tipos{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent);padding-right:24px}
 .arm-invita{background:rgba(79,182,240,.12);border:1px solid rgba(79,182,240,.35);border-radius:14px;padding:12px 14px;font-size:14.5px;line-height:1.45;margin:0 0 16px}
 .cadena{list-style:none;padding:0;margin:12px 0;display:grid;gap:0}
 .eslabon{border:1px solid var(--linea);background:var(--panel-2);border-radius:10px;padding:8px 12px}
@@ -3836,12 +3842,35 @@ function renderArmados() {
   const el = $('#g-armados'); if (!el) return;
   const usados = id => D.lista.filter(r => r.armado === id).reduce((n, r) => n + (r.cantidad || 1), 0), caja = miCaja();
   const pieza = p => !p ? '' : p.startsWith('img:') ? `<img src="img/senuelos/${p.slice(4)}.webp" alt="" loading="lazy">` : ARM_ICO[p];
-  const fila = ([cl, seg, ic, t, d, por]) => {
-    if (ic === 'nudo') return `<li class="arm-paso es-nudo ${cl}"><div class="arm-riel ${seg}"><div class="arm-pieza">${ARM_ICO.nudo}</div></div><div class="arm-txt"><b>Se une con ${t.map(linkNudo).join(' o ')}</b>${por ? `<small>${ARM_POR[por]}</small>` : ''}</div></li>`;
-    const p = [t, d], cls = clasesPaso(p), tengo = ic !== 'carrete' && cls.length && caja.some(x => cls.includes(claseItem(x)));
-    const txt = `<b>${t}${tengo ? '<span class="lo-tienes">✓ Lo tienes</span>' : ''}</b>${d ? `<small>${d}</small>` : ''}`;
+  const DURA = /^(img:|snap|destorcedor|anzuelo|piramide)/;
+  // Ordena las filas como se arma de verdad: el nudo va justo donde se une; si se ata a una pieza (snap, destorcedor,
+  // anzuelo, plomo, señuelo) va pegado a ella, sin línea entremedio; el snap se engancha directo al señuelo.
+  const filas = a => {
+    const out = [];
+    a.via.forEach((v, k) => {
+      const sig = a.via[k + 1];
+      if (v[2] === 'nudo' && sig && DURA.test(sig[2])) { out.push({ atado: v[3], porAtado: v[5], salto: true }); return; }
+      if (v[2] === 'snap' && sig && /^img:/.test(sig[2])) { const prev = out[out.length - 1]; out.push({ snap: v, atado: prev && prev.salto ? prev.atado : null, salto: true }); if (prev && prev.salto) out.splice(out.length - 2, 1); return; }
+      const f = { v };
+      const prev = out[out.length - 1];
+      if (prev && prev.salto) { out.pop(); if (prev.snap) { f.snap = prev.snap; f.atado = prev.atado; } else f.atado = prev.atado, f.porAtado = prev.porAtado; }
+      if (v[2] === 'nudo' && sig && sig[1] !== v[1]) f.cambio = sig[1];
+      out.push(f);
+    });
+    return out;
+  };
+  const fila = f => {
+    const [cl, seg, ic, t, d, por] = f.v;
+    const riel = `arm-riel ${seg}${f.cambio ? ' split abajo-' + f.cambio : ''}`;
+    if (ic === 'nudo') return `<li class="arm-paso es-nudo ${cl}"><div class="${riel}"><div class="arm-pieza">${ARM_ICO.nudo}</div></div><div class="arm-txt"><details><summary><b>Se une con ${t.map(linkNudo).join(' o ')}</b><span class="arm-porque">Para qué sirve</span></summary><p class="arm-exp">${ARM_POR[por] || 'Une las dos partes con un nudo firme.'}</p></details></div></li>`;
     const esImg = ic && ic.startsWith('img:');
-    return `<li class="arm-paso ${cl}"><div class="arm-riel ${seg}"><div class="arm-pieza">${esImg ? '<svg width="14" height="14" viewBox="-7 -7 14 14"><circle r="5" fill="none" stroke="#B9C6CF" stroke-width="2"/></svg>' : pieza(ic)}</div></div><div class="arm-txt">${esImg ? pieza(ic).replace('<img ', '<img class="arm-lure" ') : ''}${por ? `<details><summary>${txt}<span class="arm-porque">Para qué sirve</span></summary><p class="arm-exp">${ARM_POR[por]}</p></details>` : txt}</div></li>`;
+    const cls = clasesPaso([t, d || '']), tengo = ic !== 'carrete' && cls.length && caja.some(x => cls.includes(claseItem(x)));
+    const icono = f.snap ? ARM_ICO.snap : esImg ? '' : pieza(ic);
+    const extra = (f.snap ? `<small class="arm-union">Va enganchado al <b>snap</b>: ${f.snap[4].toLowerCase()}.${f.atado ? ` El leader se ata al snap con ${f.atado.map(linkNudo).join(' o ')}.` : ''}</small>`
+      : f.atado ? `<small class="arm-union">Se ata con ${f.atado.map(linkNudo).join(' o ')}.</small>` : '');
+    const porTxt = [por && ARM_POR[por], f.snap && ARM_POR.snap, f.porAtado && ARM_POR[f.porAtado]].filter(Boolean).join(' ');
+    const txt = `<b>${t}${tengo ? '<span class="lo-tienes">✓ Lo tienes</span>' : ''}</b>${d ? `<small>${d}</small>` : ''}${esImg ? pieza(ic).replace('<img ', '<img class="arm-lure" ') : ''}`;
+    return `<li class="arm-paso ${cl}"><div class="${riel}"><div class="arm-pieza${f.atado || f.snap ? ' con-nudo' : ''}">${f.atado ? `<span class="arm-nudito">${ARM_ICO.nudo}</span>` : ''}${icono || (esImg ? '<svg width="14" height="14" viewBox="-7 -7 14 14"><circle r="5" fill="none" stroke="#B9C6CF" stroke-width="2"/></svg>' : '')}</div></div><div class="arm-txt">${porTxt ? `<details><summary>${txt}${extra}<span class="arm-porque">Para qué sirve</span></summary><p class="arm-exp">${porTxt}</p></details>` : txt + extra}</div></li>`;
   };
   const icoTipo = a => ['jig', 'vinilo', 'sabiki'].includes(a.foto) ? `<img src="img/senuelos/${a.foto}.webp" alt="">` : `<span class="arm-mini">${ARM_ICO[a.foto]}</span>`;
   const ley = a => [['multi', 'Multifilamento'], ['mono', 'Monofilamento'], ['leader', 'Leader']].filter(([k]) => a.via.some(v => v[1] === k && v[0] !== 'ini' || (k !== 'leader' && v[0] === 'ini' && v[1] === k))).map(([k, n]) => `<span><i class="${k}"></i>${n}</span>`).join('');
@@ -3849,7 +3878,7 @@ function renderArmados() {
     ${KIT_VISIBLE ? '<button type="button" class="panel kit-link" data-kit><b>¿Recién empiezas?</b><span class="nota">Equipo recomendado para partir en orilla, roca o bote.</span></button>' : ''}
     <div class="arm-tipos">${ARMADOS.map(a => `<button type="button" data-arm-ir="${a.id}">${icoTipo(a)}${a.tab}</button>`).join('')}</div>
     ${ARMADOS.map(a => { const n = usados(a.id); return `<article class="armado" id="arm-${a.id}"><h3>${a.nombre}</h3><p class="arm-para">${a.para}${n ? ` <span class="arm-usado">${n} ${n === 1 ? 'pez' : 'peces'} en tu diario con este armado.</span>` : ''}</p>
-      <div class="arm-ley">${ley(a)}</div><ol class="arm-via">${a.via.map(fila).join('')}</ol>
+      <div class="arm-ley">${ley(a)}</div><ol class="arm-via">${filas(a).map(fila).join('')}</ol>
       <ul class="nudo-tips">${a.ojo.map(t => `<li>${t}</li>`).join('')}</ul></article>`; }).join('')}
     <p class="aviso-legal">Armados orientativos. Ajusta grosores y pesos a tu caña y al lugar. Rehaz los nudos cada pocas salidas. Antes de salir, revisa en la Guía la talla mínima y la veda de lo que buscas.</p>
     <p class="arm-invita"><b>¿Tú lo armas distinto?</b> Cuéntanos cómo y por qué. Pique la hacemos entre todos.</p>`;
