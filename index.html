@@ -3819,11 +3819,12 @@ ARMADOS.forEach(a => { a.pasos = a.via.filter(v => v[2] !== 'carrete').map(v => 
 const sinTilde = t => minus(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 function claseItem(it) {
   const t = sinTilde(it.cual + ' ' + (it.color || ''));
+  if (it.k === 'senuelo' && /sabiki|plumilla|pulpit|calamarcit|tren/.test(t)) return 'tren';
   if (it.k === 'senuelo') return tipoIcono(it) === 'vinilo' || /vinil|shad|goma|cabeza plomada/.test(t) ? 'vinilo' : /jig/.test(t) ? 'jig' : 'senuelo';
   if (it.k === 'linea') return /multi|pe\b|trenz|hebra|x4|x8/.test(t) ? 'multi' : /mono|nylon|nailon/.test(t) ? 'mono' : 'linea';
   if (it.k === 'leader') return 'leader';
   if (it.k === 'carnada') return 'carnada';
-  if (/anzuelo/.test(t)) return 'anzuelo'; if (/plomo/.test(t)) return 'plomo'; if (/destorced|girator/.test(t)) return 'destorcedor'; if (/snap|broche/.test(t)) return 'snap'; if (/bajo/.test(t)) return 'bajo'; if (/sabiki|plumilla|pulpito|tren/.test(t)) return 'tren';
+  if (/anzuelo/.test(t)) return 'anzuelo'; if (/plomo/.test(t)) return 'plomo'; if (/destorced|girator/.test(t)) return 'destorcedor'; if (/snap|broche/.test(t)) return 'snap'; if (/bajo/.test(t)) return 'bajo'; if (/sabiki|plumilla|pulpito|calamarcit|tren/.test(t)) return 'tren';
   return it.k;
 }
 // Qué clases de la caja sirven para cada eslabón de un armado
@@ -5027,8 +5028,10 @@ const ALBUM = [
     que: 'Señuelo gordito con una paleta grande que lo hace bajar y vibrar fuerte.', rec: 'Recogida constante: mientras más rápido recoges, más hondo nada.' },
   { id: 'vib', img: 'img/senuelos/vib.webp', nudo: 'palomar', sub: 'Vibra sin paleta', n: 'Vibración (VIB)', re: /\bvib|lipless|sin paleta/, svg: SIL('M12 22c6-10 24-14 44-12 14 2 26 7 30 12-6 4-18 7-32 7-22 0-38-2-42-7z', '<circle cx="34" cy="10" r="2.2" fill="none" stroke="currentColor" stroke-width="1.6"/>' + ANZ(36, 28) + ANZ(62, 28)),
     que: 'Señuelo sin paleta, de cuerpo plano, que vibra al recogerlo y se hunde rápido.', rec: 'Déjalo caer al fondo y recoge con tirones de puntera o en forma constante.' },
-  { id: 'sabiki', img: 'img/senuelos/sabiki.webp', nudo: 'palomar', sub: 'Varios anzuelos chicos con plumillas', n: 'Tren de plumillas (sabiki)', tambien: 'sabiki o plumillas', re: /sabiki|plumilla|tren de|^plumas/, svg: SIL('M86 24h8v9h-8z', '<path d="M4 14h86v10M18 14v8M38 14v8M58 14v8M76 14v8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M14 22l4 7 4-7M34 22l4 7 4-7M54 22l4 7 4-7M72 22l4 7 4-7" fill="currentColor"/>'),
-    que: 'Una línea con varios anzuelos chicos adornados con plumillas o brillos.', rec: 'Desde muelle o bote, sobre un cardumen: sube y baja la caña lento.' },
+  { id: 'pulpitos', img: 'img/senuelos/pulpitos.webp', nudo: 'palomar', sub: 'Varios anzuelos chicos con pulpitos', n: 'Tren de pulpitos', tambien: 'pulpitos o calamarcitos', re: /pulpit|calamarcit/, svg: SIL('M86 24h8v9h-8z', '<path d="M4 14h86v10M18 14v8M38 14v8M58 14v8M76 14v8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M14 22l4 7 4-7M34 22l4 7 4-7M54 22l4 7 4-7M72 22l4 7 4-7" fill="currentColor"/>'),
+    que: 'Una línea con varios anzuelos chicos, cada uno con un pulpito de silicona que se abre al moverse.', rec: 'Desde la playa, el muelle o el bote, sobre un cardumen: sube y baja la caña lento.' },
+  { id: 'sabiki', img: 'img/senuelos/sabiki.webp', nudo: 'palomar', sub: 'Varios anzuelos chicos con plumillas', n: 'Tren de plumillas (sabiki)', tambien: 'sabiki o plumillas', re: /sabiki|plumilla|tren de (?!pulp)|^plumas/, svg: SIL('M86 24h8v9h-8z', '<path d="M4 14h86v10M18 14v8M38 14v8M58 14v8M76 14v8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M14 22l4 7 4-7M34 22l4 7 4-7M54 22l4 7 4-7M72 22l4 7 4-7" fill="currentColor"/>'),
+    que: 'Una línea con varios anzuelos chicos adornados con plumillas o brillos.', rec: 'Desde la playa, el muelle o el bote, sobre un cardumen: sube y baja la caña lento.' },
   { id: 'mosca', img: 'img/senuelos/mosca.webp', nudo: 'clinch', sub: 'Pelo o fibra liviana, con equipo de fly', n: 'Mosca de mar', re: /mosca|streamer/, svg: SIL('M34 20c10-8 32-10 56-7-18 3-28 6-32 11-10 1-18-1-24-4z', '<path d="M30 14v12a7 7 0 0 0 14 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="30" cy="13" r="2" fill="none" stroke="currentColor" stroke-width="1.4"/>'),
     que: 'Imitación liviana de pelo o fibra que se lanza con caña de fly.', rec: 'Lánzala con equipo de fly y recoge a tirones cortos tirando la línea con la mano.' }
 ];

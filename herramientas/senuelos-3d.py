@@ -18,6 +18,7 @@ CFG = {
   'mosca':    dict(k=21, grosor=.9, xmin=.76),
   'pluma':    dict(k=41, grosor=.9, xmin=.66),
   'sabiki':   dict(k=0),
+  'pulpitos': dict(k=0),
 }
 def procesar(nombre, cfg, vis=False):
     im = cv2.imread(f'src/{nombre}.jpg'); H, W = im.shape[:2]
