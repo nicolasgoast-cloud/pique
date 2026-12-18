@@ -55,12 +55,7 @@ for i in IDS:
     var['natural'] = orig.copy() if i in REAL else pintas(orig)
     # lomo negro y plata
     var['negro'] = mezcla(np.array((22, 22, 28), np.float32), plata, suave((t - .30) / .28)) * det[..., None]
-    if i in SUPERFICIE:
-        # superficie: el pez ve la silueta desde abajo (hueso para poca luz, negro entero para agua turbia y noche)
-        var['hueso'] = mezcla(np.array((236, 228, 206), np.float32), np.array((244, 240, 228), np.float32), suave((t - .3) / .4)) * det[..., None]
-        var['negrosup'] = mezcla(np.array((20, 20, 26), np.float32), np.array((34, 34, 42), np.float32), suave((t - .3) / .4)) * det[..., None]
-        var.pop('negro')
-    elif i == 'vinilo':
+    if i == 'vinilo':
         var['rojo'] = mezcla(np.array((214, 30, 44), np.float32), np.array((236, 238, 242), np.float32), suave((t - .45) / .3)) * det[..., None]
     else:
         # rosado holográfico: bordes rosados, flanco plata
@@ -68,6 +63,10 @@ for i in IDS:
         ros = mezcla(plata, np.array((238, 66, 150), np.float32), borde) * det[..., None]
         if i not in REAL: var['rosado'] = ros
         var['colorido'] = manchas(ros)
+    if i in SUPERFICIE:
+        # superficie: natural, hueso y colores vivos (rosado y colorido), como los poppers que se usan en la costa
+        var['hueso'] = mezcla(np.array((236, 228, 206), np.float32), np.array((244, 240, 228), np.float32), suave((t - .3) / .4)) * det[..., None]
+        var.pop('negro')
     # lámina holográfica del original: el brillo arcoíris se mantiene en todos los colores, como en los señuelos reales
     hsvo = cv2.cvtColor(img, cv2.COLOR_BGR2HSV).astype(np.float32)
     zona = np.clip((hsvo[:, :, 2] - 120) / 90, 0, 1) * np.clip((125 - hsvo[:, :, 1]) / 60, 0, 1) * (m > 0)
@@ -81,6 +80,9 @@ for i in IDS:
             out = out + (detalle * 0.9 + tono * 0.85) * zona
         out = np.clip(out, 0, 255)
         if c != 'natural': out = out * (1 - prot * .7) + orig * prot * .7
+        if i == 'popper':  # boca más definida: más nitidez y contraste en la cabeza
+            bl = cv2.GaussianBlur(out, (0, 0), 2.2); sharp = np.clip(out + 1.1 * (out - bl), 0, 255)
+            kb = np.clip((xs - .74) / .06, 0, 1)[..., None]; out = out * (1 - kb) + sharp * kb
         if i in METAL: km = np.clip((xs - METAL[i]) / .03, 0, 1)[..., None]; out = out * (1 - km) + orig * km
         mm = m[..., None].astype(np.float32); out = out * mm + orig * (1 - mm)
         cv2.imwrite(D + f'{i}-cuerpo-{c}.webp', cv2.cvtColor(out.astype(np.uint8), cv2.COLOR_RGB2BGR), [cv2.IMWRITE_WEBP_QUALITY, 90])
