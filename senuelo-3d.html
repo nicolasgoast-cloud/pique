@@ -23,7 +23,7 @@ h1{font-size:30px;font-weight:800;margin:4px 0 12px;font-stretch:88%}
 .visor canvas{display:block;width:100%;height:100%}
 .ayuda{position:absolute;left:0;right:0;bottom:10px;text-align:center;font-size:13px;color:var(--suave);pointer-events:none;transition:opacity .4s}
 .cargando{position:absolute;inset:0;display:grid;place-items:center;color:var(--suave);font-size:14px;pointer-events:none}
-#cana.cana{position:absolute;right:10px;bottom:30px;left:auto;top:auto;width:170px!important;height:150px!important;z-index:2;border-radius:14px;background:rgba(6,18,28,.5);border:1px solid rgba(255,255,255,.12);pointer-events:none;opacity:0;transition:opacity .3s}
+#cana.cana{position:absolute;right:6px;bottom:26px;left:auto;top:auto;width:146px!important;height:129px!important;z-index:2;border-radius:14px;background:rgba(6,18,28,.18);border:1px solid rgba(255,255,255,.08);pointer-events:none;opacity:0;transition:opacity .3s}
 .fase{position:absolute;left:12px;right:12px;top:12px;font-size:15px;font-weight:700;line-height:1.3;text-shadow:0 1px 6px rgba(0,0,0,.6);pointer-events:none;opacity:0;transition:opacity .3s}
 .fase small{display:block;font-weight:500;font-size:13px;color:#CFE3EE;margin-top:2px}
 .fase .paso{opacity:.42;transition:opacity .6s;margin-bottom:6px;padding-left:12px;border-left:3px solid transparent}
@@ -278,7 +278,9 @@ function mover(id, t, dt) {
 }
 
 /* ---------- La caña: qué hace el pescador mientras el señuelo trabaja ---------- */
-const canaEl = document.getElementById('cana'), cx2 = canaEl.getContext('2d');
+const canaEl = document.getElementById('cana'), ctxV = canaEl.getContext('2d');
+// se dibuja aparte y luego se refleja: el pescador mira hacia el señuelo (a la izquierda)
+const offC = document.createElement('canvas'); offC.width = canaEl.width; offC.height = canaEl.height; const cx2 = offC.getContext('2d');
 const TIPOS_CANA = new Set(['paleta', 'jerk', 'vib', 'paseante', 'popper', 'jig', 'slow', 'cuchara', 'saltos', 'potera', 'sabiki']);
 const CN = { th: 0.35, giro: 0, vel: 0 };
 function estadoCana(tipo, t) {
@@ -309,8 +311,7 @@ function dibujarCana(tipo, t, dt) {
   CN.th += (e.th - CN.th) * k; CN.vel += (e.v - CN.vel) * (1 - Math.exp(-dt * 8)); CN.giro += CN.vel * dt * 9;
   const carga = /Tirón|Levanta|Saltito|Sube/.test(e.l) ? 1 : 0.15; CN.carga = (CN.carga || 0) + (carga - (CN.carga || 0)) * (1 - Math.exp(-dt * (carga > (CN.carga || 0) ? 14 : 5)));
   const g = cx2, W2 = 340, H2 = 300; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W2, H2);
-  g.fillStyle = '#E8F1F6'; g.font = '700 25px Inter, system-ui, sans-serif'; g.fillText(e.l, 14, 32);
-  if (sprListo < 7) return;
+  if (sprListo < 7) { mostrarCana(e.l); return; }
   const s = 0.34, BX = 4, BY = 76;
   const th = 0.35 + (CN.th - 0.35) * 0.6;                       // ángulo de la caña (más contenido para que quepa)
   const sh1 = [BX + A.cuerpoHombro1[0] * s, BY + A.cuerpoHombro1[1] * s], sh2 = [BX + A.cuerpoHombro2[0] * s, BY + A.cuerpoHombro2[1] * s];
@@ -351,7 +352,13 @@ function dibujarCana(tipo, t, dt) {
   for (let i = 0; i < N; i++) { const [qx, qy, qa, x] = pts[i], sw = (x1 - x0) / N; g.setTransform(1, 0, 0, 1, 0, 0); g.translate(qx, qy); g.rotate(-qa); g.scale(s, s); g.drawImage(cana, x, 0, sw + 1.5, cana.height, 0, -A.canaAgarre[1], sw + 1.5, cana.height); }
   g.setTransform(1, 0, 0, 1, 0, 0);
   brazoA(SPR.brazo1, sh1, A.hombro1, A.puno, H1);
-  g.fillStyle = '#E8F1F6'; g.font = '700 25px Inter, system-ui, sans-serif'; g.fillText(e.l, 14, 32);
+  mostrarCana(e.l);
+}
+function mostrarCana(txt) {
+  const W = canaEl.width, H = canaEl.height; ctxV.setTransform(1, 0, 0, 1, 0, 0); ctxV.clearRect(0, 0, W, H);
+  ctxV.save(); ctxV.translate(W, 0); ctxV.scale(-1, 1); ctxV.drawImage(offC, 0, 0); ctxV.restore();
+  ctxV.font = '700 25px Inter, system-ui, sans-serif'; ctxV.lineWidth = 5; ctxV.strokeStyle = 'rgba(6,18,28,.75)'; ctxV.strokeText(txt, W - 14 - ctxV.measureText(txt).width, 32);
+  ctxV.fillStyle = '#F2F8FC'; ctxV.fillText(txt, W - 14 - ctxV.measureText(txt).width, 32);
 }
 
 /* ---------- Bucle ---------- */
