@@ -4983,8 +4983,9 @@ function sonarCarrete() {
   } catch (e) {}
 }
 prepararCarrete();
-// suena apenas el dedo toca la tarjeta (antes del clic), así no hay retraso
-document.addEventListener('pointerdown', e => { if (e.target.closest('[data-album],[data-nudo]')) sonarCarrete(); }, { passive: true });
+// el carrete suena solo al tocar para entrar (clic), no al deslizar el dedo por la caja.
+// Al primer toque se despierta el audio en silencio, así el sonido del clic sale al instante.
+document.addEventListener('pointerdown', () => { if (ctxAudio && ctxAudio.state === 'suspended') ctxAudio.resume(); }, { passive: true });
 function abrirAlbum(id, ver3d) {
   const a = ALBUM.find(x => x.id === id); if (!a) return;
   const its = itemsAlbum(a), esp = especiesAlbum(a), peces = its.reduce((n, it) => n + pecesConItem(it), 0);
