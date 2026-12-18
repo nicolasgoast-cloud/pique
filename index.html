@@ -608,7 +608,7 @@ html[data-tema="claro"] .leaflet-control-attribution{background:rgba(255,255,255
 .bienv-chile{display:flex;align-items:center;gap:12px;margin:16px 0 6px;padding:12px 14px;border-radius:14px;background:rgba(8,18,26,.55);border:1px solid rgba(255,255,255,.14);font-size:15px;line-height:1.35;color:#EDE6D6}.bienv-chile small{display:block;font-size:13px;opacity:.75;margin-top:2px}
 .bandera{flex:none;width:36px;height:24px;border-radius:4px;overflow:hidden;background:linear-gradient(#fff 0 50%,#D52B1E 50% 100%);position:relative;box-shadow:0 0 0 1px rgba(255,255,255,.25)}.bandera i{position:absolute;left:0;top:0;width:12px;height:12px;background:#0039A6}.bandera i::after{content:'★';position:absolute;inset:0;color:#fff;font-size:8px;line-height:12px;text-align:center;font-style:normal}
 .lo-tienes{margin-left:8px;font-size:12px;font-weight:700;color:var(--acento);white-space:nowrap}.eslabon.tengo{border-color:var(--acento)}
-.armado{scroll-margin-top:150px}.armado.foco{outline:2px solid var(--acento);outline-offset:3px;transition:outline-color .6s}.cv-armar{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:4px 0 14px}.cv-armar .enlace-nudo{text-align:left}
+.armado{scroll-margin-top:calc(var(--cab-h,130px) + 66px)}.armado.foco{outline:2px solid var(--acento);outline-offset:3px;transition:outline-color .6s}.cv-armar{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:4px 0 14px}.cv-armar .enlace-nudo{text-align:left}
 .reloj-ley .ley-pel{background:repeating-linear-gradient(45deg,#E5484D 0 3px,#5A1E1A 3px 7px)}
 .licencia .lic-doc{margin:4px 0 14px;padding-bottom:14px;border-bottom:1px solid var(--linea)}
 .comu h3{margin-bottom:8px}.comu-lista{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px;font-size:15px}.comu-lista li{line-height:1.35}.comu-lista small{color:var(--suave);font-size:13px}.comu-ahora{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin:0 0 8px;font-size:14px;color:var(--suave)}.comu-ahora{flex-direction:column;align-items:stretch}.comu-ahora .seg{margin:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.comu-ahora .seg button{padding:10px 6px;font-size:15px;font-weight:600;border:1px solid var(--linea);border-radius:12px;background:transparent;color:var(--texto);min-height:44px}.comu-ahora .seg button[data-mar=peligroso]{color:#E5484D;border-color:rgba(229,72,77,.45)}.comu-ok{font-size:14px;color:var(--acento);margin:0 0 8px}
@@ -681,6 +681,31 @@ html[data-tema="claro"] .subtabs button[aria-pressed="true"]{color:#fff}
 /* Armados */
 .armado{background:var(--panel);border:1px solid var(--linea);border-radius:16px;padding:14px;margin:0 0 12px}
 .armado h3{margin:0;font-size:17px}
+.arm-tipos{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 0 12px;padding:2px 0}.arm-tipos::-webkit-scrollbar{display:none}
+.arm-tipos button{flex:none;display:flex;align-items:center;gap:8px;padding:5px 12px 5px 6px;border:1px solid var(--linea);border-radius:999px;background:var(--panel);color:var(--texto);font-size:13.5px;font-weight:600;cursor:pointer;min-height:40px}
+.arm-tipos img{width:38px;height:24px;object-fit:contain}.arm-mini{width:38px;display:grid;place-items:center}.arm-mini svg{width:22px;height:26px}
+.arm-para{margin:3px 0 10px;color:var(--suave);font-size:14px;line-height:1.45}.arm-usado{color:var(--acento);font-weight:600}
+:root{--arm-multi:#7DDB8A;--arm-mono:#E3ECF1;--arm-leader:#8ACFF5}html[data-tema="claro"],html.alto-contraste{--arm-multi:#2E9E48;--arm-mono:#7D909C;--arm-leader:#2F86C6}
+.arm-ley{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--suave);margin:0 0 4px}.arm-ley i{display:inline-block;width:20px;height:4px;border-radius:2px;vertical-align:middle;margin-right:5px}
+.arm-ley i.multi{background:var(--arm-multi)}.arm-ley i.mono{background:var(--arm-mono)}.arm-ley i.leader{background:var(--arm-leader)}
+.arm-via{list-style:none;margin:0;padding:0}
+.arm-paso{display:grid;grid-template-columns:72px 1fr;min-height:56px}
+.arm-riel{position:relative}
+.arm-riel::before{content:"";position:absolute;left:50%;top:0;bottom:0;transform:translateX(-50%);width:var(--w,3px);background:var(--c,transparent);border-radius:2px}
+.arm-paso.ini .arm-riel::before{top:28px}.arm-paso.fin .arm-riel::before{bottom:auto;height:28px}.arm-paso.fin.lure .arm-riel::before{height:24px}
+.arm-riel.multi{--c:repeating-linear-gradient(var(--arm-multi) 0 5px,color-mix(in srgb,var(--arm-multi) 70%,#000) 5px 7px);--w:4px}
+.arm-riel.mono{--c:var(--arm-mono);--w:2.5px}.arm-riel.leader{--c:var(--arm-leader);--w:2.5px}
+.arm-pieza{position:absolute;left:50%;top:28px;transform:translate(-50%,-50%);display:grid;place-items:center}
+.arm-pieza svg{display:block;overflow:visible}
+.arm-pieza img{width:96px;max-width:none;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}
+.arm-lure{width:150px;max-width:70%;display:block;margin:0 0 4px;border-radius:8px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}.arm-paso.lure .arm-pieza{top:24px}
+.arm-txt{padding:8px 0 8px 6px;align-self:start;min-height:56px;display:flex;flex-direction:column;justify-content:center}
+.arm-txt summary{list-style:none;cursor:pointer}.arm-txt summary::-webkit-details-marker{display:none}
+.arm-txt b{font-size:15px;display:block}.arm-txt small{display:block;color:var(--suave);font-size:13.5px;line-height:1.4;margin-top:1px}
+.arm-porque{font-size:12.5px;color:var(--acento);font-weight:700;margin-top:3px;display:inline-block}details[open] .arm-porque{display:none}
+.arm-exp{margin:6px 0 2px;background:var(--panel-2);border-radius:10px;padding:8px 10px;font-size:14px;line-height:1.45}
+.es-nudo .arm-txt b{font-size:14px;font-weight:600;color:var(--suave)}.es-nudo .enlace-nudo{font-size:14px}
+.arm-invita{background:rgba(79,182,240,.12);border:1px solid rgba(79,182,240,.35);border-radius:14px;padding:12px 14px;font-size:14.5px;line-height:1.45;margin:0 0 16px}
 .cadena{list-style:none;padding:0;margin:12px 0;display:grid;gap:0}
 .eslabon{border:1px solid var(--linea);background:var(--panel-2);border-radius:10px;padding:8px 12px}
 .eslabon b{display:block;font-size:14.5px}
@@ -3725,21 +3750,63 @@ function panelAmigos() {
         <span class="chips">${chipsCond(r.cond)}</span></span></div></li>`).join('')}</ul></div>`; }).join('') : '<p class="nota">Todavía no te han enviado capturas. Pídele a un amigo que toque "Enviar a un amigo" en su diario.</p>'}`;
 }
 
-// Armados
+// Armados: por tipo de señuelo o de pesca (no por especie), dibujados como esquema de la caña al señuelo.
+// Cada fila de "via": [clase, tramo de línea, pieza, título o nudos, detalle, clave del "para qué sirve"]
+// Los id se mantienen para no romper los armados guardados en el diario.
+const ARM_ICO = {
+  carrete: '<svg width="34" height="34" viewBox="-17 -17 34 34"><circle r="13" fill="var(--panel-2)" stroke="#9DB2C1" stroke-width="2"/><circle r="5" fill="#9DB2C1"/></svg>',
+  nudo: '<svg width="22" height="30" viewBox="-11 -15 22 30"><g fill="none" stroke="#F2B33D" stroke-width="2.2"><ellipse rx="7" ry="3" cy="-7"/><ellipse rx="7" ry="3" cy="-1"/><ellipse rx="7" ry="3" cy="5"/></g></svg>',
+  snap: '<svg width="20" height="34" viewBox="-10 -17 20 34"><path d="M0 -16v4M0 -12c-6 0-6 8-6 14s3 9 6 9 6-3 6-9-1-9-4-9" fill="none" stroke="#B9C6CF" stroke-width="2.2" stroke-linecap="round"/></svg>',
+  destorcedor: '<svg width="16" height="38" viewBox="-8 -19 16 38"><g fill="none" stroke="#B9C6CF" stroke-width="2"><circle cy="-13" r="4"/><circle cy="13" r="4"/></g><rect x="-4.5" y="-8" width="9" height="16" rx="4" fill="#8A98A3"/></svg>',
+  piramide: '<svg width="30" height="34" viewBox="-15 -17 30 34"><circle cy="-12" r="3" fill="none" stroke="#B9C6CF" stroke-width="2"/><path d="M0 -9L12 14H-12Z" fill="#7C8790" stroke="#A9B5BE" stroke-width="1.2"/></svg>',
+  corredizo: '<svg width="20" height="34" viewBox="-10 -17 20 34"><ellipse rx="8" ry="13" fill="#7C8790" stroke="#A9B5BE" stroke-width="1.2"/></svg>',
+  tope: '<svg width="14" height="14" viewBox="-7 -7 14 14"><circle r="5.5" fill="#E5533D"/></svg>',
+  anzuelo: '<svg width="26" height="40" viewBox="-13 -20 26 40"><path d="M0 -18v24c0 7 10 7 10 0v-4" fill="none" stroke="#B9C6CF" stroke-width="2.4" stroke-linecap="round"/><path d="M10 2l-3 -4" stroke="#B9C6CF" stroke-width="2.2" stroke-linecap="round"/></svg>',
+  circular: '<svg width="28" height="40" viewBox="-14 -20 28 40"><path d="M0 -18v14c0 14 16 14 14 0-1-6-6-6-6-2" fill="none" stroke="#B9C6CF" stroke-width="2.4" stroke-linecap="round"/></svg>',
+  bajo: '<svg width="64" height="54" viewBox="-32 -27 64 54"><g fill="none" stroke="var(--arm-mono)" stroke-width="1.6"><path d="M0 -14c10 0 16 2 22 4M0 12c10 0 16 2 22 4"/></g><g fill="none" stroke="#B9C6CF" stroke-width="2" stroke-linecap="round"><path d="M22 -10v8c0 5 7 5 7 0"/><path d="M22 16v8c0 5 7 5 7 0"/></g></svg>',
+  tren: '<svg width="70" height="58" viewBox="-35 -29 70 58"><g fill="none" stroke="var(--arm-mono)" stroke-width="1.4"><path d="M0 -22h16M0 -6h16M0 10h16M0 26h16"/></g><g fill="#F07AB8"><path d="M16 -24l10 -2l-2 6z"/><path d="M16 -8l10 -2l-2 6z" fill="#E9E4D6"/><path d="M16 8l10 -2l-2 6z"/><path d="M16 24l10 -2l-2 6z" fill="#E9E4D6"/></g></svg>'
+};
+const ARM_POR = {
+  multi: 'No estira: sientes cada toque y lanzas más lejos con una línea más delgada. Pero se ve en el agua y se corta con el roce, por eso al final va un leader.',
+  mono: 'Estira un poco y perdona los tirones, aguanta el roce y es más barato. Con carnada en el fondo funciona muy bien.',
+  fg: 'Une el multifilamento con el leader. Es un nudo delgado: pasa por las guías de la caña sin trabarse al lanzar.',
+  leader: 'Es el tramo final, pegado al señuelo o al anzuelo. El fluorocarbono resiste el roce con rocas y dientes y se ve menos en el agua.',
+  snap: 'Un broche para cambiar de señuelo sin cortar la línea. Uno chico y firme, para no quitarle movimiento al señuelo.',
+  lazo: 'Deja un lazo libre en la argolla: el señuelo se mueve suelto y nada mejor.',
+  destorcedor: 'Gira sobre sí mismo y evita que la línea se tuerza, sobre todo con carnada o con varios anzuelos.',
+  bajo: 'Es el tramo de los anzuelos, con lazos separados para que no se enreden entre ellos.',
+  circular: 'Con la punta hacia adentro, clava en la comisura de la boca y no se traga. Facilita devolver al pez.',
+  piramide: 'Sus puntas se clavan en la arena y lo mantienen en su lugar con el oleaje.',
+  corredizo: 'Corre libre por la línea: el pez toma la carnada sin sentir el peso del plomo.',
+  tope: 'Una perla o un tope de goma que protege el nudo de los golpes del plomo.',
+  anzuelo: 'Un anzuelo firme, de acero, que no se abra al sacarlo de entre las rocas.',
+  tren: 'Varios anzuelos chicos con plumillas o pulpitos, para cuando hay un cardumen abajo.'
+};
 const ARMADOS = [
-  { id: 'bonito-jig', nombre: 'Bonito y jurel con jig desde la orilla', esp: 'Bonito, jurel, pez aguja',
-    pasos: [['Línea madre', 'Multifilamento de 8 hebras'], ['nudo', 'fg', 'albright'], ['Leader', 'Fluorocarbono, unos 40 cm'], ['nudo', 'palomar', 'clinch'], ['Snap', 'Broche para cambiar de jig rápido'], ['Señuelo', 'Jig metálico de 30 a 60 g']],
-    ojo: ['Revisa el leader después de cada pez: el bonito tiene dientes chicos y lo raspa.', 'El 8 hebras es más suave y lanza más lejos; el leader de fluorocarbono resiste el roce y se ve menos en el agua.', 'Es el armado con que Nicolás sacó el bonito y el pez aguja en Pichidangui (diciembre 2026).'] },
-  { id: 'lenguado-vinilo', nombre: 'Lenguado con vinilo', esp: 'Lenguado',
-    pasos: [['Línea madre', 'Multifilamento o monofilamento'], ['nudo', 'fg', 'uni'], ['Leader', 'Fluorocarbono, 60 a 80 cm'], ['nudo', 'lazo'], ['Señuelo', 'Cabeza plomada con vinilo tipo shad']],
-    ojo: ['Recogida lenta, tocando el fondo de arena.', 'El nudo de lazo deja que el vinilo nade libre.', 'Talla mínima 40 cm: si es chico, devuélvelo mojando las manos y sin sacarlo del agua si puedes.'] },
-  { id: 'corvina-fondo', nombre: 'Corvina desde la playa (bajo de fondo)', esp: 'Corvina, pejerrey, blanquillo',
-    pasos: [['Línea madre', 'Monofilamento'], ['nudo', 'clinch'], ['Destorcedor', 'Evita que la línea se tuerza'], ['Bajo', 'Monofilamento con dos lazos separados unos 40 cm'], ['nudo', 'dropper', 'empate'], ['Anzuelos', 'Circulares: clavan en la boca y facilitan devolver'], ['nudo', 'cirujano'], ['Plomo', 'Pirámide, al final del bajo']],
-    ojo: ['Busca canaletas y la orilla de la rompiente.', 'No dejes el bajo enredado en la arena: llévate los restos de línea.', 'Veda de corvina: 1 de octubre al 30 de noviembre.'] },
-  { id: 'roca-fondo', nombre: 'Fondo en roca', esp: 'Rollizo, vieja, cabrilla',
-    pasos: [['Línea madre', 'Monofilamento resistente al roce'], ['Plomo corredizo', 'Pasa por la línea; deja que el pez tome la carnada sin sentir peso'], ['Tope', 'Perla o tope de goma para proteger el nudo'], ['nudo', 'clinch'], ['Destorcedor', ''], ['Leader', '30 a 50 cm'], ['nudo', 'palomar', 'clinch'], ['Anzuelo', 'Firme, de acero']],
-    ojo: ['Saca rápido al pez de la roca para que no se meta en una cueva.', 'Usa un plomo de "sacrificio" atado con línea más delgada: si se engancha, pierdes solo el plomo y no dejas el armado entero en el fondo.'] }
+  { id: 'bonito-jig', foto: 'jig', tab: 'Jig, minnow y superficie', nombre: 'Señuelo de lance', para: 'Para jig metálico, minnow, jerkbait, popper y paseante, desde la orilla, la roca o el bote.',
+    via: [['ini', 'multi', 'carrete', 'Caña y carrete'], ['', 'multi', '', 'Línea madre', 'Multifilamento de 8 hebras', 'multi'], ['', 'multi', 'nudo', ['fg', 'albright'], '', 'fg'],
+      ['', 'leader', '', 'Leader', 'Fluorocarbono, unos 40 cm, o más largo si hay roca', 'leader'], ['', 'leader', 'nudo', ['palomar', 'clinch']],
+      ['', 'leader', 'snap', 'Snap', 'Broche chico y firme', 'snap'], ['fin lure', 'leader', 'img:jig', 'Señuelo', 'Jig metálico de 30 a 60 g, minnow, jerkbait o señuelo de superficie']],
+    ojo: ['Revisa el leader después de cada pez: los dientes chicos y las rocas lo raspan.', 'En el popper y el paseante, el nudo de lazo o un snap chico les deja más movimiento.', 'Es el armado que usa Nicolás en Pichidangui.'] },
+  { id: 'lenguado-vinilo', foto: 'vinilo', tab: 'Vinilo', nombre: 'Vinilo con cabeza plomada', para: 'Para pescar cerca del fondo de arena, con recogida lenta.',
+    via: [['ini', 'multi', 'carrete', 'Caña y carrete'], ['', 'multi', '', 'Línea madre', 'Multifilamento o monofilamento', 'multi'], ['', 'multi', 'nudo', ['fg', 'uni'], '', 'fg'],
+      ['', 'leader', '', 'Leader', 'Fluorocarbono, 60 a 80 cm', 'leader'], ['', 'leader', 'nudo', ['lazo'], '', 'lazo'], ['fin lure', 'leader', 'img:vinilo', 'Señuelo', 'Cabeza plomada con vinilo tipo shad']],
+    ojo: ['Recogida lenta, tocando el fondo de arena.', 'Si cambias el vinilo, revisa que quede derecho en el anzuelo: torcido gira y no nada.'] },
+  { id: 'corvina-fondo', foto: 'circular', tab: 'Carnada en la playa', nombre: 'Carnada al fondo en la playa', para: 'Bajo de fondo con dos anzuelos y plomo pirámide, desde la arena.',
+    via: [['ini', 'mono', 'carrete', 'Caña y carrete'], ['', 'mono', '', 'Línea madre', 'Monofilamento', 'mono'], ['', 'mono', 'nudo', ['clinch']], ['', 'mono', 'destorcedor', 'Destorcedor', '', 'destorcedor'],
+      ['', 'mono', 'bajo', 'Bajo', 'Monofilamento con dos lazos separados unos 40 cm, unidos con dropper o empate', 'bajo'], ['', 'mono', 'circular', 'Anzuelos circulares', '', 'circular'], ['', 'mono', 'nudo', ['cirujano']], ['fin', 'mono', 'piramide', 'Plomo pirámide', 'Al final del bajo, de 80 a 120 g según el oleaje', 'piramide']],
+    ojo: ['Busca canaletas y la orilla de la rompiente.', 'No dejes el bajo enredado en la arena: llévate los restos de línea.'] },
+  { id: 'roca-fondo', foto: 'corredizo', tab: 'Carnada en la roca', nombre: 'Carnada al fondo en la roca', para: 'Plomo corredizo y un anzuelo firme, entre las piedras.',
+    via: [['ini', 'mono', 'carrete', 'Caña y carrete'], ['', 'mono', '', 'Línea madre', 'Monofilamento resistente al roce', 'mono'], ['', 'mono', 'corredizo', 'Plomo corredizo', 'Pasa libre por la línea', 'corredizo'], ['', 'mono', 'tope', 'Tope', 'Perla o tope de goma', 'tope'],
+      ['', 'mono', 'nudo', ['clinch']], ['', 'mono', 'destorcedor', 'Destorcedor', '', 'destorcedor'], ['', 'leader', '', 'Leader', '30 a 50 cm', 'leader'], ['', 'leader', 'nudo', ['palomar', 'clinch']], ['fin', 'leader', 'anzuelo', 'Anzuelo', 'Firme, de acero', 'anzuelo']],
+    ojo: ['Saca rápido al pez de la roca para que no se meta en una cueva.', 'Usa un plomo de "sacrificio" atado con línea más delgada: si se engancha, pierdes solo el plomo y no el armado entero.'] },
+  { id: 'tren', foto: 'sabiki', tab: 'Tren de plumillas', nombre: 'Tren de plumillas o pulpitos', para: 'Desde el muelle o el bote, sobre un cardumen: sube y baja la caña lento.',
+    via: [['ini', 'mono', 'carrete', 'Caña y carrete'], ['', 'mono', '', 'Línea madre', 'Monofilamento', 'mono'], ['', 'mono', 'nudo', ['palomar', 'clinch']], ['', 'mono', 'destorcedor', 'Destorcedor', '', 'destorcedor'],
+      ['', 'mono', 'tren', 'Tren', 'Varios anzuelos chicos con plumillas o pulpitos', 'tren'], ['', 'mono', 'nudo', ['palomar', 'clinch']], ['fin', 'mono', 'piramide', 'Plomo', 'Al final, para bajar rápido al cardumen', 'piramide']],
+    ojo: ['Saca solo lo que vas a comer: con varios anzuelos es fácil sacar de más.', 'Guarda el tren enrollado en su cartón: suelto se enreda y se pierde en la roca.'] }
 ];
+// pasos simples derivados del esquema (los usa Mi caja para "Lo tienes" y "¿Cómo lo armo?")
+ARMADOS.forEach(a => { a.pasos = a.via.filter(v => v[2] !== 'carrete').map(v => v[2] === 'nudo' ? ['nudo', ...v[3]] : [v[3], v[4] || '']); });
 // Puente entre Mi caja y los armados
 const sinTilde = t => minus(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 function claseItem(it) {
@@ -3748,7 +3815,7 @@ function claseItem(it) {
   if (it.k === 'linea') return /multi|pe\b|trenz|hebra|x4|x8/.test(t) ? 'multi' : /mono|nylon|nailon/.test(t) ? 'mono' : 'linea';
   if (it.k === 'leader') return 'leader';
   if (it.k === 'carnada') return 'carnada';
-  if (/anzuelo/.test(t)) return 'anzuelo'; if (/plomo/.test(t)) return 'plomo'; if (/destorced|girator/.test(t)) return 'destorcedor'; if (/snap|broche/.test(t)) return 'snap'; if (/bajo/.test(t)) return 'bajo';
+  if (/anzuelo/.test(t)) return 'anzuelo'; if (/plomo/.test(t)) return 'plomo'; if (/destorced|girator/.test(t)) return 'destorcedor'; if (/snap|broche/.test(t)) return 'snap'; if (/bajo/.test(t)) return 'bajo'; if (/sabiki|plumilla|pulpito|tren/.test(t)) return 'tren';
   return it.k;
 }
 // Qué clases de la caja sirven para cada eslabón de un armado
@@ -3756,8 +3823,8 @@ function clasesPaso(p) {
   const n = sinTilde(p[0]), d = sinTilde(p[1] || '');
   if (n === 'linea madre') return /multi/.test(d) && /mono/.test(d) ? ['multi', 'mono', 'linea'] : /multi/.test(d) ? ['multi', 'linea'] : /mono/.test(d) ? ['mono', 'linea'] : ['linea'];
   if (n === 'leader') return ['leader'];
-  if (n === 'senuelo') return /jig/.test(d) ? ['jig'] : /vinilo|shad/.test(d) ? ['vinilo'] : ['jig', 'vinilo', 'senuelo'];
-  if (/anzuelo/.test(n)) return ['anzuelo']; if (/plomo/.test(n)) return ['plomo']; if (/destorcedor/.test(n)) return ['destorcedor']; if (/snap/.test(n)) return ['snap']; if (/bajo/.test(n)) return ['bajo'];
+  if (n === 'senuelo') return /jig/.test(d) && /minnow/.test(d) ? ['jig', 'senuelo'] : /jig/.test(d) ? ['jig'] : /vinilo|shad/.test(d) ? ['vinilo'] : ['jig', 'vinilo', 'senuelo'];
+  if (/anzuelo/.test(n)) return ['anzuelo']; if (/plomo/.test(n)) return ['plomo']; if (/destorcedor/.test(n)) return ['destorcedor']; if (/snap/.test(n)) return ['snap']; if (/bajo/.test(n)) return ['bajo']; if (n === 'tren') return ['tren'];
   return [];
 }
 function armadosDeItem(it) {
@@ -3767,13 +3834,25 @@ function armadosDeItem(it) {
 }
 function renderArmados() {
   const el = $('#g-armados'); if (!el) return;
-  const usados = id => D.lista.filter(r => r.armado === id).reduce((s, r) => s + (r.cantidad || 1), 0), caja = miCaja();
-  el.innerHTML = `<p class="esp-intro">Cómo armar la línea según lo que vas a pescar. Toca un nudo para ver cómo se hace.</p>
+  const usados = id => D.lista.filter(r => r.armado === id).reduce((n, r) => n + (r.cantidad || 1), 0), caja = miCaja();
+  const pieza = p => !p ? '' : p.startsWith('img:') ? `<img src="img/senuelos/${p.slice(4)}.webp" alt="" loading="lazy">` : ARM_ICO[p];
+  const fila = ([cl, seg, ic, t, d, por]) => {
+    if (ic === 'nudo') return `<li class="arm-paso es-nudo ${cl}"><div class="arm-riel ${seg}"><div class="arm-pieza">${ARM_ICO.nudo}</div></div><div class="arm-txt"><b>Se une con ${t.map(linkNudo).join(' o ')}</b>${por ? `<small>${ARM_POR[por]}</small>` : ''}</div></li>`;
+    const p = [t, d], cls = clasesPaso(p), tengo = ic !== 'carrete' && cls.length && caja.some(x => cls.includes(claseItem(x)));
+    const txt = `<b>${t}${tengo ? '<span class="lo-tienes">✓ Lo tienes</span>' : ''}</b>${d ? `<small>${d}</small>` : ''}`;
+    const esImg = ic && ic.startsWith('img:');
+    return `<li class="arm-paso ${cl}"><div class="arm-riel ${seg}"><div class="arm-pieza">${esImg ? '<svg width="14" height="14" viewBox="-7 -7 14 14"><circle r="5" fill="none" stroke="#B9C6CF" stroke-width="2"/></svg>' : pieza(ic)}</div></div><div class="arm-txt">${esImg ? pieza(ic).replace('<img ', '<img class="arm-lure" ') : ''}${por ? `<details><summary>${txt}<span class="arm-porque">Para qué sirve</span></summary><p class="arm-exp">${ARM_POR[por]}</p></details>` : txt}</div></li>`;
+  };
+  const icoTipo = a => ['jig', 'vinilo', 'sabiki'].includes(a.foto) ? `<img src="img/senuelos/${a.foto}.webp" alt="">` : `<span class="arm-mini">${ARM_ICO[a.foto]}</span>`;
+  const ley = a => [['multi', 'Multifilamento'], ['mono', 'Monofilamento'], ['leader', 'Leader']].filter(([k]) => a.via.some(v => v[1] === k && v[0] !== 'ini' || (k !== 'leader' && v[0] === 'ini' && v[1] === k))).map(([k, n]) => `<span><i class="${k}"></i>${n}</span>`).join('');
+  el.innerHTML = `<p class="esp-intro">Cómo va la línea desde la caña hasta el señuelo o el anzuelo. Toca una pieza para ver para qué sirve, y un nudo para ver cómo se hace.</p>
     ${KIT_VISIBLE ? '<button type="button" class="panel kit-link" data-kit><b>¿Recién empiezas?</b><span class="nota">Equipo recomendado para partir en orilla, roca o bote.</span></button>' : ''}
-    ${ARMADOS.map(a => { const n = usados(a.id); return `<article class="armado" id="arm-${a.id}"><h3>${a.nombre}</h3><p class="cient">${a.esp}${n ? ` · ${n} ${n === 1 ? 'pez' : 'peces'} en tu diario` : ''}</p>
-      <ol class="cadena">${a.pasos.map(p => { if (p[0] === 'nudo') return `<li class="eslabon-nudo"><span>Se une con</span> ${p.slice(1).map(linkNudo).join(' o ')}</li>`; const cl = clasesPaso(p), tengo = cl.length && caja.some(x => cl.includes(claseItem(x))); return `<li class="eslabon${tengo ? ' tengo' : ''}"><b>${p[0]}${tengo ? '<span class="lo-tienes">✓ Lo tienes</span>' : ''}</b>${p[1] ? `<small>${p[1]}</small>` : ''}</li>`; }).join('')}</ol>
+    <div class="arm-tipos">${ARMADOS.map(a => `<button type="button" data-arm-ir="${a.id}">${icoTipo(a)}${a.tab}</button>`).join('')}</div>
+    ${ARMADOS.map(a => { const n = usados(a.id); return `<article class="armado" id="arm-${a.id}"><h3>${a.nombre}</h3><p class="arm-para">${a.para}${n ? ` <span class="arm-usado">${n} ${n === 1 ? 'pez' : 'peces'} en tu diario con este armado.</span>` : ''}</p>
+      <div class="arm-ley">${ley(a)}</div><ol class="arm-via">${a.via.map(fila).join('')}</ol>
       <ul class="nudo-tips">${a.ojo.map(t => `<li>${t}</li>`).join('')}</ul></article>`; }).join('')}
-    <p class="aviso-legal">Armados orientativos. Ajusta grosores y pesos a tu caña y al lugar. Rehaz los nudos cada pocas salidas.</p>`;
+    <p class="aviso-legal">Armados orientativos. Ajusta grosores y pesos a tu caña y al lugar. Rehaz los nudos cada pocas salidas. Antes de salir, revisa en la Guía la talla mínima y la veda de lo que buscas.</p>
+    <p class="arm-invita"><b>¿Tú lo armas distinto?</b> Cuéntanos cómo y por qué. Pique la hacemos entre todos.</p>`;
 }
 
 // Cuidar: conservación y cuidado del equipo
@@ -4481,7 +4560,7 @@ function renderDiario() {
   const enCaja = S.vista === 'caja';
   const subs = enCaja ? [['caja', 'Señuelos'], ['nudos', 'Nudos'], ['armados', 'Armados']] : [['capturas', 'Capturas'], ['stats', 'Estadísticas'], ['amigos', `Amigos${nAm ? ` (${nAm})` : ''}`], ['mas', 'Respaldo y licencia']];
   if (!subs.some(x => x[0] === sub)) { const otra = ['caja', 'nudos', 'armados'].includes(sub) ? '#caja' : '#diario'; if (D.sub && !S.tabNav && location.hash !== otra) { location.hash = otra; return; } D.sub = subs[0][0]; return renderDiario(); }
-  const cab = enCaja ? `<div class="diario-cab"><div><h2>Caja de pesca</h2><p>Tus señuelos, los nudos y cómo armar la línea para cada pez.</p></div></div>
+  const cab = enCaja ? `<div class="diario-cab"><div><h2>Caja de pesca</h2><p>Tus señuelos, los nudos y cómo armar la línea para cada señuelo.</p></div></div>
     <nav class="subtabs" aria-label="Secciones de la caja">${subs.map(([k, t]) => `<button type="button" data-sub="${k}" aria-pressed="${k === sub}">${t}</button>`).join('')}</nav>` : `<div class="diario-cab"><div><h2>Diario del pescador</h2><p>${todas.length ? `${nPeces} ${nPeces === 1 ? 'pez' : 'peces'}, ${nEsp} ${nEsp === 1 ? 'especie' : 'especies'}${nDev ? `, ${nDev} ${nDev === 1 ? 'devuelto' : 'devueltos'} al agua` : ''}` : 'Tus capturas, con foto, lugar y condiciones.'}</p></div>
       <button type="button" class="btn prim" data-d="nueva">+ Registrar captura</button></div>
     <nav class="subtabs" aria-label="Secciones del diario">${subs.map(([k, t]) => `<button type="button" data-sub="${k}" aria-pressed="${k === sub}">${t}</button>`).join('')}</nav>
@@ -5396,6 +5475,7 @@ function init() {
     const rp = e.target.closest('[data-respaldo]'); if (rp) { store.set('respaldoVisto', Date.now()); const x = $('#resp-av'); if (x) x.remove(); if (rp.dataset.respaldo === 'guardar') exportarDiario(); }
     const lr = e.target.closest('[data-licrec]'); if (lr) { store.set('licRecVisto', Date.now()); const x = $('#lic-rec'); if (x) x.remove(); }
     const fr = e.target.closest('[data-fragata]'); if (fr) { store.set('fragataVisto', Math.floor(Date.now() / (7 * dayMs))); const x = $('#fragata-av'); if (x) x.remove(); }
+    const ai = e.target.closest('[data-arm-ir]'); if (ai) { const a = $('#arm-' + ai.dataset.armIr); if (a) { a.scrollIntoView({ behavior: 'smooth', block: 'start' }); a.classList.add('foco'); setTimeout(() => a.classList.remove('foco'), 1800); } return; }
     const ia = e.target.closest('[data-ir-armado]'); if (ia) { S.armadoFoco = ia.dataset.irArmado; contar('caja-a-armado', 'Fue de Mi caja a un armado', true); }
     const ig = e.target.closest('[data-ir-guia]'); if (ig && ig.dataset.irGuia === 'armados') { if (!$('#hoja').hidden) cerrarHoja(); D.sub = 'armados'; if (ig.dataset.irArmado) S.armadoFoco = ig.dataset.irArmado; if (location.hash === '#caja') renderDiario(); else location.hash = '#caja'; return; } if (ig) { S.guia = ig.dataset.irGuia; if (!$('#hoja').hidden) cerrarHoja(); if (location.hash === '#especies') aplicarGuia(); else location.hash = '#especies'; } const g = e.target.closest('[data-d="limpieza"]'); if (g && !e.target.closest('#v-diario')) abrirLimpieza(); const rc = e.target.closest('[data-hoy="registrar"]'); if (rc) { location.hash = '#diario'; setTimeout(abrirFormulario, 50); } });
   renderFirmaCab(); renderTemaFila(); revisarPreguntaDestino(); revisarNovedades();
