@@ -152,7 +152,7 @@ let vidaS = 0;
 function salpicar(p) { for (let i = 0; i < nS; i++) { posS.set([p.x + 0.05, p.y, p.z], i * 3); velS.set([0.3 + Math.random() * 0.9, 0.6 + Math.random() * 1.2, (Math.random() - .5) * 1.2], i * 3); } vidaS = 0.7; }
 
 /* ---------- Carga de un señuelo ---------- */
-const VER = '12171949k', TEX = 'img/3d/v2/', CANA = '1' === '1' || Q.has('cana'); let GEO, senuelo = null, turno = 0, piezas = [], cola = null, AMARRE = new THREE.Vector3(), actual = null;
+const VER = '12171949l', TEX = 'img/3d/v2/', CANA = '1' === '1' || Q.has('cana'); let GEO, senuelo = null, turno = 0, piezas = [], cola = null, AMARRE = new THREE.Vector3(), actual = null;
 const loader = new THREE.TextureLoader();
 const tex = async f => { const t = await loader.loadAsync(f + '?v=' + VER); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
 async function cargar(id) {
@@ -423,11 +423,13 @@ const COLORES = {
   negro: { n: 'Nublado y poca luz', sw: 'linear-gradient(#16161C 45%,#DADDE2 45%)', t: 'Lomo negro y plata. Con cielo cubierto o poca luz el pez ve sobre todo la silueta, y lo oscuro la marca mejor.' },
   rosado: { n: 'Agua algo manchada', sw: 'linear-gradient(#EE4296 25%,#DEE2E8 25% 75%,#EE4296 75%)', t: 'Rosado con plata holográfica. Con el agua algo manchada, un toque de color y brillo ayuda a que se vea sin parecer raro.' },
   colorido: { n: 'Agua turbia', sw: 'radial-gradient(circle at 30% 50%,#FAD628 22%,transparent 23%),radial-gradient(circle at 70% 50%,#46AFF5 22%,transparent 23%),#EE4296', t: 'Varios colores vivos sobre plata. Con el agua turbia, los colores fuertes y el contraste se ven desde más lejos.' },
+  rosapuntos: { n: 'Agua algo manchada', sw: 'radial-gradient(circle at 35% 55%,#121216 14%,transparent 15%),radial-gradient(circle at 68% 55%,#121216 14%,transparent 15%),linear-gradient(#F04696 40%,#EEECF0 40%)', t: 'Rosado con puntos negros y garganta amarilla. Con el agua algo manchada, el rosado y el contraste de los puntos ayudan a que se vea.' },
+  rojolimon: { n: 'Agua turbia', sw: 'linear-gradient(90deg,#C4E424 55%,#D61C28 55%)', t: 'Cuerpo amarillo limón y cabeza roja. Con el agua turbia, los colores fuertes y el contraste se ven desde más lejos.' },
   hueso: { n: 'Amanecer, atardecer y nublado', sw: 'linear-gradient(#ECE4CE,#F4F0E4)', t: 'Color hueso (blanco cremoso). En superficie el pez mira desde abajo: con poca luz, una silueta clara se distingue bien contra el cielo.' },
   negrosup: { n: 'Agua turbia y noche', sw: '#16161C', t: 'Negro entero. En superficie el pez ve la silueta contra el cielo, y lo oscuro es lo que más contrasta. Aquí importan más la forma, el tamaño y el ruido que el color.' },
   rojo: { n: 'Agua turbia', sw: 'linear-gradient(#D61E2C 50%,#ECEEF2 50%)', t: 'Rojo y blanco. Con el agua turbia, el contraste fuerte se ve desde más lejos.' },
 };
-const CON_COLOR = { minnow: 'natural negro rosado colorido', jerk: 'natural negro rosado colorido', crank: 'natural negro rosado colorido', vib: 'natural negro rosado colorido', paseante: 'natural hueso rosado colorido', popper: 'natural hueso rosado colorido', jig: 'natural rosado negro colorido', slow: 'natural negro rosado colorido', vinilo: 'natural negro rojo' };
+const CON_COLOR = { minnow: 'natural negro rosado colorido', jerk: 'natural negro rosado colorido', crank: 'natural negro rosado colorido', vib: 'natural negro rosado colorido', paseante: 'natural hueso rosado colorido', popper: 'natural hueso rosapuntos rojolimon', jig: 'natural rosado negro colorido', slow: 'natural negro rosado colorido', vinilo: 'natural negro rojo' };
 const NOTA_COLOR = ' Es una regla práctica, no una ley: en agua muy turbia o profunda pesan más la silueta, el tamaño y el movimiento.';
 const colFila = document.getElementById('col-fila'), colTxt = document.getElementById('col-txt'), colBox = document.getElementById('colores');
 function pintarColores(id) {

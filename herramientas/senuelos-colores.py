@@ -67,6 +67,14 @@ for i in IDS:
         # superficie: natural, hueso y colores vivos (rosado y colorido), como los poppers que se usan en la costa
         var['hueso'] = mezcla(np.array((236, 228, 206), np.float32), np.array((244, 240, 228), np.float32), suave((t - .3) / .4)) * det[..., None]
         var.pop('negro')
+    if i == 'popper':
+        # popper: colores vivos de los poppers de mar (rayas y puntos, no manchas)
+        var.pop('rosado'); var.pop('colorido')
+        ros = pintas(mezcla(np.array((240, 70, 150), np.float32), np.array((238, 236, 240), np.float32), suave((t - .22) / .36)) * det[..., None], ty=.5)
+        gar = (np.exp(-((xs - .73) / .07) ** 2 - ((t - .74) / .2) ** 2))[..., None]
+        var['rosapuntos'] = ros * (1 - gar) + np.array((250, 214, 40), np.float32) * det[..., None] * gar
+        cuerpo = mezcla(np.array((196, 228, 36), np.float32), np.array((246, 246, 204), np.float32), suave((t - .35) / .4))
+        var['rojolimon'] = (cuerpo * (1 - suave((xs - .68) / .1)[..., None]) + np.array((214, 28, 40), np.float32) * suave((xs - .68) / .1)[..., None]) * det[..., None]
     # lámina holográfica del original: el brillo arcoíris se mantiene en todos los colores, como en los señuelos reales
     hsvo = cv2.cvtColor(img, cv2.COLOR_BGR2HSV).astype(np.float32)
     zona = np.clip((hsvo[:, :, 2] - 120) / 90, 0, 1) * np.clip((125 - hsvo[:, :, 1]) / 60, 0, 1) * (m > 0)
@@ -80,6 +88,11 @@ for i in IDS:
             out = out + (detalle * 0.9 + tono * 0.85) * zona
         out = np.clip(out, 0, 255)
         if c != 'natural': out = out * (1 - prot * .7) + orig * prot * .7
+        if i == 'popper':  # boca roja traslúcida, como en casi todos los poppers de mar
+            kb = (suave((xs - .925) / .03) * suave((t - .22) / .1) * suave((.94 - t) / .08) * (m > 0))[..., None]
+            Lb = out.mean(2, keepdims=True) / 255
+            roja = np.array((200, 22, 34), np.float32) * (.45 + .9 * Lb)
+            out = np.clip(out * (1 - kb * .85) + roja * kb * .85, 0, 255)
         if i == 'popper':  # boca más definida: más nitidez y contraste en la cabeza
             bl = cv2.GaussianBlur(out, (0, 0), 2.2); sharp = np.clip(out + 1.1 * (out - bl), 0, 255)
             kb = np.clip((xs - .74) / .06, 0, 1)[..., None]; out = out * (1 - kb) + sharp * kb
