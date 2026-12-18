@@ -67,14 +67,15 @@ for i in IDS:
         # superficie: natural, hueso y colores vivos (rosado y colorido), como los poppers que se usan en la costa
         var['hueso'] = mezcla(np.array((236, 228, 206), np.float32), np.array((244, 240, 228), np.float32), suave((t - .3) / .4)) * det[..., None]
         var.pop('negro')
-    if i == 'popper':
-        # popper: colores vivos de los poppers de mar (rayas y puntos, no manchas)
+    if i in SUPERFICIE:
+        d = OJO_X[i] - .82  # la cabeza del paseante está un poco más adelante
+        # superficie: colores vivos de los poppers de mar (rayas y puntos, no manchas)
         var.pop('rosado'); var.pop('colorido')
         ros = pintas(mezcla(np.array((240, 70, 150), np.float32), np.array((238, 236, 240), np.float32), suave((t - .22) / .36)) * det[..., None], ty=.5)
-        gar = (np.exp(-((xs - .73) / .07) ** 2 - ((t - .74) / .2) ** 2))[..., None]
+        gar = (np.exp(-((xs - .73 - d) / .07) ** 2 - ((t - .74) / .2) ** 2))[..., None]
         var['rosapuntos'] = ros * (1 - gar) + np.array((250, 214, 40), np.float32) * det[..., None] * gar
         cuerpo = mezcla(np.array((196, 228, 36), np.float32), np.array((246, 246, 204), np.float32), suave((t - .35) / .4))
-        var['rojolimon'] = (cuerpo * (1 - suave((xs - .68) / .1)[..., None]) + np.array((214, 28, 40), np.float32) * suave((xs - .68) / .1)[..., None]) * det[..., None]
+        var['rojolimon'] = (cuerpo * (1 - suave((xs - .68 - d) / .1)[..., None]) + np.array((214, 28, 40), np.float32) * suave((xs - .68 - d) / .1)[..., None]) * det[..., None]
     # lámina holográfica del original: el brillo arcoíris se mantiene en todos los colores, como en los señuelos reales
     hsvo = cv2.cvtColor(img, cv2.COLOR_BGR2HSV).astype(np.float32)
     zona = np.clip((hsvo[:, :, 2] - 120) / 90, 0, 1) * np.clip((125 - hsvo[:, :, 1]) / 60, 0, 1) * (m > 0)
