@@ -3786,7 +3786,8 @@ const ARM_POR = {
   corredizo: 'Corre libre por la línea: el pez toma la carnada sin sentir el peso del plomo.',
   tope: 'Una perla o un tope de goma que protege el nudo de los golpes del plomo.',
   anzuelo: 'Un anzuelo firme, de acero, que no se abra al sacarlo de entre las rocas.',
-  tren: 'Varios anzuelos chicos con plumillas o pulpitos, para cuando hay un cardumen abajo.'
+  tren: 'Varios anzuelos chicos con plumillas o pulpitos, para cuando hay un cardumen abajo. Cada brazolada sale de un lazo de dropper: un lazo hacia el lado que no corta la línea madre y la deja separada para que no se enrede.',
+  snapPlomo: 'Un broche con destorcedor al final: cambias el plomo por uno más liviano o más pesado según el oleaje, sin rehacer el tren.'
 };
 const ARMADOS = [
   { id: 'bonito-jig', foto: 'jig', tab: 'Jig, minnow y superficie', nombre: 'Señuelo de lance', para: 'Para jig metálico, minnow, jerkbait, popper y paseante, desde la orilla, la roca o el bote.',
@@ -3806,9 +3807,10 @@ const ARMADOS = [
     via: [['ini', 'mono', 'carrete', 'Caña y carrete'], ['', 'mono', '', 'Línea madre', 'Monofilamento resistente al roce', 'mono'], ['', 'mono', 'corredizo', 'Plomo corredizo', 'Pasa libre por la línea', 'corredizo'], ['', 'mono', 'tope', 'Tope', 'Perla o tope de goma', 'tope'],
       ['', 'mono', 'nudo', ['clinch']], ['', 'mono', 'destorcedor', 'Destorcedor', '', 'destorcedor'], ['', 'leader', '', 'Leader', '30 a 50 cm', 'leader'], ['', 'leader', 'nudo', ['palomar', 'clinch']], ['fin', 'leader', 'anzuelo', 'Anzuelo', 'Firme, de acero', 'anzuelo']],
     ojo: ['Saca rápido al pez de la roca para que no se meta en una cueva.', 'Usa un plomo de "sacrificio" atado con línea más delgada: si se engancha, pierdes solo el plomo y no el armado entero.'] },
-  { id: 'tren', foto: 'sabiki', tab: 'Tren de plumillas', nombre: 'Tren de plumillas o pulpitos', para: 'Desde el muelle o el bote, sobre un cardumen: sube y baja la caña lento.',
+  { id: 'tren', foto: 'sabiki', tab: 'Tren de plumillas', nombre: 'Tren de plumillas o pulpitos', para: 'Desde la playa, el muelle o el bote, sobre un cardumen: sube y baja la caña lento.',
     via: [['ini', 'mono', 'carrete', 'Caña y carrete'], ['', 'mono', '', 'Línea madre', 'Monofilamento', 'mono'], ['', 'mono', 'nudo', ['palomar', 'clinch']], ['', 'mono', 'destorcedor', 'Destorcedor', '', 'destorcedor'],
-      ['', 'mono', 'tren', 'Tren', 'Varios anzuelos chicos con plumillas o pulpitos', 'tren'], ['', 'mono', 'nudo', ['palomar', 'clinch']], ['fin', 'mono', 'piramide', 'Plomo', 'Al final, para bajar rápido al cardumen', 'piramide']],
+      ['', 'mono', 'tren', 'Tren', `Varios anzuelos chicos con plumillas o pulpitos, cada uno colgando de su ${linkNudo('dropper')}`, 'tren'], ['', 'mono', 'nudo', ['clinch']],
+      ['', 'mono', 'snap', 'Snap con destorcedor', 'Broche con destorcedor', 'snap'], ['fin', 'mono', 'piramide', 'Plomo', 'Pirámide, para clavarse en la arena; desde el muelle o el bote, uno de gota', 'piramide']],
     ojo: ['Saca solo lo que vas a comer: con varios anzuelos es fácil sacar de más.', 'Guarda el tren enrollado en su cartón: suelto se enreda y se pierde en la roca.'] }
 ];
 // pasos simples derivados del esquema (los usa Mi caja para "Lo tienes" y "¿Cómo lo armo?")
@@ -3850,7 +3852,7 @@ function renderArmados() {
     a.via.forEach((v, k) => {
       const sig = a.via[k + 1];
       if (v[2] === 'nudo' && sig && DURA.test(sig[2])) { out.push({ atado: v[3], porAtado: v[5], salto: true }); return; }
-      if (v[2] === 'snap' && sig && /^img:/.test(sig[2])) { const prev = out[out.length - 1]; out.push({ snap: v, atado: prev && prev.salto ? prev.atado : null, salto: true }); if (prev && prev.salto) out.splice(out.length - 2, 1); return; }
+      if (v[2] === 'snap' && sig && DURA.test(sig[2])) { const prev = out[out.length - 1]; out.push({ snap: v, atado: prev && prev.salto ? prev.atado : null, salto: true }); if (prev && prev.salto) out.splice(out.length - 2, 1); return; }
       const f = { v };
       const prev = out[out.length - 1];
       if (prev && prev.salto) { out.pop(); if (prev.snap) { f.snap = prev.snap; f.atado = prev.atado; } else f.atado = prev.atado, f.porAtado = prev.porAtado; }
@@ -3866,9 +3868,9 @@ function renderArmados() {
     const esImg = ic && ic.startsWith('img:');
     const cls = clasesPaso([t, d || '']), tengo = ic !== 'carrete' && cls.length && caja.some(x => cls.includes(claseItem(x)));
     const icono = f.snap ? ARM_ICO.snap : esImg ? '' : pieza(ic);
-    const extra = (f.snap ? `<small class="arm-union">Va enganchado al <b>snap</b>: ${f.snap[4].toLowerCase()}.${f.atado ? ` El leader se ata al snap con ${f.atado.map(linkNudo).join(' o ')}.` : ''}</small>`
+    const extra = (f.snap ? `<small class="arm-union">Va enganchado al <b>snap</b>: ${f.snap[4].toLowerCase()}.${f.atado ? ` ${seg === 'leader' ? 'El leader' : 'La línea'} se ata al snap con ${f.atado.map(linkNudo).join(' o ')}.` : ''}</small>`
       : f.atado ? `<small class="arm-union">Se ata con ${f.atado.map(linkNudo).join(' o ')}.</small>` : '');
-    const porTxt = [por && ARM_POR[por], f.snap && ARM_POR.snap, f.porAtado && ARM_POR[f.porAtado]].filter(Boolean).join(' ');
+    const porTxt = [por && ARM_POR[por], f.snap && (esImg ? ARM_POR.snap : ARM_POR.snapPlomo), f.porAtado && ARM_POR[f.porAtado]].filter(Boolean).join(' ');
     const txt = `<b>${t}${tengo ? '<span class="lo-tienes">✓ Lo tienes</span>' : ''}</b>${d ? `<small>${d}</small>` : ''}${esImg ? pieza(ic).replace('<img ', '<img class="arm-lure" ') : ''}`;
     return `<li class="arm-paso ${cl}"><div class="${riel}"><div class="arm-pieza${f.atado || f.snap ? ' con-nudo' : ''}">${f.atado ? `<span class="arm-nudito">${ARM_ICO.nudo}</span>` : ''}${icono || (esImg ? '<svg width="14" height="14" viewBox="-7 -7 14 14"><circle r="5" fill="none" stroke="#B9C6CF" stroke-width="2"/></svg>' : '')}</div></div><div class="arm-txt">${porTxt ? `<details><summary>${txt}${extra}<span class="arm-porque">Para qué sirve</span></summary><p class="arm-exp">${porTxt}</p></details>` : txt + extra}</div></li>`;
   };
