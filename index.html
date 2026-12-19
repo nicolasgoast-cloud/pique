@@ -1314,7 +1314,7 @@ const VAR_MAR = 'wave_height,wave_period,wave_direction,swell_wave_height,swell_
 function urls(ls) {
   const la = ls.map(l => l.lat).join(','), lo = ls.map(l => l.lng).join(','), lam = ls.map(l => l.mar ? l.mar[0] : l.lat).join(','), lom = ls.map(l => (l.mar ? l.mar[1] : l.lng - 0.04).toFixed(3)).join(',');
   return {
-    clima: `https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&timezone=America%2FSantiago&hourly=${VAR_CLIMA}&forecast_days=16&wind_speed_unit=kmh`,
+    clima: `https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&timezone=America%2FSantiago&hourly=${VAR_CLIMA}&forecast_days=16&wind_speed_unit=kmh&cell_selection=sea`,
     mar: `https://marine-api.open-meteo.com/v1/marine?latitude=${lam}&longitude=${lom}&timezone=America%2FSantiago&hourly=${VAR_MAR}&forecast_days=8`
   };
 }
