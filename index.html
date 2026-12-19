@@ -5515,7 +5515,11 @@ function init() {
   renderFirmaCab(); renderTemaFila(); revisarPreguntaDestino(); revisarNovedades();
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persisted().then(p => { if (!p) navigator.storage.persist(); }); } catch (e) {}
   { const P0 = plataforma(); contar(P0.standalone ? '/app-instalada' : '/navegador', P0.standalone ? 'Abrió Pique instalada' : 'Abrió Pique en el navegador');
-    if (P0.standalone) contarUnaVez('instalada', 'instalada', 'Primera apertura de la app instalada'); }
+    if (P0.standalone) contarUnaVez('instalada', 'instalada', 'Primera apertura de la app instalada');
+    // Una vez por teléfono y una vez por semana (lunes a domingo): cuántos teléfonos distintos usan Pique, sin identificar a nadie
+    contarUnaVez('dispositivo', 'dispositivo-nuevo', 'Teléfono nuevo usando Pique');
+    { const f = new Date(); f.setHours(0, 0, 0, 0); f.setDate(f.getDate() - (f.getDay() + 6) % 7); const sem = f.toDateString();
+      if (store.get('gc.semana', '') !== sem) { store.set('gc.semana', sem); contar('activo-semana', 'Teléfono activo esta semana', true); } } }
   if (!(store.get('pescador', '') || '').trim() && !S.enlace && !/^#[csp]=/.test(location.hash)) {
     const vieneInstalar = location.hash === '#instalar';
     if (debeInstalarPrimero()) {
