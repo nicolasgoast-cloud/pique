@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0C1822">
+<title>Pique · Dónde estoy (maqueta)</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{--fondo:#0C1822;--panel:#13232F;--panel-2:#1A2E3C;--linea:#243B4B;--texto:#E7EFF4;--suave:#9DB2C1;--acento:#4FB6F0;--ambar:#F2B33D;--verde:#3FC37A;--rojo:#E5533D}
+*{box-sizing:border-box}
+body{margin:0;background:#081118;color:var(--texto);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-tap-highlight-color:transparent}
+.banda{position:sticky;top:0;z-index:1000;background:var(--ambar);color:#1B1405;font-weight:600;font-size:13px;padding:8px 14px}
+.intro{max-width:1180px;margin:0 auto;padding:18px 16px 4px}
+.intro h1{font-size:22px;margin:0 0 6px}.intro p{color:var(--suave);margin:0;line-height:1.5;font-size:15px;max-width:70ch}
+.fila{display:flex;gap:26px;flex-wrap:wrap;justify-content:center;max-width:1180px;margin:0 auto;padding:18px 12px 40px}
+.paso{width:min(372px,100%)}
+.paso>h2{font-size:15px;margin:0 0 4px;color:var(--acento)}.paso>p{font-size:13.5px;color:var(--suave);margin:0 0 10px;line-height:1.45}
+.tel{position:relative;height:760px;background:var(--fondo);border:1px solid var(--linea);border-radius:30px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.45)}
+.cab{display:flex;align-items:center;gap:10px;padding:14px 14px 10px;border-bottom:1px solid var(--linea);background:var(--fondo);position:relative;z-index:500}
+.cab img{width:32px;height:32px;border-radius:8px}.cab b{font-size:20px}
+.cab .lugar{margin-left:auto;background:var(--panel);border:1px solid var(--linea);border-radius:12px;padding:7px 10px;font-size:13px;max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mapa{height:330px;position:relative}
+.ctrl{position:absolute;right:10px;bottom:12px;z-index:600;display:flex;flex-direction:column;gap:8px}
+.ctrl button{width:46px;height:46px;border-radius:12px;border:1px solid var(--linea);background:rgba(12,24,34,.92);color:var(--texto);font-size:20px;display:grid;place-items:center}
+.ctrl button.on{background:var(--acento);color:#06202F;border-color:var(--acento)}
+.ctrl svg{width:22px;height:22px}
+.yo{width:18px;height:18px;border-radius:50%;background:#2F8CFF;border:3px solid #fff;box-shadow:0 0 0 8px rgba(47,140,255,.25)}
+.dest{width:30px;height:30px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--ambar);border:3px solid #fff;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+.dest span{transform:rotate(45deg);font-size:14px}
+.hoja{position:absolute;left:0;right:0;bottom:0;background:var(--panel);border-top:1px solid var(--linea);border-radius:22px 22px 0 0;padding:10px 16px 18px;z-index:700}
+.asa{width:40px;height:5px;border-radius:3px;background:var(--linea);margin:0 auto 10px}
+.cerca{font-size:12.5px;color:var(--suave);margin:0}
+.hoja h3{margin:2px 0 8px;font-size:20px;line-height:1.2}
+.hoja h3 em{font-style:normal;color:var(--verde)}
+.ahora{display:flex;gap:10px;align-items:flex-start;background:rgba(242,179,61,.12);border:1px solid rgba(242,179,61,.4);border-radius:12px;padding:9px 11px;margin:0 0 10px;font-size:14px;line-height:1.4}
+.ahora b{color:var(--ambar)}
+.chips{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 10px}
+.chips div{background:var(--panel-2);border-radius:10px;padding:7px 8px;font-size:12px;color:var(--suave)}.chips b{display:block;color:var(--texto);font-size:15px}
+.horas{font-size:14px;margin:0 0 12px}.horas b{color:var(--acento)}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn{border:1px solid var(--linea);background:var(--panel-2);color:var(--texto);border-radius:12px;padding:11px 8px;font-size:14px;font-weight:600;text-align:center}
+.btn.pri{background:var(--acento);color:#06202F;border-color:var(--acento)}
+.btn.ancho{grid-column:1/-1}
+.nota{font-size:12px;color:var(--suave);margin:10px 0 0;line-height:1.4}
+/* compartir */
+.chat{padding:14px;background:#0B141A;height:100%}
+.chat .top{display:flex;align-items:center;gap:10px;padding:4px 0 12px;border-bottom:1px solid #1F2C33;margin-bottom:12px;color:#E9EDEF}
+.chat .av{width:34px;height:34px;border-radius:50%;background:#2A3942;display:grid;place-items:center;font-weight:700}
+.burb{background:#005C4B;color:#E9EDEF;border-radius:12px 12px 2px 12px;padding:9px 10px;max-width:86%;margin-left:auto;font-size:14px;line-height:1.4}
+.burb .prev{background:#025144;border-radius:8px;overflow:hidden;margin-bottom:6px}
+.burb .prev .mini{height:110px;background:linear-gradient(160deg,#2B5A6B,#173A47);position:relative}
+.burb .prev .mini i{position:absolute;left:48%;top:42%;width:14px;height:14px;border-radius:50%;background:#2F8CFF;border:2px solid #fff}
+.burb .prev p{margin:0;padding:7px 9px;font-size:12.5px}.burb .prev p b{display:block;font-size:13.5px}
+.burb a{color:#53BDEB}
+.hora{font-size:11px;color:#8FA3AD;text-align:right;margin-top:3px}
+.amigo{margin:16px 0 0;background:var(--panel);border:1px solid var(--linea);border-radius:16px;padding:14px}
+.amigo h4{margin:0 0 2px;font-size:16px}.amigo p{margin:0 0 10px;font-size:13px;color:var(--suave)}
+.apps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px}
+.apps span{background:var(--panel-2);border:1px solid var(--linea);border-radius:10px;padding:9px 4px;text-align:center;font-size:13px;font-weight:600}
+/* llévame */
+.nav-top{position:absolute;left:10px;right:10px;top:70px;z-index:600;background:rgba(12,24,34,.94);border:1px solid var(--linea);border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:14px}
+.flecha{width:62px;height:62px;border-radius:50%;background:var(--panel-2);display:grid;place-items:center;flex:none;border:2px solid var(--acento)}
+.flecha svg{width:34px;height:34px;transform:rotate(-38deg);transition:transform .6s}
+.nav-top b{font-size:26px;display:block;line-height:1}.nav-top small{color:var(--suave);font-size:13px}
+.mapa.grande{height:560px}
+.seguro{position:absolute;left:10px;right:10px;bottom:118px;z-index:600;background:rgba(229,83,61,.14);border:1px solid rgba(229,83,61,.5);border-radius:12px;padding:9px 11px;font-size:13px;line-height:1.4;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.pie{position:absolute;left:0;right:0;bottom:0;z-index:700;background:var(--panel);border-top:1px solid var(--linea);padding:12px 16px 16px}
+.pie .tit{font-size:13px;color:var(--suave);margin:0 0 8px}.pie .tit b{color:var(--texto)}
+.invita{max-width:760px;margin:0 auto 40px;padding:14px 16px;background:rgba(79,182,240,.1);border:1px solid rgba(79,182,240,.35);border-radius:14px;font-size:15px;line-height:1.5}
+.invita b{color:var(--acento)}
+</style>
+</head>
+<body>
+<div class="banda">Maqueta de "Dónde estoy" y "Llévame al punto". La app real no cambia.</div>
+<div class="intro">
+  <h1>Dónde estoy, compartir y llévame al punto</h1>
+  <p>Tres pantallas: saber cómo está el mar donde estás ahora, compartir tu ubicación con un amigo y volver a pie al punto exacto de una captura. La ubicación se usa solo en tu teléfono: no se guarda ni se envía, salvo cuando tú eliges compartirla.</p>
+</div>
+<div class="fila">
+  <section class="paso">
+    <h2>1. ¿Cómo está aquí?</h2>
+    <p>Tocas el botón de ubicación del mapa. Aparece tu punto azul y abajo las condiciones de ese lugar, aunque no lo tengas guardado.</p>
+    <div class="tel">
+      <div class="cab"><img src="icons/pique-180.png" alt=""><b>Pique</b><span class="lugar">📍 Aquí (tu ubicación)</span></div>
+      <div class="mapa" id="m1"><div class="ctrl"><button type="button" class="on" aria-label="Dónde estoy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.4" fill="currentColor"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg></button><button type="button">+</button><button type="button">−</button></div></div>
+      <div class="hoja">
+        <div class="asa"></div>
+        <p class="cerca">Cerca de Salinas de Pullally · precisión 8 m</p>
+        <h3>Hoy aquí: <em>bueno</em>. Mejor de 20:00 a 22:00</h3>
+        <div class="ahora"><span>💨</span><span><b>Ahora: viento fuerte, 24 km/h del SO.</b> Mejora desde las 20:00. Revisa bien las condiciones antes de bajar a la roca.</span></div>
+        <div class="chips"><div>Viento<b>24 km/h SO</b></div><div>Olas<b>1,5 m</b></div><div>Agua<b>19,2 °C</b></div></div>
+        <div class="btns"><span class="btn pri">Guardar este punto</span><span class="btn">Compartir dónde estoy</span><span class="btn ancho">Ver pronóstico completo</span></div>
+        <p class="nota">Pronóstico estimado para esta ubicación. No reemplaza los avisos de la Armada.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="paso">
+    <h2>2. Compartir dónde estoy</h2>
+    <p>Mandas tu ubicación por WhatsApp. Tu amigo abre el enlace en Pique y elige con qué app llegar en auto.</p>
+    <div class="tel">
+      <div class="chat">
+        <div class="top"><span class="av">S</span><b>Seba</b></div>
+        <div class="burb">
+          <div class="prev"><div class="mini"><i></i></div><p><b>Estoy pescando aquí</b>Cerca de Salinas de Pullally · app.alpique.cl</p></div>
+          Estoy pescando aquí 🎣 Ábrelo con Pique para ver cómo llegar: <a>app.alpique.cl/?yo=-32.4185,-71.4128</a>
+          <div class="hora">19:24 ✓✓</div>
+        </div>
+        <div class="amigo">
+          <h4>Nicolás está pescando aquí</h4>
+          <p>Cerca de Salinas de Pullally. Compartido hoy a las 19:24.</p>
+          <div class="apps"><span>Google Maps</span><span>Waze</span><span>Apple Maps</span></div>
+          <div class="btns"><span class="btn pri ancho">Llévame con Pique (último tramo a pie)</span><span class="btn ancho">Ver cómo está el mar ahí</span></div>
+        </div>
+        <p class="nota" style="color:#8FA3AD">Lo que ve tu amigo al abrir el enlace. El punto solo se comparte cuando tú lo decides.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="paso">
+    <h2>3. Llévame al punto</h2>
+    <p>Para volver al punto exacto de una captura o al de un amigo. La flecha apunta al destino y cuenta los metros. Funciona sin internet, solo con el GPS.</p>
+    <div class="tel">
+      <div class="cab"><img src="icons/pique-180.png" alt=""><b>Llévame</b><span class="lugar">🐟 Corvina · 12 dic</span></div>
+      <div class="mapa grande" id="m3"></div>
+      <div class="nav-top"><div class="flecha"><svg id="fl" viewBox="0 0 24 24"><path d="M12 2l7 18-7-4-7 4z" fill="#4FB6F0"/></svg></div><div><b>120 m</b><small>hacia el noroeste · sigue tu sendero (línea amarilla)</small></div></div>
+      <div class="seguro">⚠️ La flecha marca la dirección, no el camino. En la roca camina por el sendero seguro, nunca en línea recta.</div>
+      <div class="pie"><p class="tit">Destino: <b>tu captura de corvina</b>, punto guardado solo en tu teléfono.</p><div class="btns"><span class="btn">Abrir en Google Maps</span><span class="btn pri">Terminar</span></div></div>
+    </div>
+  </section>
+</div>
+<div class="invita"><b>Lo que viene en la app:</b> el botón de ubicación en el Mapa, la línea de "Ahora" en Hoy, "Compartir dónde estoy" y "Llévame aquí" en cada captura con punto exacto. ¿Se te ocurre algo más? Pique la hacemos entre todos.</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+const IMG = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
+const yo = [-32.4185, -71.4128], dest = [-32.4177, -71.4140];
+const ico = h => L.divIcon({ className: '', iconSize: [30, 30], iconAnchor: [15, 15], html: h });
+const m1 = L.map('m1', { zoomControl: false, attributionControl: false }).setView([-32.4195, -71.4115], 15);
+L.tileLayer(IMG, { maxZoom: 19 }).addTo(m1);
+L.circle(yo, { radius: 40, color: '#2F8CFF', weight: 1, fillOpacity: .12 }).addTo(m1);
+L.marker(yo, { icon: ico('<div class="yo"></div>') }).addTo(m1);
+const m3 = L.map('m3', { zoomControl: false, attributionControl: false }).setView([-32.4182, -71.4132], 18);
+L.tileLayer(IMG, { maxZoom: 19 }).addTo(m3);
+L.polyline([yo, [-32.4183, -71.4131], [-32.4182, -71.41355], [-32.41795, -71.41375], dest], { color: '#F2B33D', weight: 4, dashArray: '2 8', lineCap: 'round' }).addTo(m3);
+L.polyline([yo, dest], { color: '#4FB6F0', weight: 1.5, dashArray: '4 6', opacity: .7 }).addTo(m3);
+L.marker(yo, { icon: ico('<div class="yo"></div>') }).addTo(m3);
+L.marker(dest, { icon: L.divIcon({ className: '', iconSize: [30, 30], iconAnchor: [15, 30], html: '<div class="dest"><span>🐟</span></div>' }) }).addTo(m3);
+</script>
+</body>
+</html>
